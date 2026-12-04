@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_ctrl"]
+[ext_resource type="Script" path="res://scripts/player/player_animation.gd" id="2_anim"]
+[ext_resource type="PackedScene" path="res://assets/models/character.glb" id="3_char"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.28
+height = 1.35
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_ctrl")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="CharacterModel" parent="VisualRoot" instance=ExtResource("3_char")]
+
+[node name="GroundRay" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+target_position = Vector3(0, -0.45, 0)
+
+[node name="PlayerAnimation" type="Node" parent="." node_paths=PackedStringArray("character_visual_root")]
+script = ExtResource("2_anim")
+character_visual_root = NodePath("../VisualRoot/CharacterModel")

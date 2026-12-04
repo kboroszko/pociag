@@ -1,0 +1,22 @@
+# Godot 4+ specific ignores
+.godot/
+*.tmp
+*.log
+
+# Exported builds
+builds/
+*.apk
+*.aab
+*.ipa
+
+# Blender backups
+*.blend1
+*.blend2
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+__pycache__/
+*.pyc

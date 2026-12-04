@@ -1,0 +1,67 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/game_world.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/world/environment_controller.gd" id="2_env"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/camera/camera_controller.gd" id="4_cam"]
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_controller.gd" id="5_puzzle"]
+[ext_resource type="Script" path="res://scripts/interaction/touch_controller.gd" id="6_touch"]
+[ext_resource type="Script" path="res://scripts/interaction/object_selector.gd" id="7_sel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="8_hud"]
+
+[node name="GameWorld" type="Node3D"]
+script = ExtResource("1_world")
+
+[node name="EnvironmentController" type="Node3D" parent="." node_paths=PackedStringArray("sun_light", "world_env", "island_container")]
+script = ExtResource("2_env")
+sun_light = NodePath("SunLight")
+world_env = NodePath("WorldEnvironment")
+island_container = NodePath("../WorldContainer")
+hover_amplitude = 0.04
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="EnvironmentController"]
+
+[node name="SunLight" type="DirectionalLight3D" parent="EnvironmentController"]
+transform = Transform3D(0.788011, -0.435, 0.436, 0, 0.708, 0.706, -0.615661, -0.556, 0.558, 0, 14, 0)
+light_color = Color(1, 0.96, 0.87, 1)
+light_energy = 0.96
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_blur = 2.2
+directional_shadow_mode = 1
+directional_shadow_max_distance = 45.0
+
+[node name="FillLight" type="DirectionalLight3D" parent="EnvironmentController"]
+transform = Transform3D(-0.707107, 0.353553, -0.612372, 0, 0.866025, 0.5, 0.707107, 0.353553, -0.612372, 0, 8, 0)
+light_color = Color(0.78, 0.9, 1, 1)
+light_energy = 0.24
+shadow_enabled = false
+
+[node name="WorldContainer" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target_node")]
+transform = Transform3D(0.788011, 0.314388, -0.529086, 0, 0.859667, 0.510855, 0.615661, -0.40256, 0.677427, 0, 0.4, 0)
+script = ExtResource("4_cam")
+target_node = NodePath("../Player")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 28)
+projection = 1
+current = true
+size = 14.5
+near = 0.5
+far = 120.0
+
+[node name="PuzzleController" type="Node" parent="."]
+script = ExtResource("5_puzzle")
+
+[node name="TouchController" type="Node" parent="."]
+script = ExtResource("6_touch")
+
+[node name="ObjectSelector" type="Node" parent="." node_paths=PackedStringArray("camera")]
+script = ExtResource("7_sel")
+camera = NodePath("../CameraRig/Camera3D")
+
+[node name="HUD" parent="." instance=ExtResource("8_hud")]

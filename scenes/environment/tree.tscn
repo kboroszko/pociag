@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_variant.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/tree_pine.glb" id="2_pine"]
+[ext_resource type="PackedScene" path="res://assets/models/tree_round.glb" id="3_round"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_trunk"]
+height = 2.2
+radius = 0.35
+
+[node name="Tree" type="Node3D"]
+script = ExtResource("1_script")
+default_variant = "tree_pine"
+
+[node name="Model_tree_pine" parent="." instance=ExtResource("2_pine")]
+
+[node name="Model_tree_round" parent="." instance=ExtResource("3_round")]
+visible = false
+
+[node name="TrunkBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrunkBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CylinderShape3D_trunk")

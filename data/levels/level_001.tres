@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="1_level"]
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="2_puzzle"]
+
+[sub_resource type="Resource" id="Resource_puzzle_001"]
+script = ExtResource("2_puzzle")
+puzzle_id = "puzzle_001"
+objective_text = "Walk to the cottage"
+goal_type = "reach_building"
+goal_position = Vector2(3.9, -0.9)
+goal_radius = 1.85
+boundary_radius = 9.0
+initial_objects = Array[Dictionary]([{
+"id": "cottage_01",
+"kind": "goal_building",
+"pos": Vector2(3.2, -2.8),
+"rotation": 0,
+"unlocked": true
+}])
+hints = Array[String](["Follow the stepping-stone path across the island to the cottage doorstep.", "Use WASD / Arrow keys or the on-screen joystick to walk."])
+
+[resource]
+script = ExtResource("1_level")
+level_id = "level_001"
+level_name = "Sunlit Meadow"
+island_radius = 10.0
+world_seed = 2026
+tree_count = 8
+rock_count = 5
+decoration_count = 18
+player_spawn = Vector3(-4.4, 0, 3.8)
+path_points = Array[Vector2]([Vector2(-4.2, 3.5), Vector2(-1.4, 2.2), Vector2(1.4, 0.6), Vector2(3.8, -0.9)])
+placed_objects = Array[Dictionary]([{
+"clearance": 3.1,
+"is_goal": true,
+"position": Vector3(3.2, 0, -2.8),
+"rotation_y_deg": 22.0,
+"type": "house"
+}, {
+"clearance": 1.2,
+"is_goal": false,
+"position": Vector3(1.1, 0, -2.4),
+"rotation_y_deg": 22.0,
+"type": "fence"
+}])
+puzzle_definition = SubResource("Resource_puzzle_001")

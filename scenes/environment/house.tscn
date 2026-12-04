@@ -1,0 +1,35 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/house.glb" id="1_house"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house"]
+size = Vector3(2.75, 2.2, 2.35)
+
+[sub_resource type="TorusMesh" id="TorusMesh_goal"]
+inner_radius = 0.52
+outer_radius = 0.66
+rings = 16
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_goal"]
+albedo_color = Color(0.98, 0.82, 0.36, 1)
+emission_enabled = true
+emission = Color(0.98, 0.78, 0.28, 1)
+emission_energy_multiplier = 0.75
+roughness = 0.4
+
+[node name="House" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_house")]
+
+[node name="HouseBody" type="StaticBody3D" parent="."]
+collision_layer = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HouseBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_house")
+
+[node name="DoorGoalRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.04, 1.95)
+mesh = SubResource("TorusMesh_goal")
+surface_material_override/0 = SubResource("StandardMaterial3D_goal")

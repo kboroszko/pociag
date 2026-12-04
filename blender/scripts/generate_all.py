@@ -1,0 +1,102 @@
+"""Master Blender asset generation script for Islet Bloom.
+
+Run via:
+    blender --background --python blender/scripts/generate_all.py
+or via:
+    python3 tools/generate_assets.py
+"""
+
+import os
+import sys
+import shutil
+import bpy
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
+
+from materials import create_all_materials
+from mesh_utils import reset_scene, export_objects_glb
+from island_gen import generate_floating_island
+from tree_gen import generate_pine_tree, generate_round_tree
+from rock_gen import generate_rock_small, generate_rock_cluster
+from house_gen import generate_house
+from props_gen import (
+    generate_grass_patch,
+    generate_path_stone,
+    generate_flower_tuft,
+    generate_fence_post,
+)
+from character_gen import generate_character
+
+
+def main() -> None:
+    reset_scene()
+    create_all_materials()
+
+    exports_dir = os.path.join(PROJECT_ROOT, "blender", "exports")
+    models_dir = os.path.join(PROJECT_ROOT, "assets", "models")
+    source_dir = os.path.join(PROJECT_ROOT, "blender", "source_models")
+    os.makedirs(exports_dir, exist_ok=True)
+    os.makedirs(models_dir, exist_ok=True)
+    os.makedirs(source_dir, exist_ok=True)
+
+    asset_registry: list[tuple[str, list[bpy.types.Object], tuple[float, float, float]]] = []
+
+    island_objs = generate_floating_island(radius=10.0, seed=42)
+    asset_registry.append(("floating_island", island_objs, (0.0, 0.0, 0.0)))
+
+    pine_obj = generate_pine_tree(seed=101)
+    asset_registry.append(("tree_pine", [pine_obj], (14.0, 4.0, 0.0)))
+
+    round_obj = generate_round_tree(seed=202)
+    asset_registry.append(("tree_round", [round_obj], (14.0, 0.0, 0.0)))
+
+    rock_small_obj = generate_rock_small(seed=301)
+    asset_registry.append(("rock_small", [rock_small_obj], (14.0, -4.0, 0.0)))
+
+    rock_cluster_obj = generate_rock_cluster(seed=302)
+    asset_registry.append(("rock_cluster", [rock_cluster_obj], (14.0, -7.0, 0.0)))
+
+    house_obj = generate_house()
+    asset_registry.append(("house", [house_obj], (18.0, 2.0, 0.0)))
+
+    grass_obj = generate_grass_patch(seed=401)
+    asset_registry.append(("grass_patch", [grass_obj], (18.0, -3.0, 0.0)))
+
+    path_obj = generate_path_stone(seed=402)
+    asset_registry.append(("path_stone", [path_obj], (18.0, -5.0, 0.0)))
+
+    flower_obj = generate_flower_tuft(seed=403)
+    asset_registry.append(("flower_tuft", [flower_obj], (18.0, -7.0, 0.0)))
+
+    fence_obj = generate_fence_post()
+    asset_registry.append(("fence_post", [fence_obj], (21.0, -3.0, 0.0)))
+
+    char_objs = generate_character()
+    asset_registry.append(("character", char_objs, (21.0, 2.0, 0.0)))
+
+    # Export every asset centered at world origin before laying out the showcase .blend
+    for asset_name, objs, _layout_pos in asset_registry:
+        export_path = os.path.join(exports_dir, f"{asset_name}.glb")
+        game_model_path = os.path.join(models_dir, f"{asset_name}.glb")
+        export_objects_glb(objs, export_path)
+        shutil.copy2(export_path, game_model_path)
+        print(f"[generate_all] Exported {asset_name}.glb")
+
+    # Arrange assets neatly in the editable .blend source kit
+    for _asset_name, objs, layout_pos in asset_registry:
+        ox, oy, oz = layout_pos
+        for obj in objs:
+            obj.location.x += ox
+            obj.location.y += oy
+            obj.location.z += oz
+
+    blend_path = os.path.join(source_dir, "diorama_kit.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=blend_path)
+    print(f"[generate_all] Saved editable Blender kit: {blend_path}")
+
+
+if __name__ == "__main__":
+    main()

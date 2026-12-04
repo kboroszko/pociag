@@ -1,0 +1,23 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_variant.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/rock_small.glb" id="2_small"]
+[ext_resource type="PackedScene" path="res://assets/models/rock_cluster.glb" id="3_cluster"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_rock"]
+radius = 0.55
+
+[node name="Rock" type="Node3D"]
+script = ExtResource("1_script")
+default_variant = "rock_small"
+
+[node name="Model_rock_small" parent="." instance=ExtResource("2_small")]
+
+[node name="Model_rock_cluster" parent="." instance=ExtResource("3_cluster")]
+visible = false
+
+[node name="RockBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RockBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("SphereShape3D_rock")
