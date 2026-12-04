@@ -9,21 +9,19 @@ func _ready() -> void:
 
 
 func _run_all() -> void:
-	# Isolate SaveManager from user's real save file during automated tests
 	SaveManager.set_save_path("user://test_runner_save.json")
 	SaveManager.reset_save()
 
 	var t: TestAssert = TestAssert.new()
 
-	print("=== Running Islet Bloom Automated Test Suite ===")
+	print("=== Running Nocturne Express Automated Test Suite ===")
 	_run_suite("WorldGenerator", TestWorldGen.run, t)
 	_run_suite("LevelLoading", TestLevelLoading.run, t)
 	_run_suite("PuzzleSystem", TestPuzzleSystem.run, t)
 	_run_suite("PlayerMovement", TestPlayerMovement.run, t)
 	_run_suite("SaveSystem", TestSaveSystem.run, t)
-	_run_scene_smoke_test(t)
+	await _run_carriage_progression_tests(t)
 
-	# Clean up test save file
 	if FileAccess.file_exists("user://test_runner_save.json"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_runner_save.json"))
 
@@ -45,8 +43,10 @@ func _run_suite(suite_name: String, fn: Callable, t: TestAssert) -> void:
 	print("  [%s] %s" % ["PASS" if added == 0 else "FAIL", suite_name])
 
 
-func _run_scene_smoke_test(t: TestAssert) -> void:
+func _run_carriage_progression_tests(t: TestAssert) -> void:
 	var before: int = t.failures.size()
+
+	# Main Menu smoke check
 	var main_menu_scene: PackedScene = ResourceLoader.load(GameConstants.MAIN_MENU_SCENE) as PackedScene
 	t.check(main_menu_scene != null, "Main menu PackedScene loads")
 	if main_menu_scene != null:
@@ -58,16 +58,121 @@ func _run_scene_smoke_test(t: TestAssert) -> void:
 
 	var world_scene: PackedScene = ResourceLoader.load(GameConstants.GAME_WORLD_SCENE) as PackedScene
 	t.check(world_scene != null, "GameWorld PackedScene loads")
-	if world_scene != null:
-		var world_inst: GameWorld = world_scene.instantiate() as GameWorld
-		t.check(world_inst != null, "GameWorld instantiates cleanly")
-		if world_inst != null:
-			get_tree().root.add_child(world_inst)
-			t.check(world_inst.player != null, "GameWorld binds player")
-			t.check(world_inst.puzzle_controller != null, "GameWorld binds puzzle_controller")
-			world_inst.puzzle_controller.update_player_position(Vector2(3.9, -0.9))
-			t.eq(world_inst.puzzle_controller.state.is_completed, true, "Walking to cottage completes level_001")
-			world_inst.queue_free()
+	if world_scene == null:
+		print("  [FAIL] CarriageProgression")
+		return
+
+	# --- 1. Carriage 1 Full Progression ---
+	GameManager.current_level_id = "carriage_01"
+	GameManager.set_game_state(GameManager.GameState.PLAYING)
+	var w1: GameWorld = world_scene.instantiate() as GameWorld
+	get_tree().root.add_child(w1)
+	await get_tree().process_frame
+	t.check(w1.player != null and w1.hud != null, "Carriage 1 GameWorld initializes")
+	w1.player.anim_controller.skip_wakeup()
+	w1.player.set_input_locked(false)
+
+	# Open suitcase_3 -> get screwdriver
+	_trigger_obj(w1, "suitcase_3")
+	t.check(w1.puzzle_controller.state.has_item("screwdriver"), "C1: Screwdriver collected from suitcase_3")
+	t.eq(w1.player.get_held_item_id(), "screwdriver", "C1: Held item appears in player's hand")
+
+	# Remove loose_panel with screwdriver -> get small_key
+	_trigger_obj(w1, "loose_panel")
+	t.check(w1.puzzle_controller.state.has_item("small_key"), "C1: Small key obtained from loose panel")
+	t.eq(w1.player.get_held_item_id(), "small_key", "C1: Small key appears in player's hand")
+
+	# Unlock exit_door with small_key -> completes Carriage 1
+	_trigger_obj(w1, "exit_door")
+	t.eq(w1.puzzle_controller.state.is_completed, true, "C1: Completing exit door finishes Carriage 1")
+	t.check(SaveManager.is_level_unlocked("carriage_02"), "C1: Completion unlocks Carriage 2")
+	w1.queue_free()
+	await get_tree().process_frame
+
+	# --- 2. Carriage 2 Full Progression ---
+	GameManager.current_level_id = "carriage_02"
+	GameManager.set_game_state(GameManager.GameState.PLAYING)
+	var w2: GameWorld = world_scene.instantiate() as GameWorld
+	get_tree().root.add_child(w2)
+	await get_tree().process_frame
+	t.eq(bool(w2.puzzle_controller.state.get_flag("lights_on", false)), false, "C2: Starts in darkness")
+
+	# Collect fuse from suitcase_c2_2 and restore fuse_box
+	_trigger_obj(w2, "suitcase_c2_2")
+	t.check(w2.puzzle_controller.state.has_item("fuse"), "C2: Fuse collected from suitcase")
+	_trigger_obj(w2, "fuse_box")
+	t.eq(bool(w2.puzzle_controller.state.get_flag("lights_on", false)), true, "C2: Lights turn on after fuse inserted")
+
+	# Pickup heavy_weight and break glass_cabinet
+	_trigger_obj(w2, "heavy_weight")
+	t.check(w2.puzzle_controller.state.has_item("heavy_weight"), "C2: Heavy Brass Weight collected")
+	_trigger_obj(w2, "glass_cabinet")
+	t.check(w2.puzzle_controller.state.has_item("carriage2_key"), "C2: Carriage key collected from broken cabinet")
+
+	# Unlock exit_door
+	_trigger_obj(w2, "exit_door")
+	t.eq(w2.puzzle_controller.state.is_completed, true, "C2: Exit door completes Carriage 2")
+	t.check(SaveManager.is_level_unlocked("carriage_03"), "C2: Completion unlocks Carriage 3")
+	w2.queue_free()
+	await get_tree().process_frame
+
+	# --- 3. Carriage 3 Full Progression ---
+	GameManager.current_level_id = "carriage_03"
+	GameManager.set_game_state(GameManager.GameState.PLAYING)
+	var w3: GameWorld = world_scene.instantiate() as GameWorld
+	get_tree().root.add_child(w3)
+	await get_tree().process_frame
+
+	var lever_io: InteractableObject = w3._objects_by_id.get("hidden_lever") as InteractableObject
+	t.check(lever_io != null and not lever_io.is_interact_enabled, "C3: Hidden lever starts blocked by heavy trunk")
+
+	# Move luggage_trolley beside heavy_trunk and load trunk
+	var trolley_io: InteractableObject = w3._objects_by_id.get("luggage_trolley") as InteractableObject
+	var trunk_io: InteractableObject = w3._objects_by_id.get("heavy_trunk") as InteractableObject
+	(trolley_io.get_parent() as Node3D).position = Vector3(2.8, 0.0, -1.2)
+	_trigger_obj(w3, "heavy_trunk")
+	t.eq(bool(w3.puzzle_controller.state.get_flag("trunk_loaded", false)), true, "C3: Heavy trunk loaded onto trolley")
+	t.check(lever_io.is_interact_enabled, "C3: Hidden lever revealed after trunk loaded")
+
+	# Pull hidden_lever
+	_trigger_obj(w3, "hidden_lever")
+	t.eq(bool(w3.puzzle_controller.state.get_flag("lever_active", false)), true, "C3: Hidden lever activated")
+	t.eq(bool(w3.puzzle_controller.state.get_object("exit_door").get("unlocked", false)), false, "C3: Exit still locked before pressure platform")
+
+	# Push light crate onto platform -> should NOT activate
+	var light_io: InteractableObject = w3._objects_by_id.get("crate_light") as InteractableObject
+	(light_io.get_parent() as Node3D).position = Vector3(4.8, 0.0, 1.05)
+	CarriageLogic.evaluate_pressure_plate(w3.puzzle_controller, w3._objects_by_id, w3._extra_refs, w3.hud, w3)
+	t.eq(bool(w3.puzzle_controller.state.get_flag("plate_active", false)), false, "C3: Light crate insufficient for pressure platform")
+
+	# Push heavy cargo crate onto platform -> activates platform & unlocks exit!
+	var cargo_io: InteractableObject = w3._objects_by_id.get("crate_cargo") as InteractableObject
+	(cargo_io.get_parent() as Node3D).position = Vector3(4.8, 0.0, 1.05)
+	CarriageLogic.evaluate_pressure_plate(w3.puzzle_controller, w3._objects_by_id, w3._extra_refs, w3.hud, w3)
+	t.eq(bool(w3.puzzle_controller.state.get_flag("plate_active", false)), true, "C3: Cargo crate activates pressure platform")
+	t.eq(bool(w3.puzzle_controller.state.get_object("exit_door").get("unlocked", false)), true, "C3: Exit door unlocks when both mechanisms engaged")
+
+	_trigger_obj(w3, "exit_door")
+	t.eq(w3.puzzle_controller.state.is_completed, true, "C3: Exit door completes Carriage 3")
+	w3.queue_free()
+	await get_tree().process_frame
 
 	var added: int = t.failures.size() - before
-	print("  [%s] SceneSmokeTest" % ["PASS" if added == 0 else "FAIL"])
+	print("  [%s] CarriageProgression" % ["PASS" if added == 0 else "FAIL"])
+
+
+func _trigger_obj(world: GameWorld, obj_id: String) -> void:
+	var io: InteractableObject = world._objects_by_id.get(obj_id) as InteractableObject
+	if io == null:
+		return
+	CarriageLogic.handle_interaction(
+		world._level_def.level_id,
+		io,
+		world.puzzle_controller,
+		world.hud,
+		world.player,
+		world._objects_by_id,
+		world._extra_refs,
+		world
+	)
+	world.hud.hide_inspect()

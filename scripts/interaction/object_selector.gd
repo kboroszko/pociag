@@ -1,12 +1,12 @@
 class_name ObjectSelector
 extends Node
-## Performs 3D camera raycasts from screen taps to select interactive diorama objects.
+## Performs 3D camera raycasts from screen taps to select interactive carriage objects.
 
 signal object_selected(target_node: Node3D)
 
 @export var camera: Camera3D
 @export var ray_length: float = 120.0
-@export var collision_mask: int = 2
+@export var collision_mask: int = 3
 
 
 func try_select_at(screen_pos: Vector2) -> Node3D:
@@ -32,7 +32,6 @@ func try_select_at(screen_pos: Vector2) -> Node3D:
 		var node: Node = collider as Node
 		var owner_node: Node3D = node.get_parent() as Node3D if node.get_parent() is Node3D else (node as Node3D)
 		if owner_node != null:
-			AudioManager.play_interact()
 			object_selected.emit(owner_node)
 			return owner_node
 	return null

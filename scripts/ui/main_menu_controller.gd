@@ -1,9 +1,12 @@
 class_name MainMenuController
 extends Control
-## Controls the Main Menu, Play action, and persistent Settings modal.
+## Controls the Main Menu, carriage selection, Play action, and persistent Settings modal.
 
 @onready var main_card: PanelContainer = %MainCard
 @onready var status_label: Label = %StatusLabel
+@onready var carriage_1_btn: Button = %Carriage1Btn
+@onready var carriage_2_btn: Button = %Carriage2Btn
+@onready var carriage_3_btn: Button = %Carriage3Btn
 @onready var play_button: Button = %PlayButton
 @onready var settings_button: Button = %SettingsButton
 
@@ -15,6 +18,8 @@ extends Control
 @onready var zoom_slider: HSlider = %ZoomSlider
 @onready var reset_save_button: Button = %ResetSaveButton
 @onready var close_settings_button: Button = %CloseSettingsButton
+
+var _selected_carriage: String = GameConstants.INITIAL_LEVEL_ID
 
 
 func _ready() -> void:
@@ -38,8 +43,23 @@ func _apply_styles() -> void:
 
 
 func _refresh_status() -> void:
-	var completed: bool = SaveManager.is_level_completed(GameConstants.INITIAL_LEVEL_ID)
-	status_label.text = "Level 1: Sunlit Meadow  •  Completed" if completed else "Level 1: Sunlit Meadow"
+	var btns: Array[Button] = [carriage_1_btn, carriage_2_btn, carriage_3_btn]
+	var titles: Array[String] = [
+		"Carriage 1 — The Awakening",
+		"Carriage 2 — The Lights",
+		"Carriage 3 — The Baggage Car",
+	]
+	for i: int in range(GameConstants.CARRIAGE_ORDER.size()):
+		var cid: String = GameConstants.CARRIAGE_ORDER[i]
+		var unlocked: bool = SaveManager.is_level_unlocked(cid)
+		var done: bool = SaveManager.is_level_completed(cid)
+		btns[i].disabled = not unlocked
+		btns[i].text = ("✓ " if done else "") + "Car %d" % (i + 1)
+		UIThemeHelper.style_button(btns[i], "primary" if cid == _selected_carriage else "neutral", 8)
+
+	var sel_idx: int = maxi(0, GameConstants.CARRIAGE_ORDER.find(_selected_carriage))
+	var sel_done: bool = SaveManager.is_level_completed(_selected_carriage)
+	status_label.text = titles[sel_idx] + ("  •  Cleared" if sel_done else "")
 
 
 func _load_settings_ui() -> void:
@@ -53,9 +73,13 @@ func _load_settings_ui() -> void:
 
 
 func _connect_signals() -> void:
+	carriage_1_btn.pressed.connect(func() -> void: _select_carriage("carriage_01"))
+	carriage_2_btn.pressed.connect(func() -> void: _select_carriage("carriage_02"))
+	carriage_3_btn.pressed.connect(func() -> void: _select_carriage("carriage_03"))
+
 	play_button.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
-		GameManager.start_level(GameConstants.INITIAL_LEVEL_ID)
+		GameManager.start_level(_selected_carriage)
 	)
 	settings_button.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
@@ -77,6 +101,15 @@ func _connect_signals() -> void:
 	reset_save_button.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
 		SaveManager.reset_save()
+		_selected_carriage = GameConstants.INITIAL_LEVEL_ID
 		_load_settings_ui()
 		_refresh_status()
 	)
+
+
+func _select_carriage(cid: String) -> void:
+	if not SaveManager.is_level_unlocked(cid):
+		return
+	AudioManager.play_ui_click()
+	_selected_carriage = cid
+	_refresh_status()

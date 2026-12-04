@@ -1,0 +1,137 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_x4qnc"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_f1gel"]
+
+[sub_resource type="Resource" id="Resource_4o5vr"]
+script = ExtResource("1_x4qnc")
+puzzle_id = "puzzle_carriage_03"
+objective_text = "Activate the lever and the floor platform."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "conductor_trunk",
+"interacted": false
+}, {
+"id": "hidden_lever",
+"interacted": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Push or pull the Luggage Trolley next to the Heavy Steamer Trunk to load and move it.", "Moving the Heavy Trunk reveals a hidden mechanical lever against the back wall.", "Push the Heavy Cargo Crate onto the brass Floor Pressure Platform to unlock the exit."])
+
+[resource]
+script = ExtResource("2_f1gel")
+level_id = "carriage_03"
+level_name = "Carriage 3 — The Baggage Car"
+carriage_theme = "baggage"
+lighting_mood = "baggage_industrial"
+player_spawn = Vector3(-6.3, 0, 0)
+placed_objects = Array[Dictionary]([{
+"position": Vector3(-6.3, 0, -2.72),
+"rotation_y_deg": 0.0,
+"type": "luggage_rack"
+}, {
+"action_kind": "inspect",
+"art_id": "luggage_tag",
+"description": "A strapped leather case tagged 'Personal Belongings — Compartment 4'.",
+"display_name": "Tag: Personal Belongings",
+"id": "label_personal",
+"position": Vector3(-5.9, 0, -1.95),
+"rotation_y_deg": 16.0,
+"type": "suitcase"
+}, {
+"art_id": "crate",
+"description": "A light wooden crate — easy to push and pull, though too light to hold down a floor switch.",
+"display_name": "Small Hatbox Crate",
+"id": "crate_light",
+"movable": true,
+"position": Vector3(-4, 0, -1.75),
+"rotation_y_deg": 0.0,
+"scale": 0.72,
+"type": "crate_wood"
+}, {
+"art_id": "luggage_tag",
+"description": "An iron-bound crate stamped 'Confiscated Items' in red ink. Far too heavy to budge by hand.",
+"display_name": "Tag: Confiscated Items",
+"id": "crate_heavy_1",
+"position": Vector3(-1.6, 0, -1.85),
+"rotation_y_deg": 0.0,
+"type": "crate_heavy"
+}, {
+"action_kind": "inspect",
+"art_id": "luggage_tag",
+"description": "A dusty trunk labeled 'Unclaimed Luggage'. Nobody stepped off to claim it.",
+"display_name": "Tag: Unclaimed Luggage",
+"id": "label_unclaimed",
+"position": Vector3(0.6, 0, -2.1),
+"rotation_y_deg": -14.0,
+"type": "suitcase"
+}, {
+"art_id": "lever",
+"description": "A heavy brass-and-iron lever linked to the baggage car exit bolts.",
+"display_name": "Hidden Mechanical Lever",
+"id": "hidden_lever",
+"position": Vector3(3.8, 0, -2.82),
+"rotation_y_deg": 0.0,
+"type": "lever"
+}, {
+"art_id": "child_drawing",
+"description": "Far too heavy to move without the luggage trolley. Tucked inside the top strap is a child's crayon drawing:
+\"Daddy said we would get off together.\"",
+"display_name": "Heavy Steamer Trunk",
+"id": "heavy_trunk",
+"position": Vector3(3.8, 0, -1.95),
+"rotation_y_deg": 0.0,
+"type": "trunk"
+}, {
+"position": Vector3(6.3, 0, -2.72),
+"rotation_y_deg": 0.0,
+"type": "luggage_rack"
+}, {
+"art_id": "trolley",
+"description": "A brass-railed wheeled luggage trolley.",
+"display_name": "Luggage Trolley",
+"id": "luggage_trolley",
+"position": Vector3(-1.8, 0, 0),
+"rotation_y_deg": 0.0,
+"type": "trolley"
+}, {
+"art_id": "conductor_uniform",
+"description": "Inside lies an old navy conductor's uniform with tarnished brass buttons. The name badge has been torn away.",
+"display_name": "Old Conductor's Trunk",
+"id": "conductor_trunk",
+"position": Vector3(-5.4, 0, 1.95),
+"rotation_y_deg": 180.0,
+"type": "trunk"
+}, {
+"art_id": "crate",
+"description": "Solid timber packed with brass fittings. Heavy enough to trigger a floor pressure platform.",
+"display_name": "Heavy Cargo Crate",
+"id": "crate_cargo",
+"movable": true,
+"position": Vector3(-2.6, 0, 1.65),
+"rotation_y_deg": 0.0,
+"scale": 1.0,
+"type": "crate_wood"
+}, {
+"art_id": "luggage_tag",
+"description": "A sealed iron-strapped crate tagged 'Evidence'. Completely immovable.",
+"display_name": "Tag: Evidence",
+"id": "crate_heavy_2",
+"position": Vector3(1.2, 0, 1.85),
+"rotation_y_deg": 0.0,
+"type": "crate_heavy"
+}, {
+"art_id": "pressure_plate",
+"description": "A spring-loaded brass floor platform wired to the exit lock. Requires a heavy wooden crate on top.",
+"display_name": "Floor Pressure Platform",
+"id": "pressure_plate",
+"position": Vector3(4.8, 0, 1.05),
+"rotation_y_deg": 0.0,
+"type": "pressure_plate"
+}])
+puzzle_definition = SubResource("Resource_4o5vr")

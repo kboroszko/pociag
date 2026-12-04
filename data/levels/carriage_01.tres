@@ -1,0 +1,161 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_qj1ys"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_yt25c"]
+
+[sub_resource type="Resource" id="Resource_5cpw5"]
+script = ExtResource("1_qj1ys")
+puzzle_id = "puzzle_carriage_01"
+objective_text = "Search the suitcases for tools."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "suitcase_1",
+"interacted": false
+}, {
+"id": "suitcase_2",
+"interacted": false
+}, {
+"id": "suitcase_3",
+"interacted": false,
+"pickup_item": "screwdriver",
+"pickup_name": "Screwdriver"
+}, {
+"id": "suitcase_4",
+"interacted": false
+}, {
+"id": "loose_panel",
+"unlocked": false
+}, {
+"id": "glass_cabinet",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Open every suitcase in the carriage — one holds a useful tool.", "Use the Screwdriver on the loose mahogany wall panel between the back windows.", "Select the Small Brass Key in your inventory bar to unlock the exit door."])
+
+[resource]
+script = ExtResource("2_yt25c")
+wakeup_on_start = true
+player_spawn = Vector3(-5.6, 0, 0.3)
+placed_objects = Array[Dictionary]([{
+"art_id": "suitcase",
+"description": "Neatly folded silk scarves inside, smelling faintly of lavender. Nothing useful here.",
+"display_name": "Leather Suitcase",
+"id": "suitcase_1",
+"position": Vector3(-6.2, 0, -2),
+"rotation_y_deg": 20.0,
+"type": "suitcase"
+}, {
+"position": Vector3(-3.6, 0, -2.35),
+"rotation_y_deg": 0.0,
+"type": "velvet_sofa"
+}, {
+"position": Vector3(-3.6, 0, -1.05),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "coffee_cups",
+"description": "Both porcelain cups are still half-full, though stone cold. Whoever sat here left in a hurry.",
+"display_name": "Two Coffee Cups",
+"id": "coffee_cups",
+"position": Vector3(-3.75, 0.59, -1.05),
+"prop_model": "coffee_cups",
+"rotation_y_deg": 12.0,
+"type": "story_prop"
+}, {
+"position": Vector3(-3.28, 0.59, -1.05),
+"rotation_y_deg": 0.0,
+"type": "lamp"
+}, {
+"art_id": "suitcase",
+"description": "A tarnished brass monocle and blank calling cards — nothing that will open a locked door.",
+"display_name": "Passenger Valise",
+"id": "suitcase_2",
+"position": Vector3(-1.3, 0, -2.1),
+"rotation_y_deg": -16.0,
+"type": "suitcase"
+}, {
+"art_id": "wall_panel",
+"description": "Four brass screws along the mahogany trim sit half-unthreaded. A screwdriver could pry this panel off.",
+"display_name": "Loose Wooden Panel",
+"id": "loose_panel",
+"position": Vector3(0, 0.45, -3.1),
+"rotation_y_deg": 0.0,
+"type": "wall_panel"
+}, {
+"art_id": "cabinet",
+"description": "Behind the locked glass gleams an ornate golden pocket astrolabe. There is no keyhole in sight.",
+"display_name": "Glass Display Cabinet",
+"id": "glass_cabinet",
+"position": Vector3(3.5, 0, -2.65),
+"rotation_y_deg": 0.0,
+"type": "cabinet"
+}, {
+"art_id": "screwdriver",
+"description": "You already took the screwdriver from inside.",
+"display_name": "Checked Suitcase",
+"id": "suitcase_3",
+"position": Vector3(5.6, 0, -1.95),
+"rotation_y_deg": -28.0,
+"type": "suitcase"
+}, {
+"art_id": "suitcase",
+"description": "A pair of mothballed leather gloves and a snapped luggage strap.",
+"display_name": "Traveler's Case",
+"id": "suitcase_4",
+"position": Vector3(-5.6, 0, 2.15),
+"rotation_y_deg": 18.0,
+"type": "suitcase"
+}, {
+"position": Vector3(-3, 0, 2.25),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"position": Vector3(-0.8, 0, 2.1),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "newspaper",
+"description": "Headlines announce a midnight express departure, yet the printed date is smudged beyond recognition.",
+"display_name": "Old Newspaper",
+"id": "newspaper",
+"position": Vector3(-0.98, 0.59, 2.1),
+"prop_model": "newspaper",
+"rotation_y_deg": -10.0,
+"type": "story_prop"
+}, {
+"art_id": "wristwatch",
+"description": "A tarnished brass wristwatch frozen at 11:47. No matter how you turn the crown, the hands refuse to move.",
+"display_name": "Stopped Wristwatch",
+"id": "wristwatch",
+"position": Vector3(-0.52, 0.59, 2.1),
+"prop_model": "wristwatch",
+"rotation_y_deg": 25.0,
+"type": "story_prop"
+}, {
+"position": Vector3(1.8, 0, 2.25),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"position": Vector3(4.3, 0, 2.1),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "photo_frame",
+"description": "Two travelers stand beside a snowy railway platform. One face has been violently scratched out.",
+"display_name": "Scratched Photograph",
+"id": "photo_frame",
+"position": Vector3(4.15, 0.59, 2.1),
+"prop_model": "photo_frame",
+"rotation_y_deg": -18.0,
+"type": "story_prop"
+}, {
+"position": Vector3(4.56, 0.59, 2.1),
+"rotation_y_deg": 0.0,
+"type": "lamp"
+}])
+puzzle_definition = SubResource("Resource_5cpw5")

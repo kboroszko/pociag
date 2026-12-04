@@ -1,0 +1,145 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_fd82c"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_8dvxt"]
+
+[sub_resource type="Resource" id="Resource_a33ll"]
+script = ExtResource("1_fd82c")
+puzzle_id = "puzzle_carriage_02"
+objective_text = "Search the luggage for a replacement fuse."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "fuse_box",
+"unlocked": false
+}, {
+"id": "suitcase_c2_1",
+"interacted": false
+}, {
+"id": "suitcase_c2_2",
+"interacted": false,
+"pickup_item": "fuse",
+"pickup_name": "Replacement Fuse"
+}, {
+"collected": false,
+"id": "heavy_weight"
+}, {
+"id": "glass_cabinet",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Inspect the wall fuse box near the back-left corner, then search the suitcases for a spare fuse.", "Once the lights are back on, look for a Heavy Brass Weight on a table to break the glass cabinet.", "Select the Carriage Key from the cabinet to unlock the exit door."])
+
+[resource]
+script = ExtResource("2_8dvxt")
+level_id = "carriage_02"
+level_name = "Carriage 2 — The Lights"
+carriage_theme = "dark_luxury"
+lighting_mood = "dark_suspense"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "fuse_box",
+"description": "One porcelain fuse is missing, leaving the entire carriage shrouded in darkness.",
+"display_name": "Electrical Fuse Box",
+"id": "fuse_box",
+"position": Vector3(-4.4, 0.72, -3.08),
+"rotation_y_deg": 0.0,
+"type": "fuse_box"
+}, {
+"art_id": "mirror",
+"description": "Your reflection stayed staring back from the glass a full heartbeat after you stepped away.",
+"display_name": "Tall Vanity Mirror",
+"id": "mirror",
+"position": Vector3(-1.8, 0, -3.08),
+"rotation_y_deg": 0.0,
+"type": "mirror"
+}, {
+"art_id": "fuse",
+"description": "You already took the replacement fuse from inside.",
+"display_name": "Technician's Case",
+"id": "suitcase_c2_2",
+"position": Vector3(0.2, 0, -2.15),
+"rotation_y_deg": 14.0,
+"type": "suitcase"
+}, {
+"art_id": "window_silhouette",
+"description": "A motionless passenger silhouette stood just outside the glass... yet the train is rushing through the night.",
+"display_name": "Shadow in the Window",
+"id": "window_silhouette",
+"position": Vector3(1.8, 0, -2.9),
+"rotation_y_deg": 0.0,
+"type": "window_silhouette"
+}, {
+"art_id": "cabinet",
+"description": "A brass carriage key hangs behind thick glass.",
+"display_name": "Glass Display Cabinet",
+"id": "glass_cabinet",
+"position": Vector3(4.6, 0, -2.65),
+"rotation_y_deg": 0.0,
+"type": "cabinet"
+}, {
+"position": Vector3(6.3, 0, -2.65),
+"rotation_y_deg": 0.0,
+"type": "luggage_rack"
+}, {
+"position": Vector3(-3.2, 0, -1.25),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "ticket",
+"description": "Class I Passage. Someone violently crossed out the destination city in black ink.",
+"display_name": "Punched Train Ticket",
+"id": "ticket",
+"position": Vector3(-3.2, 0.59, -1.25),
+"prop_model": "ticket",
+"rotation_y_deg": -20.0,
+"type": "story_prop"
+}, {
+"art_id": "suitcase",
+"description": "A folded railway timetable with half the station names inked out.",
+"display_name": "Overnight Bag",
+"id": "suitcase_c2_1",
+"position": Vector3(-5.6, 0, 2.1),
+"rotation_y_deg": 24.0,
+"type": "suitcase"
+}, {
+"position": Vector3(-2.8, 0, 2.25),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"position": Vector3(0.2, 0, 2.1),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "heavy_weight",
+"description": "A solid brass-and-iron counterweight. Heavy enough to shatter glass.",
+"display_name": "Heavy Brass Weight",
+"id": "heavy_weight",
+"pickup_item": "heavy_weight",
+"position": Vector3(0.2, 0.59, 2.1),
+"prop_model": "heavy_weight",
+"rotation_y_deg": 0.0,
+"type": "story_prop"
+}, {
+"action_kind": "inspect",
+"art_id": "engraved_seat",
+"description": "Carved neatly into the dark mahogany armrest is a passenger's name... your own name.",
+"display_name": "Engraved Velvet Seat",
+"id": "engraved_seat",
+"position": Vector3(2.9, 0, 2.25),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"position": Vector3(5.4, 0, 2.05),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"position": Vector3(5.4, 0.59, 2.05),
+"rotation_y_deg": 0.0,
+"type": "lamp"
+}])
+puzzle_definition = SubResource("Resource_a33ll")

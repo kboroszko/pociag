@@ -29,7 +29,10 @@ static func build_level_into(level_def: LevelDefinition, world_root: Node3D) -> 
 	for child: Node in world_root.get_children():
 		child.queue_free()
 
-	# 1. Floating island base
+	if level_def.carriage_theme in ["luxury", "dark_luxury", "baggage"]:
+		return CarriageBuilder.build_carriage(level_def, world_root)
+
+	# Fallback: Floating island base (for legacy/unit test diorama levels)
 	var island: Node3D = FLOATING_ISLAND_SCENE.instantiate() as Node3D
 	island.name = "FloatingIsland"
 	var island_scale: float = level_def.island_radius / GameConstants.DEFAULT_ISLAND_RADIUS
