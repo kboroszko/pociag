@@ -24,6 +24,40 @@ PALETTE = {
     "mat_char_pants": ((0.13, 0.18, 0.25, 1.0), 0.86, 0.0),
     "mat_char_hat": ((0.86, 0.67, 0.28, 1.0), 0.82, 0.0),
     "mat_char_boots": ((0.28, 0.17, 0.11, 1.0), 0.78, 0.0),
+    # Orient Express & Baggage Car palette
+    "mat_mahogany": ((0.24, 0.09, 0.06, 1.0), 0.68, 0.0),
+    "mat_mahogany_dark": ((0.14, 0.05, 0.04, 1.0), 0.72, 0.0),
+    "mat_wood_plank": ((0.36, 0.22, 0.13, 1.0), 0.85, 0.0),
+    "mat_wood_crate": ((0.58, 0.40, 0.22, 1.0), 0.84, 0.0),
+    "mat_velvet_red": ((0.58, 0.08, 0.11, 1.0), 0.90, 0.0),
+    "mat_velvet_dark": ((0.40, 0.05, 0.08, 1.0), 0.92, 0.0),
+    "mat_brass": ((0.86, 0.65, 0.24, 1.0), 0.30, 0.0),
+    "mat_brass_aged": ((0.62, 0.46, 0.18, 1.0), 0.48, 0.0),
+    "mat_curtain_blue": ((0.11, 0.22, 0.45, 1.0), 0.85, 0.0),
+    "mat_carpet_gold": ((0.78, 0.58, 0.21, 1.0), 0.86, 0.0),
+    "mat_leather": ((0.34, 0.16, 0.09, 1.0), 0.72, 0.0),
+    "mat_leather_tan": ((0.56, 0.34, 0.18, 1.0), 0.75, 0.0),
+    "mat_iron_dark": ((0.18, 0.20, 0.23, 1.0), 0.55, 0.0),
+    "mat_steel": ((0.52, 0.56, 0.60, 1.0), 0.42, 0.0),
+    "mat_lamp_glow": ((1.00, 0.84, 0.45, 1.0), 0.40, 1.4),
+    "mat_emergency_glow": ((0.95, 0.28, 0.14, 1.0), 0.45, 0.9),
+    "mat_glass": ((0.70, 0.86, 0.95, 0.38), 0.12, 0.0),
+    "mat_mirror": ((0.68, 0.78, 0.86, 1.0), 0.08, 0.08),
+    "mat_paper_cream": ((0.91, 0.86, 0.74, 1.0), 0.90, 0.0),
+    "mat_porcelain": ((0.94, 0.92, 0.88, 1.0), 0.35, 0.0),
+    "mat_coffee": ((0.14, 0.07, 0.04, 1.0), 0.20, 0.0),
+    "mat_conductor_navy": ((0.10, 0.15, 0.28, 1.0), 0.85, 0.0),
+    "mat_label_red": ((0.76, 0.16, 0.16, 1.0), 0.82, 0.0),
+    "mat_label_yellow": ((0.88, 0.70, 0.20, 1.0), 0.82, 0.0),
+    "mat_label_cream": ((0.92, 0.88, 0.76, 1.0), 0.82, 0.0),
+}
+
+METALLIC_MAP = {
+    "mat_brass": 0.82,
+    "mat_brass_aged": 0.70,
+    "mat_iron_dark": 0.72,
+    "mat_steel": 0.78,
+    "mat_mirror": 0.92,
 }
 
 
@@ -42,6 +76,11 @@ def get_or_create_material(name: str) -> bpy.types.Material:
     if bsdf is not None:
         bsdf.inputs["Base Color"].default_value = color
         bsdf.inputs["Roughness"].default_value = roughness
+        if "Metallic" in bsdf.inputs and name in METALLIC_MAP:
+            bsdf.inputs["Metallic"].default_value = METALLIC_MAP[name]
+        if "Alpha" in bsdf.inputs and color[3] < 0.99:
+            bsdf.inputs["Alpha"].default_value = color[3]
+            mat.blend_method = "BLEND" if hasattr(mat, "blend_method") else "OPAQUE"
         if "Emission Color" in bsdf.inputs and emission_strength > 0.0:
             bsdf.inputs["Emission Color"].default_value = color
             bsdf.inputs["Emission Strength"].default_value = emission_strength

@@ -29,6 +29,22 @@ from props_gen import (
     generate_fence_post,
 )
 from character_gen import generate_character
+from train_gen import (
+    generate_velvet_sofa,
+    generate_train_table,
+    generate_train_lamp,
+    generate_train_cabinet,
+    generate_train_suitcase,
+    generate_train_door,
+    generate_train_wall_panel,
+    generate_train_fuse_box,
+    generate_crate_wood,
+    generate_crate_heavy,
+    generate_train_trolley,
+    generate_train_trunk,
+    generate_train_lever,
+    generate_small_props,
+)
 
 
 def main() -> None:
@@ -76,6 +92,27 @@ def main() -> None:
 
     char_objs = generate_character()
     asset_registry.append(("character", char_objs, (21.0, 2.0, 0.0)))
+
+    # Orient Express & Baggage Car assets
+    asset_registry.append(("train_velvet_sofa", [generate_velvet_sofa()], (26.0, 4.0, 0.0)))
+    asset_registry.append(("train_table", [generate_train_table()], (26.0, 1.5, 0.0)))
+    asset_registry.append(("train_lamp", [generate_train_lamp()], (26.0, -0.5, 0.0)))
+    asset_registry.append(("train_cabinet", generate_train_cabinet(), (26.0, -3.5, 0.0)))
+    asset_registry.append(("train_suitcase", generate_train_suitcase(), (29.0, 4.0, 0.0)))
+    asset_registry.append(("train_door", generate_train_door(), (29.0, 1.5, 0.0)))
+    asset_registry.append(("train_wall_panel", generate_train_wall_panel(), (29.0, -1.5, 0.0)))
+    asset_registry.append(("train_fuse_box", generate_train_fuse_box(), (29.0, -4.0, 0.0)))
+    asset_registry.append(("train_crate_wood", [generate_crate_wood()], (32.0, 4.0, 0.0)))
+    asset_registry.append(("train_crate_heavy", [generate_crate_heavy()], (32.0, 1.5, 0.0)))
+    asset_registry.append(("train_trolley", [generate_train_trolley()], (32.0, -1.5, 0.0)))
+    asset_registry.append(("train_trunk", generate_train_trunk(), (32.0, -4.0, 0.0)))
+    asset_registry.append(("train_lever", generate_train_lever(), (35.0, 4.0, 0.0)))
+
+    small_props = generate_small_props()
+    y_cursor = 2.0
+    for prop_name, prop_objs in small_props.items():
+        asset_registry.append((prop_name, prop_objs, (35.0, y_cursor, 0.0)))
+        y_cursor -= 1.2
 
     # Export every asset centered at world origin before laying out the showcase .blend
     for asset_name, objs, _layout_pos in asset_registry:

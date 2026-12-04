@@ -1,17 +1,20 @@
 class_name CameraController
 extends Node3D
-## Orthographic isometric diorama camera controller with smooth player follow and zoom.
+## Orthographic isometric camera controller with bounded follow for wide train carriages.
 
 @export var target_node: Node3D
-@export var follow_speed: float = 5.5
+@export var follow_speed: float = 6.0
 @export var follow_bounds_radius: float = 6.5
+@export var use_rect_follow_bounds: bool = true
+@export var follow_rect_bounds: Rect2 = Rect2(-3.2, -0.7, 6.4, 1.4)
 @export var zoom_size: float = GameConstants.DEFAULT_CAMERA_ZOOM
-@export var zoom_step: float = 1.1
+@export var zoom_step: float = 0.8
 @export var zoom_lerp_speed: float = 8.0
 
 @onready var camera: Camera3D = $Camera3D
 
 var _desired_zoom: float = GameConstants.DEFAULT_CAMERA_ZOOM
+var _base_y: float = 0.85
 
 
 func _ready() -> void:
@@ -57,20 +60,35 @@ func set_zoom(new_zoom: float) -> void:
 	_desired_zoom = clampf(new_zoom, GameConstants.MIN_CAMERA_ZOOM, GameConstants.MAX_CAMERA_ZOOM)
 
 
+func set_follow_bounds(rect: Rect2) -> void:
+	use_rect_follow_bounds = true
+	follow_rect_bounds = rect
+
+
+func _compute_desired_focus() -> Vector3:
+	if target_node == null:
+		return global_position
+	var target_xz: Vector2 = Vector2(target_node.global_position.x, target_node.global_position.z)
+	if use_rect_follow_bounds:
+		var fx: float = clampf(target_xz.x * 0.42, follow_rect_bounds.position.x, follow_rect_bounds.end.x)
+		var fz: float = clampf(target_xz.y * 0.35, follow_rect_bounds.position.y, follow_rect_bounds.end.y)
+		return Vector3(fx, _base_y, fz)
+	if target_xz.length() > follow_bounds_radius:
+		target_xz = target_xz.normalized() * follow_bounds_radius
+	return Vector3(target_xz.x * 0.55, _base_y, target_xz.y * 0.55)
+
+
 func snap_to_target() -> void:
 	if target_node == null:
 		return
-	var target_xz: Vector2 = Vector2(target_node.global_position.x, target_node.global_position.z)
-	if target_xz.length() > follow_bounds_radius:
-		target_xz = target_xz.normalized() * follow_bounds_radius
-	global_position = Vector3(target_xz.x * 0.55, 0.8, target_xz.y * 0.55)
+	global_position = _compute_desired_focus()
 
 
 func get_horizontal_axes() -> Dictionary:
 	if camera == null:
 		return {
-			"forward": Vector3(-0.707, 0.0, -0.707),
-			"right": Vector3(0.707, 0.0, -0.707),
+			"forward": Vector3(-0.34, 0.0, -0.94),
+			"right": Vector3(0.94, 0.0, -0.34),
 		}
 	var b: Basis = camera.global_transform.basis
 	var fwd: Vector3 = Vector3(-b.z.x, 0.0, -b.z.z).normalized()
@@ -86,10 +104,6 @@ func _process(delta: float) -> void:
 	if target_node == null:
 		return
 
-	var target_xz: Vector2 = Vector2(target_node.global_position.x, target_node.global_position.z)
-	if target_xz.length() > follow_bounds_radius:
-		target_xz = target_xz.normalized() * follow_bounds_radius
-	# Gentle 55% follow keeps the whole island nicely framed while centering the traveler
-	var desired_pos: Vector3 = Vector3(target_xz.x * 0.55, 0.8, target_xz.y * 0.55)
+	var desired_pos: Vector3 = _compute_desired_focus()
 	var t: float = 1.0 - exp(-follow_speed * delta)
 	global_position = global_position.lerp(desired_pos, t)

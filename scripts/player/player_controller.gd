@@ -1,16 +1,19 @@
 class_name PlayerController
 extends CharacterBody3D
-## Handles player locomotion, island boundary clamping, ground detection, and facing rotation.
-## Movement input is projected onto externally supplied XZ axes so it stays independent of camera code.
+## Handles player locomotion, carriage/island boundary clamping, held item display,
+## and push/pull object manipulation.
 
 signal position_updated(world_xz: Vector2)
+signal push_move_requested(delta_xz: Vector2)
 
 @export var max_speed: float = GameConstants.PLAYER_DEFAULT_SPEED
-@export var acceleration: float = 24.0
-@export var deceleration: float = 20.0
+@export var acceleration: float = 26.0
+@export var deceleration: float = 22.0
 @export var turn_speed: float = 12.0
 @export var gravity_strength: float = 22.0
 @export var island_walk_radius: float = 8.9
+@export var use_rect_bounds: bool = false
+@export var walk_rect_bounds: Rect2 = Rect2(-7.2, -2.7, 14.4, 5.4)
 
 @onready var visual_root: Node3D = $VisualRoot
 @onready var ground_ray: RayCast3D = $GroundRay
@@ -21,12 +24,31 @@ var _forward_xz: Vector3 = Vector3(0.0, 0.0, -1.0)
 var _right_xz: Vector3 = Vector3(1.0, 0.0, 0.0)
 var _input_locked: bool = false
 
+var _held_item_id: String = ""
+var _held_mesh_node: Node3D
+var _lantern_light: OmniLight3D
+
+var _grabbing_object: Node3D = null
+var _grab_face_target_xz: Vector2 = Vector2.ZERO
+
 
 func _ready() -> void:
 	if anim_controller != null:
 		var char_model: Node3D = visual_root.get_child(0) as Node3D if visual_root.get_child_count() > 0 else visual_root
 		anim_controller.bind_to_root(char_model)
 		anim_controller.footstep_triggered.connect(_on_footstep)
+		anim_controller.wakeup_finished.connect(_on_wakeup_finished)
+
+	_lantern_light = OmniLight3D.new()
+	_lantern_light.name = "PlayerLanternLight"
+	_lantern_light.position = Vector3(0.0, 1.35, 0.0)
+	_lantern_light.light_color = Color(1.0, 0.85, 0.58)
+	_lantern_light.light_energy = 0.0
+	_lantern_light.omni_range = 4.6
+	_lantern_light.omni_attenuation = 1.4
+	_lantern_light.shadow_enabled = false
+	_lantern_light.visible = false
+	add_child(_lantern_light)
 
 
 func set_movement_axes(forward_xz: Vector3, right_xz: Vector3) -> void:
@@ -43,7 +65,21 @@ func set_virtual_input(vec: Vector2) -> void:
 
 
 func set_island_walk_radius(radius: float) -> void:
+	use_rect_bounds = false
 	island_walk_radius = maxf(2.0, radius)
+
+
+func set_walk_bounds(rect: Rect2) -> void:
+	use_rect_bounds = true
+	walk_rect_bounds = rect
+
+
+func set_lantern_energy(energy: float, range_m: float = 4.6) -> void:
+	if _lantern_light == null:
+		return
+	_lantern_light.light_energy = energy
+	_lantern_light.omni_range = range_m
+	_lantern_light.visible = energy > 0.01
 
 
 func set_input_locked(locked: bool) -> void:
@@ -52,21 +88,100 @@ func set_input_locked(locked: bool) -> void:
 		_external_move_input = Vector2.ZERO
 
 
+func play_wakeup() -> void:
+	set_input_locked(true)
+	velocity = Vector3.ZERO
+	if anim_controller != null:
+		anim_controller.start_wakeup()
+
+
+func _on_wakeup_finished() -> void:
+	set_input_locked(false)
+
+
 func play_celebration() -> void:
+	clear_grab_target()
 	set_input_locked(true)
 	velocity = Vector3.ZERO
 	if anim_controller != null:
 		anim_controller.start_celebration()
 
 
-func reset_for_spawn(spawn_pos: Vector3) -> void:
+func reset_for_spawn(spawn_pos: Vector3, yaw_rad: float = 0.0) -> void:
+	clear_grab_target()
 	position = spawn_pos
 	velocity = Vector3.ZERO
 	_input_locked = false
 	if visual_root != null:
 		visual_root.position.y = 0.0
+		visual_root.rotation.y = yaw_rad
 	if anim_controller != null:
 		anim_controller.stop_celebration()
+		anim_controller.skip_wakeup()
+
+
+func set_held_item(item_id: String, prop_scene: PackedScene = null) -> void:
+	_held_item_id = item_id
+	if _held_mesh_node != null and is_instance_valid(_held_mesh_node):
+		_held_mesh_node.queue_free()
+		_held_mesh_node = null
+
+	if anim_controller == null:
+		return
+	var socket: Node3D = anim_controller.get_held_item_socket()
+	if socket == null:
+		return
+
+	var has_item: bool = not item_id.is_empty() and prop_scene != null
+	anim_controller.set_holding_item(has_item)
+	if has_item:
+		_held_mesh_node = prop_scene.instantiate() as Node3D
+		if _held_mesh_node != null:
+			# Scale & orient handheld prop cleanly in right hand
+			match item_id:
+				"screwdriver":
+					_held_mesh_node.scale = Vector3(1.1, 1.1, 1.1)
+					_held_mesh_node.rotation_degrees = Vector3(15.0, 0.0, 0.0)
+				"small_key", "carriage2_key":
+					_held_mesh_node.scale = Vector3(1.25, 1.25, 1.25)
+					_held_mesh_node.rotation_degrees = Vector3(0.0, 0.0, 0.0)
+				"fuse":
+					_held_mesh_node.scale = Vector3(1.15, 1.15, 1.15)
+				"heavy_weight":
+					_held_mesh_node.scale = Vector3(0.95, 0.95, 0.95)
+					_held_mesh_node.position = Vector3(0.0, -0.08, 0.05)
+				_:
+					_held_mesh_node.scale = Vector3(1.0, 1.0, 1.0)
+			socket.add_child(_held_mesh_node)
+
+
+func get_held_item_id() -> String:
+	return _held_item_id
+
+
+func set_grab_target(target: Node3D) -> void:
+	_grabbing_object = target
+	if anim_controller != null:
+		anim_controller.set_pushing(target != null)
+	if target != null and visual_root != null:
+		_grab_face_target_xz = Vector2(target.global_position.x, target.global_position.z)
+		var dir: Vector2 = _grab_face_target_xz - Vector2(global_position.x, global_position.z)
+		if dir.length_squared() > 0.001:
+			visual_root.rotation.y = atan2(dir.x, dir.y)
+
+
+func clear_grab_target() -> void:
+	_grabbing_object = null
+	if anim_controller != null:
+		anim_controller.set_pushing(false)
+
+
+func is_grabbing() -> bool:
+	return _grabbing_object != null and is_instance_valid(_grabbing_object)
+
+
+func get_grab_target() -> Node3D:
+	return _grabbing_object
 
 
 func get_combined_move_input() -> Vector2:
@@ -78,7 +193,6 @@ func get_combined_move_input() -> Vector2:
 	return _external_move_input
 
 
-## Pure calculation helper useful for unit testing movement velocity updates.
 static func compute_next_horizontal_velocity(
 	current_xz: Vector2,
 	input_vec: Vector2,
@@ -110,15 +224,54 @@ static func clamp_to_island_radius(pos_xz: Vector2, vel_xz: Vector2, max_rad: fl
 	return {"pos": clamped_pos, "vel": clamped_vel}
 
 
+static func clamp_to_rect_bounds(pos_xz: Vector2, vel_xz: Vector2, bounds: Rect2) -> Dictionary:
+	var cx: float = clampf(pos_xz.x, bounds.position.x, bounds.end.x)
+	var cz: float = clampf(pos_xz.y, bounds.position.y, bounds.end.y)
+	var vx: float = vel_xz.x if is_equal_approx(cx, pos_xz.x) else 0.0
+	var vz: float = vel_xz.y if is_equal_approx(cz, pos_xz.y) else 0.0
+	return {"pos": Vector2(cx, cz), "vel": Vector2(vx, vz)}
+
+
 func _physics_process(delta: float) -> void:
 	var input_vec: Vector2 = get_combined_move_input()
+	var effective_speed: float = max_speed * 0.62 if is_grabbing() else max_speed
+
+	if is_grabbing():
+		# While pushing/pulling, drive movement via push_move_requested so GameWorld/Carriage
+		# validates coupled collision of player + grabbed crate/trolley cleanly!
+		var desired_vel: Vector2 = compute_next_horizontal_velocity(
+			Vector2.ZERO,
+			input_vec,
+			_forward_xz,
+			_right_xz,
+			effective_speed,
+			acceleration,
+			deceleration,
+			delta
+		)
+		if input_vec.length_squared() > 0.01:
+			var dir_3d: Vector3 = (_right_xz * input_vec.x) + (-_forward_xz * input_vec.y)
+			var delta_xz: Vector2 = Vector2(dir_3d.x, dir_3d.z).normalized() * effective_speed * delta
+			push_move_requested.emit(delta_xz)
+			if anim_controller != null:
+				anim_controller.update_animation(delta, 0.7)
+		else:
+			if anim_controller != null:
+				anim_controller.update_animation(delta, 0.0)
+		if visual_root != null and is_instance_valid(_grabbing_object):
+			var to_obj: Vector2 = Vector2(_grabbing_object.global_position.x - global_position.x, _grabbing_object.global_position.z - global_position.z)
+			if to_obj.length_squared() > 0.001:
+				visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(to_obj.x, to_obj.y), minf(1.0, turn_speed * delta))
+		position_updated.emit(Vector2(position.x, position.z))
+		return
+
 	var current_xz: Vector2 = Vector2(velocity.x, velocity.z)
 	var next_xz: Vector2 = compute_next_horizontal_velocity(
 		current_xz,
 		input_vec,
 		_forward_xz,
 		_right_xz,
-		max_speed,
+		effective_speed,
 		acceleration,
 		deceleration,
 		delta
@@ -133,12 +286,20 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
-	# Keep player safely on the island surface
-	var clamped: Dictionary = clamp_to_island_radius(
-		Vector2(position.x, position.z),
-		Vector2(velocity.x, velocity.z),
-		island_walk_radius
-	)
+	var clamped: Dictionary
+	if use_rect_bounds:
+		clamped = clamp_to_rect_bounds(
+			Vector2(position.x, position.z),
+			Vector2(velocity.x, velocity.z),
+			walk_rect_bounds
+		)
+	else:
+		clamped = clamp_to_island_radius(
+			Vector2(position.x, position.z),
+			Vector2(velocity.x, velocity.z),
+			island_walk_radius
+		)
+
 	var clamped_pos: Vector2 = clamped["pos"]
 	var clamped_vel: Vector2 = clamped["vel"]
 	position.x = clamped_pos.x
