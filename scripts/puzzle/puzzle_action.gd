@@ -9,6 +9,10 @@ enum ActionType {
 	INTERACT,
 	UNLOCK,
 	CONNECT_PATH,
+	PICKUP_ITEM,
+	SELECT_ITEM,
+	USE_ITEM,
+	SET_FLAG,
 }
 
 var action_type: ActionType = ActionType.MOVE_PLAYER
@@ -63,4 +67,37 @@ static func connect_path(obj_id: String, connected: bool = true) -> PuzzleAction
 	act.action_type = ActionType.CONNECT_PATH
 	act.target_id = obj_id
 	act.metadata = {"connected": connected}
+	return act
+
+
+static func pickup_item(item_id: String, source_id: String = "") -> PuzzleAction:
+	var act: PuzzleAction = PuzzleAction.new()
+	act.action_type = ActionType.PICKUP_ITEM
+	act.target_id = source_id
+	act.metadata = {"item_id": item_id}
+	return act
+
+
+static func select_item(item_id: String) -> PuzzleAction:
+	var act: PuzzleAction = PuzzleAction.new()
+	act.action_type = ActionType.SELECT_ITEM
+	act.metadata = {"item_id": item_id}
+	act.count_as_move = false
+	return act
+
+
+static func use_item(item_id: String, target_obj_id: String, consume: bool = true) -> PuzzleAction:
+	var act: PuzzleAction = PuzzleAction.new()
+	act.action_type = ActionType.USE_ITEM
+	act.target_id = target_obj_id
+	act.metadata = {"item_id": item_id, "consume": consume}
+	return act
+
+
+static func set_flag(flag_key: String, value: Variant) -> PuzzleAction:
+	var act: PuzzleAction = PuzzleAction.new()
+	act.action_type = ActionType.SET_FLAG
+	act.target_id = flag_key
+	act.metadata = {"value": value}
+	act.count_as_move = false
 	return act

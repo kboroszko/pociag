@@ -1,27 +1,38 @@
 class_name HUDController
 extends CanvasLayer
-## Manages the gameplay HUD, virtual joystick, pause dialog, hint toast, and level completion modal.
+## Manages the vintage Orient Express mobile HUD: objective card, 5-slot inventory,
+## virtual joystick, contextual interaction button, inspect modal, settings, and completion.
 
 signal virtual_move_changed(dir: Vector2)
 signal pause_requested
 signal resume_requested
 signal restart_requested
+signal next_level_requested
 signal main_menu_requested
-signal zoom_in_requested
-signal zoom_out_requested
 signal hint_requested
+signal interact_requested
+signal inventory_selected(item_id: String)
+signal inspect_closed
 
 @onready var safe_root: MarginContainer = $SafeRoot
+@onready var object_badge: HUDBadge = %ObjectBadge
 @onready var top_card: PanelContainer = %TopCard
 @onready var level_name_label: Label = %LevelNameLabel
 @onready var objective_label: Label = %ObjectiveLabel
 @onready var hint_button: Button = %HintButton
 @onready var pause_button: Button = %PauseButton
 @onready var joystick: TouchJoystick = %VirtualJoystick
-@onready var zoom_in_btn: Button = %ZoomInButton
-@onready var zoom_out_btn: Button = %ZoomOutButton
+@onready var inventory_bar: InventoryBar = %InventoryBar
+@onready var interact_button: InteractButton = %InteractButton
 @onready var toast_panel: PanelContainer = %ToastPanel
 @onready var toast_label: Label = %ToastLabel
+
+@onready var inspect_overlay: ColorRect = %InspectOverlay
+@onready var inspect_card: PanelContainer = %InspectCard
+@onready var inspect_art: InspectArtWidget = %InspectArt
+@onready var inspect_title: Label = %InspectTitle
+@onready var inspect_desc: Label = %InspectDesc
+@onready var inspect_close_btn: Button = %InspectCloseButton
 
 @onready var pause_overlay: ColorRect = %PauseOverlay
 @onready var pause_card: PanelContainer = %PauseCard
@@ -48,9 +59,12 @@ func _ready() -> void:
 	_apply_styles()
 	_sync_settings_toggles()
 	_connect_signals()
+	inspect_overlay.visible = false
 	pause_overlay.visible = false
 	complete_overlay.visible = false
 	toast_panel.visible = false
+	interact_button.set_context(false)
+	object_badge.set_badge(false, "inspect", Vector2.ZERO)
 	SaveManager.settings_changed.connect(_on_setting_changed)
 	_apply_safe_area_margins()
 	get_viewport().size_changed.connect(_apply_safe_area_margins)
@@ -62,52 +76,56 @@ func _apply_safe_area_margins() -> void:
 	var win_size: Vector2i = DisplayServer.window_get_size()
 	var safe: Rect2i = DisplayServer.get_display_safe_area()
 	var vp_size: Vector2 = get_viewport().get_visible_rect().size
-	var base_margin: int = 16
+	var base_x: int = 16
+	var base_y: int = 12
 	if win_size.x <= 0 or win_size.y <= 0 or safe.size.x <= 0 or safe.size.y <= 0:
-		safe_root.add_theme_constant_override("margin_left", base_margin)
-		safe_root.add_theme_constant_override("margin_top", base_margin)
-		safe_root.add_theme_constant_override("margin_right", base_margin)
-		safe_root.add_theme_constant_override("margin_bottom", base_margin)
+		safe_root.add_theme_constant_override("margin_left", base_x)
+		safe_root.add_theme_constant_override("margin_top", base_y)
+		safe_root.add_theme_constant_override("margin_right", base_x)
+		safe_root.add_theme_constant_override("margin_bottom", base_y)
 		return
 
 	var scale_x: float = vp_size.x / float(win_size.x)
 	var scale_y: float = vp_size.y / float(win_size.y)
-	var left_pad: int = base_margin + int(round(float(safe.position.x) * scale_x))
-	var top_pad: int = base_margin + int(round(float(safe.position.y) * scale_y))
-	var right_pad: int = base_margin + int(round(float(win_size.x - safe.end.x) * scale_x))
-	var bottom_pad: int = base_margin + int(round(float(win_size.y - safe.end.y) * scale_y))
+	var left_pad: int = base_x + int(round(float(safe.position.x) * scale_x))
+	var top_pad: int = base_y + int(round(float(safe.position.y) * scale_y))
+	var right_pad: int = base_x + int(round(float(win_size.x - safe.end.x) * scale_x))
+	var bottom_pad: int = base_y + int(round(float(win_size.y - safe.end.y) * scale_y))
 
-	safe_root.add_theme_constant_override("margin_left", maxi(base_margin, left_pad))
-	safe_root.add_theme_constant_override("margin_top", maxi(base_margin, top_pad))
-	safe_root.add_theme_constant_override("margin_right", maxi(base_margin, right_pad))
-	safe_root.add_theme_constant_override("margin_bottom", maxi(base_margin, bottom_pad))
+	safe_root.add_theme_constant_override("margin_left", maxi(base_x, left_pad))
+	safe_root.add_theme_constant_override("margin_top", maxi(base_y, top_pad))
+	safe_root.add_theme_constant_override("margin_right", maxi(base_x, right_pad))
+	safe_root.add_theme_constant_override("margin_bottom", maxi(base_y, bottom_pad))
 
 
 func _apply_styles() -> void:
-	top_card.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style())
-	toast_panel.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style())
+	top_card.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style(UIThemeHelper.COLOR_CARD_HUD_BG, UIThemeHelper.COLOR_CARD_BORDER, 10, 2))
+	toast_panel.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style(UIThemeHelper.COLOR_CARD_HUD_BG, UIThemeHelper.COLOR_CARD_BORDER, 10, 2))
+	inspect_card.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style())
 	pause_card.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style())
 	complete_card.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style())
 
+	inspect_overlay.color = UIThemeHelper.COLOR_OVERLAY_BG
 	pause_overlay.color = UIThemeHelper.COLOR_OVERLAY_BG
 	complete_overlay.color = UIThemeHelper.COLOR_OVERLAY_BG
 
-	UIThemeHelper.style_button(hint_button, "neutral", 14)
-	UIThemeHelper.style_button(pause_button, "neutral", 14)
-	UIThemeHelper.style_button(zoom_in_btn, "neutral", 14)
-	UIThemeHelper.style_button(zoom_out_btn, "neutral", 14)
-
+	UIThemeHelper.style_button(inspect_close_btn, "primary")
 	UIThemeHelper.style_button(resume_btn, "primary")
 	UIThemeHelper.style_button(restart_btn, "secondary")
 	UIThemeHelper.style_button(menu_btn_pause, "neutral")
-
-	UIThemeHelper.style_button(replay_btn, "secondary")
 	UIThemeHelper.style_button(next_level_btn, "primary")
+	UIThemeHelper.style_button(replay_btn, "secondary")
 	UIThemeHelper.style_button(complete_menu_btn, "neutral")
 
 
 func _connect_signals() -> void:
 	joystick.direction_changed.connect(func(dir: Vector2) -> void: virtual_move_changed.emit(dir))
+	inventory_bar.slot_selected.connect(func(item_id: String) -> void: inventory_selected.emit(item_id))
+	interact_button.pressed.connect(func() -> void:
+		AudioManager.play_ui_click()
+		interact_requested.emit()
+	)
+
 	pause_button.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
 		pause_requested.emit()
@@ -116,13 +134,9 @@ func _connect_signals() -> void:
 		AudioManager.play_ui_click()
 		hint_requested.emit()
 	)
-	zoom_in_btn.pressed.connect(func() -> void:
+	inspect_close_btn.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
-		zoom_in_requested.emit()
-	)
-	zoom_out_btn.pressed.connect(func() -> void:
-		AudioManager.play_ui_click()
-		zoom_out_requested.emit()
+		hide_inspect()
 	)
 
 	resume_btn.pressed.connect(func() -> void:
@@ -138,6 +152,10 @@ func _connect_signals() -> void:
 		main_menu_requested.emit()
 	)
 
+	next_level_btn.pressed.connect(func() -> void:
+		AudioManager.play_ui_click()
+		next_level_requested.emit()
+	)
 	replay_btn.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
 		restart_requested.emit()
@@ -163,7 +181,7 @@ func _sync_settings_toggles() -> void:
 func _on_setting_changed(key: String, value: Variant) -> void:
 	if key == "virtual_joystick_enabled":
 		var joy_on: bool = bool(value)
-		joystick.visible = joy_on
+		joystick.visible = joy_on and not pause_overlay.visible and not complete_overlay.visible and not inspect_overlay.visible
 		joystick_check.set_pressed_no_signal(joy_on)
 
 
@@ -172,22 +190,70 @@ func set_level_info(level_name: String, objective_text: String) -> void:
 	objective_label.text = objective_text
 
 
+func set_objective(objective_text: String) -> void:
+	objective_label.text = objective_text
+
+
+func set_inventory(items: Array[String], selected_item: String) -> void:
+	inventory_bar.set_inventory(items, selected_item)
+
+
+func set_interact_prompt(show_prompt: bool, icon_kind: String = "hand", badge_screen_pos: Vector2 = Vector2.ZERO, show_badge: bool = false) -> void:
+	var allow: bool = show_prompt and not inspect_overlay.visible and not pause_overlay.visible and not complete_overlay.visible
+	interact_button.set_context(allow, icon_kind)
+	object_badge.set_badge(allow and show_badge, icon_kind, badge_screen_pos)
+
+
+func show_inspect(title: String, description: String, art_id: String) -> void:
+	inspect_title.text = title
+	inspect_desc.text = description
+	inspect_art.set_art(art_id)
+	inspect_overlay.visible = true
+	interact_button.set_context(false)
+	object_badge.set_badge(false, "inspect", Vector2.ZERO)
+	joystick.visible = false
+
+
+func hide_inspect() -> void:
+	if not inspect_overlay.visible:
+		return
+	inspect_overlay.visible = false
+	joystick.visible = bool(SaveManager.get_setting("virtual_joystick_enabled", true)) and not pause_overlay.visible and not complete_overlay.visible
+	inspect_closed.emit()
+
+
+func is_inspect_open() -> bool:
+	return inspect_overlay.visible
+
+
 func set_paused_visible(show_pause: bool) -> void:
 	pause_overlay.visible = show_pause
-	joystick.visible = (not show_pause) and bool(SaveManager.get_setting("virtual_joystick_enabled", true)) and (not complete_overlay.visible)
+	joystick.visible = (not show_pause) and bool(SaveManager.get_setting("virtual_joystick_enabled", true)) and (not complete_overlay.visible) and (not inspect_overlay.visible)
+	if show_pause:
+		interact_button.set_context(false)
+		object_badge.set_badge(false, "inspect", Vector2.ZERO)
 
 
 func show_level_complete(level_name: String, has_next: bool) -> void:
-	complete_title.text = "Level Complete!"
-	complete_subtitle.text = "You reached the cozy cottage in %s!" % level_name
-	next_level_btn.disabled = not has_next
-	next_level_btn.text = "Next Level" if has_next else "Next Level (Soon)"
+	if has_next:
+		complete_title.text = "Carriage Cleared"
+		complete_subtitle.text = "You unlocked the passage out of %s." % level_name
+		next_level_btn.visible = true
+		next_level_btn.disabled = false
+		next_level_btn.text = "Enter Next Carriage"
+	else:
+		complete_title.text = "End of the Line... For Now"
+		complete_subtitle.text = "You unlocked the Baggage Car and uncovered the train's first secrets."
+		next_level_btn.visible = false
 	pause_overlay.visible = false
+	inspect_overlay.visible = false
 	joystick.visible = false
+	interact_button.set_context(false)
+	object_badge.set_badge(false, "inspect", Vector2.ZERO)
 	complete_overlay.visible = true
 
 
-func show_toast(message: String, duration: float = 3.2) -> void:
+func show_toast(message: String, duration: float = 2.8) -> void:
 	if _toast_tween != null and _toast_tween.is_valid():
 		_toast_tween.kill()
 	toast_label.text = message

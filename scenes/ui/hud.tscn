@@ -1,11 +1,33 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud_controller.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/virtual_joystick.gd" id="2_joy"]
+[ext_resource type="Script" path="res://scripts/ui/inventory_bar.gd" id="3_inv"]
+[ext_resource type="Script" path="res://scripts/ui/interact_button.gd" id="4_act"]
+[ext_resource type="Script" path="res://scripts/ui/inspect_art_widget.gd" id="5_art"]
+[ext_resource type="Script" path="res://scripts/ui/hud_badge.gd" id="6_badge"]
+[ext_resource type="Script" path="res://scripts/ui/icon_button.gd" id="7_ibtn"]
 
 [node name="HUD" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1_hud")
+
+[node name="WorldBadgeLayer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ObjectBadge" type="Control" parent="WorldBadgeLayer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 36.0
+offset_bottom = 36.0
+script = ExtResource("6_badge")
 
 [node name="SafeRoot" type="MarginContainer" parent="."]
 anchors_preset = 15
@@ -14,10 +36,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
 
 [node name="TopBar" type="HBoxContainer" parent="SafeRoot"]
 layout_mode = 2
@@ -26,26 +48,31 @@ mouse_filter = 2
 
 [node name="TopCard" type="PanelContainer" parent="SafeRoot/TopBar"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_horizontal = 0
+mouse_filter = 2
 
 [node name="VBox" type="VBoxContainer" parent="SafeRoot/TopBar/TopCard"]
 layout_mode = 2
 theme_override_constants/separation = 2
+mouse_filter = 2
 
 [node name="LevelNameLabel" type="Label" parent="SafeRoot/TopBar/TopCard/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18, 0.24, 0.24, 1)
-theme_override_font_sizes/font_size = 19
-text = "Sunlit Meadow"
+theme_override_colors/font_color = Color(0.98, 0.85, 0.45, 1)
+theme_override_font_sizes/font_size = 15
+text = "Carriage 1 — The Awakening"
 
 [node name="ObjectiveLabel" type="Label" parent="SafeRoot/TopBar/TopCard/VBox"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.39, 0.45, 0.43, 1)
-theme_override_font_sizes/font_size = 14
-text = "Walk to the cottage"
+theme_override_colors/font_color = Color(0.96, 0.91, 0.81, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "Find a way to the next carriage."
+autowrap_mode = 2
 
 [node name="Spacer" type="Control" parent="SafeRoot/TopBar"]
 layout_mode = 2
@@ -54,75 +81,161 @@ mouse_filter = 2
 
 [node name="TopButtons" type="HBoxContainer" parent="SafeRoot/TopBar"]
 layout_mode = 2
-theme_override_constants/separation = 10
+size_flags_vertical = 0
+theme_override_constants/separation = 8
+mouse_filter = 2
 
 [node name="HintButton" type="Button" parent="SafeRoot/TopBar/TopButtons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 56)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "?"
+script = ExtResource("7_ibtn")
+icon_kind = "hint"
 
 [node name="PauseButton" type="Button" parent="SafeRoot/TopBar/TopButtons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 56)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "II"
+script = ExtResource("7_ibtn")
+icon_kind = "settings"
 
-[node name="BottomBar" type="HBoxContainer" parent="SafeRoot"]
-layout_mode = 2
-size_flags_vertical = 8
-mouse_filter = 2
-
-[node name="VirtualJoystick" type="Control" parent="SafeRoot/BottomBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 150)
-layout_mode = 2
-script = ExtResource("2_joy")
-
-[node name="Spacer" type="Control" parent="SafeRoot/BottomBar"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="ZoomControls" type="VBoxContainer" parent="SafeRoot/BottomBar"]
+[node name="BottomZone" type="VBoxContainer" parent="SafeRoot"]
 layout_mode = 2
 size_flags_vertical = 8
-theme_override_constants/separation = 8
-
-[node name="ZoomInButton" type="Button" parent="SafeRoot/BottomBar/ZoomControls"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "+"
-
-[node name="ZoomOutButton" type="Button" parent="SafeRoot/BottomBar/ZoomControls"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "-"
-
-[node name="ToastAnchor" type="CenterContainer" parent="SafeRoot"]
-layout_mode = 2
-size_flags_vertical = 8
+theme_override_constants/separation = 10
 mouse_filter = 2
 
-[node name="ToastPanel" type="PanelContainer" parent="SafeRoot/ToastAnchor"]
+[node name="ToastAnchor" type="CenterContainer" parent="SafeRoot/BottomZone"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ToastPanel" type="PanelContainer" parent="SafeRoot/BottomZone/ToastAnchor"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
 
-[node name="ToastLabel" type="Label" parent="SafeRoot/ToastAnchor/ToastPanel"]
+[node name="ToastLabel" type="Label" parent="SafeRoot/BottomZone/ToastAnchor/ToastPanel"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18, 0.24, 0.24, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.96, 0.91, 0.81, 1)
+theme_override_font_sizes/font_size = 14
 text = "Hint text"
 horizontal_alignment = 1
+
+[node name="BottomBar" type="HBoxContainer" parent="SafeRoot/BottomZone"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="LeftSlot" type="Control" parent="SafeRoot/BottomZone/BottomBar"]
+custom_minimum_size = Vector2(138, 128)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VirtualJoystick" type="Control" parent="SafeRoot/BottomZone/BottomBar/LeftSlot"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_joy")
+
+[node name="LeftSpacer" type="Control" parent="SafeRoot/BottomZone/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="InventoryBar" type="Control" parent="SafeRoot/BottomZone/BottomBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(318, 68)
+layout_mode = 2
+size_flags_vertical = 8
+script = ExtResource("3_inv")
+
+[node name="RightSpacer" type="Control" parent="SafeRoot/BottomZone/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="RightSlot" type="CenterContainer" parent="SafeRoot/BottomZone/BottomBar"]
+custom_minimum_size = Vector2(116, 116)
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="InteractButton" type="Control" parent="SafeRoot/BottomZone/BottomBar/RightSlot"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+script = ExtResource("4_act")
+
+[node name="InspectOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="InspectOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="InspectCard" type="PanelContainer" parent="InspectOverlay/CenterContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="InspectOverlay/CenterContainer/InspectCard"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="InspectArt" type="Control" parent="InspectOverlay/CenterContainer/InspectCard/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(148, 148)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("5_art")
+
+[node name="VBox" type="VBoxContainer" parent="InspectOverlay/CenterContainer/InspectCard/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="InspectTitle" type="Label" parent="InspectOverlay/CenterContainer/InspectCard/HBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.85, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "Object Name"
+autowrap_mode = 2
+
+[node name="InspectDesc" type="Label" parent="InspectOverlay/CenterContainer/InspectCard/HBox/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.96, 0.91, 0.81, 1)
+theme_override_font_sizes/font_size = 14
+text = "Short description."
+autowrap_mode = 2
+
+[node name="InspectCloseButton" type="Button" parent="InspectOverlay/CenterContainer/InspectCard/HBox/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 42)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_font_sizes/font_size = 15
+text = "Close"
 
 [node name="PauseOverlay" type="ColorRect" parent="."]
 unique_name_in_owner = true
@@ -148,55 +261,55 @@ layout_mode = 2
 
 [node name="VBox" type="VBoxContainer" parent="PauseOverlay/CenterContainer/PauseCard"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="PauseTitle" type="Label" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18, 0.24, 0.24, 1)
-theme_override_font_sizes/font_size = 28
-text = "Paused"
+theme_override_colors/font_color = Color(0.98, 0.85, 0.45, 1)
+theme_override_font_sizes/font_size = 24
+text = "Settings"
 horizontal_alignment = 1
 
 [node name="MusicCheck" type="CheckButton" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18, 0.24, 0.24, 1)
+theme_override_colors/font_color = Color(0.96, 0.91, 0.81, 1)
 text = "Music"
 
 [node name="SfxCheck" type="CheckButton" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18, 0.24, 0.24, 1)
+theme_override_colors/font_color = Color(0.96, 0.91, 0.81, 1)
 text = "Sound Effects"
 
 [node name="JoystickCheck" type="CheckButton" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18, 0.24, 0.24, 1)
+theme_override_colors/font_color = Color(0.96, 0.91, 0.81, 1)
 text = "On-Screen Joystick"
 
 [node name="ResumeButton" type="Button" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 text = "Resume"
 
 [node name="RestartButton" type="Button" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Restart Level"
+theme_override_font_sizes/font_size = 16
+text = "Restart Carriage"
 
 [node name="PauseMenuButton" type="Button" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 15
 text = "Main Menu"
 
 [node name="CompleteOverlay" type="ColorRect" parent="."]
@@ -223,43 +336,42 @@ layout_mode = 2
 
 [node name="VBox" type="VBoxContainer" parent="CompleteOverlay/CenterContainer/CompleteCard"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
 [node name="CompleteTitle" type="Label" parent="CompleteOverlay/CenterContainer/CompleteCard/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.28, 0.62, 0.45, 1)
-theme_override_font_sizes/font_size = 30
-text = "Level Complete!"
+theme_override_colors/font_color = Color(0.98, 0.85, 0.45, 1)
+theme_override_font_sizes/font_size = 26
+text = "Carriage Cleared"
 horizontal_alignment = 1
 
 [node name="CompleteSubtitle" type="Label" parent="CompleteOverlay/CenterContainer/CompleteCard/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18, 0.24, 0.24, 1)
-theme_override_font_sizes/font_size = 16
-text = "You reached the cozy cottage!"
+theme_override_colors/font_color = Color(0.96, 0.91, 0.81, 1)
+theme_override_font_sizes/font_size = 15
+text = "You step through into the next carriage."
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="ReplayButton" type="Button" parent="CompleteOverlay/CenterContainer/CompleteCard/VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Replay"
-
 [node name="NextLevelButton" type="Button" parent="CompleteOverlay/CenterContainer/CompleteCard/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-disabled = true
-text = "Next Level (Soon)"
+theme_override_font_sizes/font_size = 17
+text = "Next Carriage"
+
+[node name="ReplayButton" type="Button" parent="CompleteOverlay/CenterContainer/CompleteCard/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Replay Carriage"
 
 [node name="CompleteMenuButton" type="Button" parent="CompleteOverlay/CenterContainer/CompleteCard/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 15
 text = "Main Menu"

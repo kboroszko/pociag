@@ -12,12 +12,13 @@
 [node name="GameWorld" type="Node3D"]
 script = ExtResource("1_world")
 
-[node name="EnvironmentController" type="Node3D" parent="." node_paths=PackedStringArray("sun_light", "world_env", "island_container")]
+[node name="EnvironmentController" type="Node3D" parent="." node_paths=PackedStringArray("sun_light", "fill_light", "world_env", "island_container")]
 script = ExtResource("2_env")
 sun_light = NodePath("SunLight")
+fill_light = NodePath("FillLight")
 world_env = NodePath("WorldEnvironment")
 island_container = NodePath("../WorldContainer")
-hover_amplitude = 0.04
+hover_amplitude = 0.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="EnvironmentController"]
 
@@ -42,7 +43,7 @@ shadow_enabled = false
 [node name="Player" parent="." instance=ExtResource("3_player")]
 
 [node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target_node")]
-transform = Transform3D(0.788011, 0.314388, -0.529086, 0, 0.859667, 0.510855, 0.615661, -0.40256, 0.677427, 0, 0.4, 0)
+transform = Transform3D(0.927184, 0.235748, -0.291124, 0, 0.777146, 0.62932, 0.374607, -0.583496, 0.720557, 0, 0.85, 0)
 script = ExtResource("4_cam")
 target_node = NodePath("../Player")
 
@@ -50,7 +51,7 @@ target_node = NodePath("../Player")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 28)
 projection = 1
 current = true
-size = 14.5
+size = 9.2
 near = 0.5
 far = 120.0
 

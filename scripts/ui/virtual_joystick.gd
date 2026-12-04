@@ -1,11 +1,11 @@
 class_name TouchJoystick
 extends Control
-## Touch- and mouse-friendly on-screen virtual thumbstick for mobile movement.
+## Vintage semi-transparent virtual thumbstick with 4-direction cardinal markers for mobile landscape play.
 
 signal direction_changed(direction: Vector2)
 
-@export var max_radius: float = 56.0
-@export var knob_radius: float = 24.0
+@export var max_radius: float = 52.0
+@export var knob_radius: float = 21.0
 @export var deadzone: float = 0.14
 
 var _touch_index: int = -1
@@ -87,11 +87,28 @@ func _set_direction(dir: Vector2) -> void:
 
 func _draw() -> void:
 	var center: Vector2 = size * 0.5
-	var ring_color: Color = Color(0.98, 0.96, 0.91, 0.28)
-	var border_color: Color = Color(0.98, 0.96, 0.91, 0.72)
-	var knob_color: Color = Color(0.98, 0.96, 0.91, 0.88)
+	var ring_bg: Color = Color(0.08, 0.06, 0.05, 0.52)
+	var border_gold: Color = Color(0.80, 0.64, 0.30, 0.72)
+	var tick_col: Color = Color(0.94, 0.85, 0.62, 0.42)
+	var knob_fill: Color = Color(0.18, 0.13, 0.10, 0.90)
+	var knob_ring: Color = Color(0.96, 0.80, 0.36, 0.95)
 
-	draw_circle(center, max_radius, ring_color)
-	draw_arc(center, max_radius, 0.0, TAU, 36, border_color, 2.5, true)
-	draw_circle(center + _knob_offset, knob_radius, knob_color)
-	draw_arc(center + _knob_offset, knob_radius, 0.0, TAU, 24, Color(0.28, 0.62, 0.45, 0.85), 2.5, true)
+	draw_circle(center, max_radius, ring_bg)
+	draw_arc(center, max_radius, 0.0, TAU, 40, border_gold, 2.2, true)
+	draw_arc(center, max_radius * 0.62, 0.0, TAU, 32, Color(0.80, 0.64, 0.30, 0.22), 1.2, true)
+
+	# 4-direction cardinal ticks (up, down, left, right)
+	for dir: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		var tip: Vector2 = center + dir * (max_radius - 7.0)
+		var perp: Vector2 = Vector2(-dir.y, dir.x)
+		var pts := PackedVector2Array([
+			tip,
+			tip - dir * 7.0 + perp * 5.0,
+			tip - dir * 7.0 - perp * 5.0,
+		])
+		draw_polygon(pts, PackedColorArray([tick_col, tick_col, tick_col]))
+
+	var knob_c: Vector2 = center + _knob_offset
+	draw_circle(knob_c, knob_radius, knob_fill)
+	draw_arc(knob_c, knob_radius, 0.0, TAU, 28, knob_ring, 2.6, true)
+	draw_circle(knob_c, knob_radius * 0.36, Color(0.96, 0.88, 0.72, 0.85))

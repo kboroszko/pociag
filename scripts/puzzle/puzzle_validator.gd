@@ -12,12 +12,17 @@ static func is_goal_reached(state: PuzzleState, definition: PuzzleDefinition) ->
 			var dist: float = state.player_logical_pos.distance_to(definition.goal_position)
 			if dist > definition.goal_radius:
 				return false
-			# If a target building entry exists, respect its unlocked state
 			for obj_id: String in state.objects.keys():
 				var obj: Dictionary = state.objects[obj_id]
 				if str(obj.get("kind", "")) == "goal_building":
 					return bool(obj.get("unlocked", true))
 			return true
+
+		"carriage_exit":
+			var door: Dictionary = state.get_object("exit_door")
+			if door.is_empty() or not bool(door.get("unlocked", false)):
+				return false
+			return bool(state.get_flag("exit_entered", false))
 
 		"unlock_mechanism":
 			if state.objects.is_empty():

@@ -60,6 +60,9 @@ func complete_current_level() -> void:
 		return
 	set_game_state(GameState.LEVEL_COMPLETE)
 	SaveManager.mark_level_completed(current_level_id)
+	var next_id: String = get_next_level_id(current_level_id)
+	if not next_id.is_empty():
+		SaveManager.unlock_level(next_id)
 	AudioManager.play_level_complete()
 	level_completed.emit(current_level_id)
 
@@ -76,6 +79,18 @@ func get_level_path(level_id: String) -> String:
 
 
 func has_next_level(level_id: String) -> bool:
+	return not get_next_level_id(level_id).is_empty()
+
+
+func get_next_level_id(level_id: String) -> String:
 	var keys: Array = GameConstants.LEVEL_CATALOG.keys()
 	var idx: int = keys.find(level_id)
-	return idx >= 0 and idx + 1 < keys.size()
+	if idx >= 0 and idx + 1 < keys.size():
+		return str(keys[idx + 1])
+	return ""
+
+
+func start_next_level() -> void:
+	var next_id: String = get_next_level_id(current_level_id)
+	if not next_id.is_empty():
+		start_level(next_id)

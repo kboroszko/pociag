@@ -28,6 +28,23 @@ static func can_apply(state: PuzzleState, action: PuzzleAction, definition: Puzz
 			return bool(obj.get("rotatable", false))
 		PuzzleAction.ActionType.INTERACT, PuzzleAction.ActionType.UNLOCK, PuzzleAction.ActionType.CONNECT_PATH:
 			return state.objects.has(action.target_id)
+		PuzzleAction.ActionType.PICKUP_ITEM:
+			var item_id: String = str(action.metadata.get("item_id", ""))
+			if item_id.is_empty():
+				return false
+			if state.inventory.has(item_id):
+				return false
+			return state.inventory.size() < GameConstants.INVENTORY_SLOT_COUNT
+		PuzzleAction.ActionType.SELECT_ITEM:
+			var item_id: String = str(action.metadata.get("item_id", ""))
+			return item_id.is_empty() or state.inventory.has(item_id)
+		PuzzleAction.ActionType.USE_ITEM:
+			var item_id: String = str(action.metadata.get("item_id", ""))
+			if item_id.is_empty() or not state.inventory.has(item_id):
+				return false
+			return action.target_id.is_empty() or state.objects.has(action.target_id)
+		PuzzleAction.ActionType.SET_FLAG:
+			return not action.target_id.is_empty()
 
 	return false
 
@@ -57,6 +74,31 @@ static func apply(state: PuzzleState, action: PuzzleAction, definition: PuzzleDe
 		PuzzleAction.ActionType.CONNECT_PATH:
 			var obj_c: Dictionary = next_state.objects[action.target_id]
 			obj_c["connected"] = bool(action.metadata.get("connected", true))
+		PuzzleAction.ActionType.PICKUP_ITEM:
+			var item_id: String = str(action.metadata.get("item_id", ""))
+			if not item_id.is_empty() and not next_state.inventory.has(item_id):
+				next_state.inventory.append(item_id)
+				if next_state.selected_item.is_empty():
+					next_state.selected_item = item_id
+			if not action.target_id.is_empty() and next_state.objects.has(action.target_id):
+				var src: Dictionary = next_state.objects[action.target_id]
+				src["collected"] = true
+		PuzzleAction.ActionType.SELECT_ITEM:
+			var item_id: String = str(action.metadata.get("item_id", ""))
+			next_state.selected_item = item_id
+		PuzzleAction.ActionType.USE_ITEM:
+			var item_id: String = str(action.metadata.get("item_id", ""))
+			var consume: bool = bool(action.metadata.get("consume", true))
+			if consume:
+				next_state.inventory.erase(item_id)
+				if next_state.selected_item == item_id:
+					next_state.selected_item = ""
+			if not action.target_id.is_empty() and next_state.objects.has(action.target_id):
+				var target_obj: Dictionary = next_state.objects[action.target_id]
+				target_obj["used_item"] = item_id
+				target_obj["unlocked"] = true
+		PuzzleAction.ActionType.SET_FLAG:
+			next_state.flags[action.target_id] = action.metadata.get("value", true)
 
 	if action.count_as_move:
 		next_state.move_count += 1
