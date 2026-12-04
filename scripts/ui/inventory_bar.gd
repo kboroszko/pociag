@@ -10,6 +10,7 @@ const SLOT_GAP: float = 8.0
 var _items: Array[String] = []
 var _selected_item: String = ""
 var _hovered_slot: int = -1
+var _last_touch_msec: int = -1000
 
 
 func _ready() -> void:
@@ -37,11 +38,18 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var st: InputEventScreenTouch = event as InputEventScreenTouch
 		if st.pressed:
+			_last_touch_msec = Time.get_ticks_msec()
 			tap_pos = st.position
+			accept_event()
 	elif event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			# Ignore mouse events synthesized from touch (emulate_mouse_from_touch / emulate_touch_from_mouse)
+			if mb.device == InputEvent.DEVICE_ID_EMULATION or (Time.get_ticks_msec() - _last_touch_msec) < 120:
+				accept_event()
+				return
 			tap_pos = mb.position
+			accept_event()
 	elif event is InputEventMouseMotion:
 		var mm: InputEventMouseMotion = event as InputEventMouseMotion
 		var prev: int = _hovered_slot
@@ -53,12 +61,11 @@ func _gui_input(event: InputEvent) -> void:
 	if tap_pos.x >= 0.0:
 		var idx: int = _hit_slot(tap_pos)
 		if idx >= 0:
-			accept_event()
 			if idx < _items.size():
 				var tapped_id: String = _items[idx]
-				var next_id: String = "" if tapped_id == _selected_item else tapped_id
-				AudioManager.play_ui_click()
-				slot_selected.emit(next_id)
+				if tapped_id != _selected_item:
+					AudioManager.play_ui_click()
+					slot_selected.emit(tapped_id)
 			elif not _selected_item.is_empty():
 				AudioManager.play_ui_click()
 				slot_selected.emit("")

@@ -106,6 +106,23 @@ func _run_carriage_progression_tests(t: TestAssert) -> void:
 	# Pickup heavy_weight and break glass_cabinet
 	_trigger_obj(w2, "heavy_weight")
 	t.check(w2.puzzle_controller.state.has_item("heavy_weight"), "C2: Heavy Brass Weight collected")
+
+	# Verify InventoryBar touch + synthesized mouse tap selects and keeps heavy_weight selected
+	w2.puzzle_controller.apply_action(PuzzleAction.select_item(""))
+	t.eq(w2.puzzle_controller.state.selected_item, "", "C2: Deselected before tap test")
+	var slot_center: Vector2 = w2.hud.inventory_bar._slot_rect(0).get_center()
+	var touch_ev := InputEventScreenTouch.new()
+	touch_ev.pressed = true
+	touch_ev.position = slot_center
+	w2.hud.inventory_bar._gui_input(touch_ev)
+	var synth_mouse := InputEventMouseButton.new()
+	synth_mouse.pressed = true
+	synth_mouse.button_index = MOUSE_BUTTON_LEFT
+	synth_mouse.device = InputEvent.DEVICE_ID_EMULATION
+	synth_mouse.position = slot_center
+	w2.hud.inventory_bar._gui_input(synth_mouse)
+	t.eq(w2.puzzle_controller.state.selected_item, "heavy_weight", "C2: Tapping inventory slot keeps heavy_weight selected")
+
 	_trigger_obj(w2, "glass_cabinet")
 	t.check(w2.puzzle_controller.state.has_item("carriage2_key"), "C2: Carriage key collected from broken cabinet")
 
