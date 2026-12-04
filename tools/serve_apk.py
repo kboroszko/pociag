@@ -41,7 +41,7 @@ class ApkDownloadHandler(BaseHTTPRequestHandler):
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Islet Bloom — Android APK Download</title>
+  <title>Nocturne Express — Android APK Download</title>
   <style>
     body {{
       margin: 0;
@@ -90,9 +90,9 @@ class ApkDownloadHandler(BaseHTTPRequestHandler):
 </head>
 <body>
   <main class="card">
-    <h1>Islet Bloom</h1>
-    <p class="sub">Android Build (arm64-v8a + x86_64)</p>
-    <a class="btn" href="/islet_bloom.apk" download="islet_bloom.apk">Download APK ({size_mb:.1f} MB)</a>
+    <h1>Nocturne Express</h1>
+    <p class="sub">Orient Express Mystery Puzzle • Landscape Mobile APK (arm64-v8a + x86_64)</p>
+    <a class="btn" href="/islet_bloom.apk" download="nocturne_express.apk">Download APK ({size_mb:.1f} MB)</a>
     <div class="meta">
       <div>Package: <code>com.isletbloom.game</code></div>
       <div>Size: {self.apk_size:,} bytes</div>

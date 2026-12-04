@@ -160,7 +160,13 @@ func get_held_item_id() -> String:
 
 
 func set_grab_target(target: Node3D) -> void:
+	if _grabbing_object != null and _grabbing_object != target:
+		clear_grab_target()
 	_grabbing_object = target
+	if _grabbing_object != null:
+		var solid: StaticBody3D = _grabbing_object.find_child("SolidBody", false, false) as StaticBody3D
+		if solid != null:
+			solid.collision_layer = 0
 	if anim_controller != null:
 		anim_controller.set_pushing(target != null)
 	if target != null and visual_root != null:
@@ -171,6 +177,10 @@ func set_grab_target(target: Node3D) -> void:
 
 
 func clear_grab_target() -> void:
+	if _grabbing_object != null and is_instance_valid(_grabbing_object):
+		var solid: StaticBody3D = _grabbing_object.find_child("SolidBody", false, false) as StaticBody3D
+		if solid != null:
+			solid.collision_layer = 1
 	_grabbing_object = null
 	if anim_controller != null:
 		anim_controller.set_pushing(false)

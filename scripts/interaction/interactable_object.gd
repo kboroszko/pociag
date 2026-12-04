@@ -26,7 +26,7 @@ func _ready() -> void:
 	_highlight_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_highlight_mat.albedo_color = Color(1.0, 0.84, 0.34, 0.14)
 	_highlight_mat.no_depth_test = false
-	_collect_meshes(self)
+	refresh_meshes()
 
 
 func _collect_meshes(node: Node) -> void:
@@ -38,7 +38,8 @@ func _collect_meshes(node: Node) -> void:
 
 func refresh_meshes() -> void:
 	_meshes.clear()
-	_collect_meshes(self)
+	var target_root: Node = get_parent() if get_parent() is Node3D else self
+	_collect_meshes(target_root)
 	if _highlighted:
 		_apply_overlay(_highlight_mat)
 

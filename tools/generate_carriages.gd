@@ -95,7 +95,7 @@ func _build_c2() -> void:
 	ldef.wakeup_on_start = false
 	ldef.player_spawn = Vector3(-6.0, 0.0, 0.0)
 	ldef.placed_objects = [
-		{"type": "fuse_box", "id": "fuse_box", "position": Vector3(-4.4, 0.72, -3.08), "rotation_y_deg": 0.0, "display_name": "Electrical Fuse Box", "description": "One porcelain fuse is missing, leaving the entire carriage shrouded in darkness.", "art_id": "fuse_box"},
+		{"type": "fuse_box", "id": "fuse_box", "position": Vector3(-3.6, 1.06, -3.10), "rotation_y_deg": 0.0, "display_name": "Electrical Fuse Box", "description": "One porcelain fuse is missing, leaving the entire carriage shrouded in darkness.", "art_id": "fuse_box"},
 		{"type": "mirror", "id": "mirror", "position": Vector3(-1.8, 0.0, -3.08), "rotation_y_deg": 0.0, "display_name": "Tall Vanity Mirror", "description": "Your reflection stayed staring back from the glass a full heartbeat after you stepped away.", "art_id": "mirror"},
 		{"type": "suitcase", "id": "suitcase_c2_2", "position": Vector3(0.2, 0, -2.15), "rotation_y_deg": 14.0, "display_name": "Technician's Case", "description": "You already took the replacement fuse from inside.", "art_id": "fuse"},
 		{"type": "window_silhouette", "id": "window_silhouette", "position": Vector3(1.8, 0.0, -2.90), "rotation_y_deg": 0.0, "display_name": "Shadow in the Window", "description": "A motionless passenger silhouette stood just outside the glass... yet the train is rushing through the night.", "art_id": "window_silhouette"},

@@ -46,7 +46,7 @@ placed_objects = Array[Dictionary]([{
 "description": "One porcelain fuse is missing, leaving the entire carriage shrouded in darkness.",
 "display_name": "Electrical Fuse Box",
 "id": "fuse_box",
-"position": Vector3(-4.4, 0.72, -3.08),
+"position": Vector3(-3.6, 1.06, -3.1),
 "rotation_y_deg": 0.0,
 "type": "fuse_box"
 }, {

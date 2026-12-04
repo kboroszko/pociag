@@ -56,10 +56,11 @@ environment = SubResource("Environment_menu")
 [node name="SunLight" type="DirectionalLight3D" parent="DioramaPreview"]
 transform = Transform3D(0.766044, -0.454519, 0.454519, 0, 0.707107, 0.707107, -0.642788, -0.541675, 0.541675, 0, 12, 0)
 light_color = Color(1, 0.90, 0.72, 1)
-light_energy = 0.75
+light_energy = 1.05
 shadow_enabled = true
 
 [node name="Turntable" type="Node3D" parent="DioramaPreview"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, -0.2, 0)
 script = ExtResource("2_spin")
 
 [node name="DioramaFloor" type="MeshInstance3D" parent="DioramaPreview/Turntable"]
@@ -102,18 +103,22 @@ projection = 1
 current = true
 size = 7.6
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="CenterContainer" type="MarginContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 11
+anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
+offset_left = -450.0
+grow_horizontal = 0
 grow_vertical = 2
+theme_override_constants/margin_right = 44
 
 [node name="MainCard" type="PanelContainer" parent="CenterContainer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(390, 0)
+custom_minimum_size = Vector2(370, 0)
 layout_mode = 2
+size_flags_vertical = 4
 
 [node name="VBox" type="VBoxContainer" parent="CenterContainer/MainCard"]
 layout_mode = 2

@@ -205,6 +205,9 @@ func set_interact_prompt(show_prompt: bool, icon_kind: String = "hand", badge_sc
 
 
 func show_inspect(title: String, description: String, art_id: String) -> void:
+	if _toast_tween != null and _toast_tween.is_valid():
+		_toast_tween.kill()
+	toast_panel.visible = false
 	inspect_title.text = title
 	inspect_desc.text = description
 	inspect_art.set_art(art_id)
