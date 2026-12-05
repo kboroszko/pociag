@@ -50,6 +50,10 @@ from countryside_gen import (
     generate_terrain_fg_chunk,
     generate_bush_cluster,
     generate_railway_crossing,
+    generate_railway_signal,
+    generate_night_hills,
+    generate_night_ridge_far,
+    generate_night_moon,
 )
 
 
@@ -125,6 +129,10 @@ def main() -> None:
     asset_registry.append(("terrain_fg_chunk", [generate_terrain_fg_chunk()], (44.0, -8.0, 0.0)))
     asset_registry.append(("bush_cluster", [generate_bush_cluster()], (40.0, -5.0, 0.0)))
     asset_registry.append(("railway_crossing", [generate_railway_crossing()], (40.0, -10.0, 0.0)))
+    asset_registry.append(("railway_signal", [generate_railway_signal()], (40.0, -15.0, 0.0)))
+    asset_registry.append(("night_hills", [generate_night_hills()], (56.0, 4.0, 0.0)))
+    asset_registry.append(("night_ridge_far", [generate_night_ridge_far()], (76.0, 4.0, 0.0)))
+    asset_registry.append(("night_moon", [generate_night_moon()], (76.0, -8.0, 0.0)))
 
     # Export every asset centered at world origin before laying out the showcase .blend
     for asset_name, objs, _layout_pos in asset_registry:

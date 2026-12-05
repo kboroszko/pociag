@@ -49,6 +49,10 @@ EXPECTED_MODELS = [
     "terrain_fg_chunk.glb",
     "bush_cluster.glb",
     "railway_crossing.glb",
+    "railway_signal.glb",
+    "night_hills.glb",
+    "night_ridge_far.glb",
+    "night_moon.glb",
 ]
 
 

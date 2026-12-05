@@ -120,9 +120,9 @@ def generate_terrain_fg_chunk(length: float = 10.0, seed: int = 501) -> bpy.type
 
         parts.append(make_mesh_object(name, bm, col, mat_name))
 
-    # Subtle dark ground on back & front sides so tracks don't float in an empty void
-    build_flat_strip("NightGround_Back", [2.2, 5.2, 10.5, 18.0], [-0.24, -0.22, -0.26, -0.35], "mat_night_ground")
-    build_flat_strip("NightGround_Front", [-14.0, -8.5, -4.6, -2.2], [-0.36, -0.28, -0.24, -0.24], "mat_night_ground")
+    # Subtle dark ground on back & front sides; back drops cleanly at Y=6.8 so distant night hills & moon show above
+    build_flat_strip("NightGround_Back", [2.2, 3.8, 5.6, 6.8], [-0.24, -0.10, -0.04, -2.20], "mat_night_ground")
+    build_flat_strip("NightGround_Front", [-14.0, -8.5, -4.6, -2.2], [-0.55, -0.34, -0.24, -0.24], "mat_night_ground")
 
     return join_objects(parts, "TerrainFGChunk", col)
 
@@ -188,3 +188,138 @@ def generate_railway_crossing() -> bpy.types.Object:
         parts.append(_box_mesh(f"Cross_LampGlow_{side_tag}", (0.16, 0.16, 0.16), (sx, sy, 2.36), col, "mat_emergency_glow"))
 
     return join_objects(parts, "RailwayCrossing", col)
+
+
+def generate_railway_signal() -> bpy.types.Object:
+    """Create a vintage European semaphore railway signal post with glowing green lantern."""
+    col = ensure_collection("Countryside")
+    parts: list[bpy.types.Object] = []
+
+    # Concrete plinth & dark iron post
+    parts.append(_box_mesh("Sig_Base", (0.34, 0.34, 0.28), (0.0, 0.0, 0.14), col, "mat_stone_dark"))
+    parts.append(_box_mesh("Sig_Post", (0.13, 0.13, 3.15), (0.0, 0.0, 1.72), col, "mat_iron_dark"))
+    parts.append(_box_mesh("Sig_Ladder", (0.18, 0.06, 2.65), (0.0, 0.12, 1.50), col, "mat_steel"))
+
+    # Semaphore blade angled up slightly (proceed)
+    parts.append(_box_mesh("Sig_Arm", (0.86, 0.05, 0.18), (0.38, -0.09, 2.98), col, "mat_wall_cream", rot_z=0.0))
+    parts.append(_box_mesh("Sig_ArmTip", (0.22, 0.06, 0.19), (0.74, -0.09, 2.98), col, "mat_crossing_red"))
+
+    # Signal lamp housing & green glow
+    parts.append(_box_mesh("Sig_LampBox", (0.24, 0.22, 0.26), (-0.08, -0.10, 2.86), col, "mat_iron_dark"))
+    parts.append(_box_mesh("Sig_LampGlow", (0.16, 0.16, 0.16), (-0.08, -0.18, 2.86), col, "mat_signal_green"))
+
+    return join_objects(parts, "RailwaySignal", col)
+
+
+def generate_night_hills(length: float = 16.0, seed: int = 601) -> bpy.types.Object:
+    """Create a seamless 16m low-poly dark moonlit rolling hill ridge for subtle midground parallax."""
+    col = ensure_collection("Countryside")
+    parts: list[bpy.types.Object] = []
+    hx = length * 0.5
+    segs_x = 10
+    y_vals = [-6.0, -3.8, -1.2, 1.6, 4.2, 6.2]
+    rng = random.Random(seed)
+
+    bm = bmesh.new()
+    grid: list[list[bmesh.types.BMVert]] = []
+
+    for ix in range(segs_x + 1):
+        t = ix / segs_x
+        px = -hx + length * t
+        phase = 2.0 * math.pi * t
+        is_seam = (ix == 0 or ix == segs_x)
+        row: list[bmesh.types.BMVert] = []
+        for iy, py in enumerate(y_vals):
+            if iy == 0 or iy == len(y_vals) - 1:
+                pz = -3.2
+            else:
+                ridge_y = math.sin((iy / (len(y_vals) - 1)) * math.pi)
+                wave = 0.75 * math.sin(phase + seed * 0.2) + 0.42 * math.cos(2.0 * phase + iy * 0.6)
+                lift = 0.95 if py > 1.0 else 0.35
+                pz = max(0.0, ridge_y * (0.70 + wave * 0.50) + lift)
+            jx = 0.0 if is_seam else rng.uniform(-0.20, 0.20)
+            jy = 0.0 if (iy == 0 or iy == len(y_vals) - 1) else rng.uniform(-0.16, 0.16)
+            row.append(bm.verts.new((px + jx, py + jy, pz)))
+        grid.append(row)
+
+    for ix in range(segs_x):
+        for iy in range(len(y_vals) - 1):
+            v00 = grid[ix][iy]
+            v10 = grid[ix + 1][iy]
+            v11 = grid[ix + 1][iy + 1]
+            v01 = grid[ix][iy + 1]
+            if (ix + iy) % 2 == 0:
+                bm.faces.new((v00, v10, v11))
+                bm.faces.new((v00, v11, v01))
+            else:
+                bm.faces.new((v00, v10, v01))
+                bm.faces.new((v10, v11, v01))
+
+    parts.append(make_mesh_object("NightHills", bm, col, "mat_night_hill"))
+    return join_objects(parts, "NightHills", col)
+
+
+def generate_night_ridge_far(length: float = 24.0, seed: int = 602) -> bpy.types.Object:
+    """Create a seamless 24m distant dark night ridge silhouette for subtle background depth."""
+    col = ensure_collection("Countryside")
+    parts: list[bpy.types.Object] = []
+    hx = length * 0.5
+    segs_x = 12
+    y_vals = [-3.6, -1.0, 1.4, 3.8]
+
+    bm = bmesh.new()
+    grid: list[list[bmesh.types.BMVert]] = []
+    for ix in range(segs_x + 1):
+        t = ix / segs_x
+        px = -hx + length * t
+        phase = 2.0 * math.pi * t
+        row: list[bmesh.types.BMVert] = []
+        for iy, py in enumerate(y_vals):
+            if iy == 0 or iy == len(y_vals) - 1:
+                pz = -3.6
+            else:
+                pz = 1.6 + 1.15 * math.sin(phase + 0.5) + 0.65 * math.cos(2.0 * phase - 0.3) + (0.4 if iy == 2 else 0.0)
+            row.append(bm.verts.new((px, py, pz)))
+        grid.append(row)
+
+    for ix in range(segs_x):
+        for iy in range(len(y_vals) - 1):
+            v00 = grid[ix][iy]
+            v10 = grid[ix + 1][iy]
+            v11 = grid[ix + 1][iy + 1]
+            v01 = grid[ix][iy + 1]
+            bm.faces.new((v00, v10, v11))
+            bm.faces.new((v00, v11, v01))
+
+    parts.append(make_mesh_object("NightRidgeFar", bm, col, "mat_night_ridge"))
+    return join_objects(parts, "NightRidgeFar", col)
+
+
+def generate_night_moon() -> bpy.types.Object:
+    """Create a subtle faceted low-poly full moon & nearby tiny star specks for the night sky."""
+    col = ensure_collection("Countryside")
+    parts: list[bpy.types.Object] = []
+
+    bm_moon = bmesh.new()
+    bmesh.ops.create_icosphere(bm_moon, subdivisions=1, radius=0.92)
+    for v in bm_moon.verts:
+        v.co.y *= 0.35
+    parts.append(make_mesh_object("Moon_Disc", bm_moon, col, "mat_moon_glow"))
+
+    star_offsets = [
+        (-4.2, 0.2, 0.9, 0.09),
+        (-2.1, 0.4, -1.1, 0.07),
+        (2.4, 0.1, 0.6, 0.08),
+        (4.8, 0.3, -0.7, 0.07),
+        (6.4, 0.2, 1.0, 0.08),
+        (-6.2, 0.1, -0.5, 0.07),
+    ]
+    for idx, (sx, sy, sz, rad) in enumerate(star_offsets):
+        bm_s = bmesh.new()
+        bmesh.ops.create_icosphere(bm_s, subdivisions=0, radius=rad)
+        for v in bm_s.verts:
+            v.co += Vector((sx, sy, sz))
+        parts.append(make_mesh_object(f"Star_{idx}", bm_s, col, "mat_moon_glow"))
+
+    return join_objects(parts, "NightMoon", col)
+
