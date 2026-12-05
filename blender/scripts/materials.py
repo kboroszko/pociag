@@ -66,6 +66,20 @@ PALETTE = {
     "mat_ebony": ((0.08, 0.08, 0.10, 1.0), 0.45, 0.0),
     "mat_book_blue": ((0.16, 0.28, 0.52, 1.0), 0.82, 0.0),
     "mat_book_green": ((0.16, 0.40, 0.24, 1.0), 0.82, 0.0),
+    # Countryside & railway exterior palette (gloomy midnight)
+    "mat_ballast": ((0.22, 0.21, 0.22, 1.0), 0.95, 0.0),
+    "mat_ballast_dark": ((0.14, 0.14, 0.16, 1.0), 0.96, 0.0),
+    "mat_rail_steel": ((0.42, 0.45, 0.50, 1.0), 0.38, 0.0),
+    "mat_night_ground": ((0.05, 0.08, 0.10, 1.0), 0.97, 0.0),
+    "mat_night_grass": ((0.07, 0.13, 0.11, 1.0), 0.95, 0.0),
+    "mat_night_hill": ((0.05, 0.08, 0.12, 1.0), 0.96, 0.0),
+    "mat_night_hill_alt": ((0.06, 0.10, 0.15, 1.0), 0.96, 0.0),
+    "mat_night_ridge": ((0.04, 0.06, 0.11, 1.0), 0.97, 0.0),
+    "mat_crossing_red": ((0.60, 0.15, 0.14, 1.0), 0.82, 0.0),
+    "mat_signal_green": ((0.22, 0.82, 0.42, 1.0), 0.38, 1.0),
+    "mat_moon_glow": ((0.78, 0.84, 0.96, 1.0), 0.65, 0.45),
+    "mat_carriage_roof": ((0.10, 0.11, 0.13, 1.0), 0.72, 0.0),
+    "mat_dark_glass": ((0.03, 0.04, 0.07, 1.0), 0.18, 0.0),
 }
 
 METALLIC_MAP = {
@@ -74,6 +88,7 @@ METALLIC_MAP = {
     "mat_copper": 0.80,
     "mat_iron_dark": 0.72,
     "mat_steel": 0.78,
+    "mat_rail_steel": 0.80,
     "mat_mirror": 0.92,
 }
 

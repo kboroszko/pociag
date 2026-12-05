@@ -77,6 +77,15 @@ EXPECTED_MODELS = [
     "prop_flask_amber.glb",
     "prop_blueprint.glb",
     "prop_lens.glb",
+    "rail_track_segment.glb",
+    "terrain_fg_chunk.glb",
+    "bush_cluster.glb",
+    "railway_crossing.glb",
+    "railway_signal.glb",
+    "night_hills.glb",
+    "night_ridge_far.glb",
+    "night_moon.glb",
+    "next_carriage.glb",
 ]
 
 
