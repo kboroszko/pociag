@@ -323,3 +323,73 @@ def generate_night_moon() -> bpy.types.Object:
 
     return join_objects(parts, "NightMoon", col)
 
+
+def generate_next_carriage() -> bpy.types.Object:
+    """Create the coupled dark next carriage ahead (+X) with gangway bellows and full arched roof.
+
+    Origin sits at the coupling face (X=0 connects to the active carriage's East end at X=+8.15).
+    Carriage body extends along +X from X=0.85 to X=17.05, matching CARRIAGE_WIDTH=6.4, WALL_HEIGHT=2.85.
+    """
+    col = ensure_collection("Countryside")
+    parts: list[bpy.types.Object] = []
+
+    # 1. Accordion gangway vestibule connector (X: 0.0 -> 0.90)
+    for g_idx in range(4):
+        gx = 0.12 + g_idx * 0.22
+        parts.append(_box_mesh(f"NextCar_GangwayRib_{g_idx}", (0.14, 1.95, 2.38), (gx, 0.0, 1.22), col, "mat_iron_dark"))
+    parts.append(_box_mesh("NextCar_CouplerBeam", (1.10, 0.48, 0.22), (0.45, 0.0, -0.44), col, "mat_iron_dark"))
+
+    # 2. Main dark carriage body (X: 0.85 -> 17.05, Y/depth: +-3.25, Z/height: 0 -> 2.85)
+    x0 = 0.85
+    length = 16.20
+    cx = x0 + length * 0.5
+    width = 6.50
+    parts.append(_box_mesh("NextCar_Chassis", (length + 0.4, width + 0.2, 0.36), (cx, 0.0, -0.42), col, "mat_iron_dark"))
+    for bx in (x0 + 2.0, x0 + 3.2, x0 + length - 3.2, x0 + length - 2.0):
+        parts.append(_box_mesh(f"NextCar_Bogie_{bx:.1f}", (0.58, width + 0.28, 0.36), (bx, 0.0, -0.68), col, "mat_iron_dark"))
+
+    # Dark mahogany & iron lower/upper body walls
+    parts.append(_box_mesh("NextCar_Body", (length, width, 2.85), (cx, 0.0, 1.425), col, "mat_mahogany_dark"))
+    parts.append(_box_mesh("NextCar_WaistTrim", (length + 0.06, width + 0.08, 0.10), (cx, 0.0, 1.04), col, "mat_brass_aged"))
+    parts.append(_box_mesh("NextCar_EaveTrim", (length + 0.12, width + 0.16, 0.16), (cx, 0.0, 2.82), col, "mat_iron_dark"))
+
+    # Unlit dark window bays along both sides
+    for w_idx, wx in enumerate((x0 + 2.7, x0 + 6.3, x0 + 9.9, x0 + 13.5)):
+        for side_tag, wy in (("Front", -width * 0.5 - 0.02), ("Back", width * 0.5 + 0.02)):
+            parts.append(_box_mesh(f"NextCar_WinFrame_{side_tag}_{w_idx}", (2.28, 0.08, 1.32), (wx, wy, 1.72), col, "mat_brass_aged"))
+            parts.append(_box_mesh(f"NextCar_WinGlass_{side_tag}_{w_idx}", (2.08, 0.10, 1.14), (wx, wy, 1.72), col, "mat_dark_glass"))
+
+    # 3. Closed arched low-poly carriage roof + clerestory spine & vents
+    bm_roof = bmesh.new()
+    rx0 = x0 - 0.16
+    rx1 = x0 + length + 0.16
+    ry_eave = width * 0.5 + 0.16
+    ry_mid = width * 0.30
+    rz_eave = 2.88
+    rz_mid = 3.36
+    rz_top = 3.52
+
+    prof = [
+        (-ry_eave, rz_eave),
+        (-ry_mid, rz_mid),
+        (0.0, rz_top),
+        (ry_mid, rz_mid),
+        (ry_eave, rz_eave),
+    ]
+    r0_verts = [bm_roof.verts.new((rx0, py, pz)) for py, pz in prof]
+    r1_verts = [bm_roof.verts.new((rx1, py, pz)) for py, pz in prof]
+    for j in range(len(prof) - 1):
+        bm_roof.faces.new((r0_verts[j], r1_verts[j], r1_verts[j + 1], r0_verts[j + 1]))
+    # End caps
+    bm_roof.faces.new(list(reversed(r0_verts)))
+    bm_roof.faces.new(r1_verts)
+    parts.append(make_mesh_object("NextCar_MainRoof", bm_roof, col, "mat_carriage_roof"))
+
+    # Raised clerestory roof deck & ventilators
+    parts.append(_box_mesh("NextCar_Clerestory", (length - 0.8, 1.90, 0.24), (cx, 0.0, 3.56), col, "mat_iron_dark"))
+    for v_idx, vx in enumerate((x0 + 3.2, x0 + 6.8, x0 + 10.4, x0 + 13.6)):
+        parts.append(_box_mesh(f"NextCar_Vent_{v_idx}", (0.52, 0.52, 0.16), (vx, 0.0, 3.74), col, "mat_stone_dark"))
+
+    return join_objects(parts, "NextCarriage", col)
+
+

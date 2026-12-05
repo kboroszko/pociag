@@ -20,6 +20,7 @@ const SCENE_NIGHT_HILLS: PackedScene = preload("res://assets/models/night_hills.
 const SCENE_HOUSE: PackedScene = preload("res://assets/models/house.glb")
 const SCENE_NIGHT_RIDGE_FAR: PackedScene = preload("res://assets/models/night_ridge_far.glb")
 const SCENE_NIGHT_MOON: PackedScene = preload("res://assets/models/night_moon.glb")
+const SCENE_NEXT_CARRIAGE: PackedScene = preload("res://assets/models/next_carriage.glb")
 
 const EXTERIOR_LAYER_MASK: int = 2
 
@@ -66,9 +67,18 @@ func build_world() -> void:
 	_is_built = true
 
 	_build_track_pool()
+	_build_next_carriage()
 	_build_chunk_pool()
 	_build_midground_hills()
 	_build_far_ridge_and_moon()
+
+
+func _build_next_carriage() -> void:
+	var next_car: Node3D = SCENE_NEXT_CARRIAGE.instantiate() as Node3D
+	next_car.name = "CoupledNextCarriage"
+	next_car.position = Vector3(8.15, 0.0, 0.0)
+	_prepare_exterior_node(next_car)
+	add_child(next_car)
 
 
 func _process(delta: float) -> void:

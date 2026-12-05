@@ -54,6 +54,7 @@ from countryside_gen import (
     generate_night_hills,
     generate_night_ridge_far,
     generate_night_moon,
+    generate_next_carriage,
 )
 
 
@@ -133,6 +134,7 @@ def main() -> None:
     asset_registry.append(("night_hills", [generate_night_hills()], (56.0, 4.0, 0.0)))
     asset_registry.append(("night_ridge_far", [generate_night_ridge_far()], (76.0, 4.0, 0.0)))
     asset_registry.append(("night_moon", [generate_night_moon()], (76.0, -8.0, 0.0)))
+    asset_registry.append(("next_carriage", [generate_next_carriage()], (96.0, 0.0, 0.0)))
 
     # Export every asset centered at world origin before laying out the showcase .blend
     for asset_name, objs, _layout_pos in asset_registry:

@@ -32,11 +32,11 @@ func _configure_environment() -> void:
 
 	var sky: Sky = Sky.new()
 	_sky_mat = ProceduralSkyMaterial.new()
-	# Deep twilight / night sky outside train windows (preserves interior glass/mirror reflections)
-	_sky_mat.sky_top_color = Color(0.05, 0.08, 0.16)
-	_sky_mat.sky_horizon_color = Color(0.14, 0.19, 0.30)
-	_sky_mat.ground_bottom_color = Color(0.04, 0.05, 0.08)
-	_sky_mat.ground_horizon_color = Color(0.10, 0.13, 0.22)
+	# Deep gloomy midnight sky outside train windows (preserves interior glass/mirror reflections)
+	_sky_mat.sky_top_color = Color(0.025, 0.04, 0.09)
+	_sky_mat.sky_horizon_color = Color(0.075, 0.105, 0.19)
+	_sky_mat.ground_bottom_color = Color(0.02, 0.03, 0.06)
+	_sky_mat.ground_horizon_color = Color(0.055, 0.075, 0.135)
 	_sky_mat.sun_angle_max = 12.0
 	sky.sky_material = _sky_mat
 	_env.sky = sky
@@ -58,22 +58,22 @@ func _configure_exterior_lights() -> void:
 	if fill_light != null:
 		fill_light.light_cull_mask = 1
 
-	# Cool moonlit key light for exterior tracks & props (Layer 2 only)
+	# Dim gloomy moonlit key light for exterior tracks, props & next carriage (Layer 2 only)
 	_exterior_moon = DirectionalLight3D.new()
 	_exterior_moon.name = "ExteriorMoonLight"
 	_exterior_moon.light_cull_mask = 2
-	_exterior_moon.light_color = Color(0.60, 0.74, 0.98)
-	_exterior_moon.light_energy = 0.70
+	_exterior_moon.light_color = Color(0.50, 0.64, 0.90)
+	_exterior_moon.light_energy = 0.44
 	_exterior_moon.shadow_enabled = false
 	_exterior_moon.rotation_degrees = Vector3(-40.0, 28.0, 0.0)
 	add_child(_exterior_moon)
 
-	# Soft night ambient fill for exterior (Layer 2 only)
+	# Subtle dark blue night ambient fill for exterior (Layer 2 only)
 	_exterior_fill = DirectionalLight3D.new()
 	_exterior_fill.name = "ExteriorFillLight"
 	_exterior_fill.light_cull_mask = 2
-	_exterior_fill.light_color = Color(0.30, 0.42, 0.68)
-	_exterior_fill.light_energy = 0.34
+	_exterior_fill.light_color = Color(0.24, 0.34, 0.56)
+	_exterior_fill.light_energy = 0.20
 	_exterior_fill.shadow_enabled = false
 	_exterior_fill.rotation_degrees = Vector3(-25.0, -145.0, 0.0)
 	add_child(_exterior_fill)
@@ -96,8 +96,8 @@ func apply_mood(mood: String) -> void:
 			if fill_light != null:
 				fill_light.light_color = Color(0.28, 0.36, 0.62)
 				fill_light.light_energy = 0.08
-			_exterior_moon.light_energy = 0.52
-			_exterior_fill.light_energy = 0.24
+			_exterior_moon.light_energy = 0.34
+			_exterior_fill.light_energy = 0.15
 		"baggage_industrial":
 			_env.ambient_light_color = Color(0.28, 0.24, 0.20)
 			_env.ambient_light_energy = 0.50
@@ -108,8 +108,8 @@ func apply_mood(mood: String) -> void:
 			if fill_light != null:
 				fill_light.light_color = Color(0.62, 0.72, 0.86)
 				fill_light.light_energy = 0.22
-			_exterior_moon.light_energy = 0.70
-			_exterior_fill.light_energy = 0.34
+			_exterior_moon.light_energy = 0.44
+			_exterior_fill.light_energy = 0.20
 		_:
 			# "luxury_warm"
 			_env.ambient_light_color = Color(0.38, 0.28, 0.18)
@@ -121,5 +121,5 @@ func apply_mood(mood: String) -> void:
 			if fill_light != null:
 				fill_light.light_color = Color(0.66, 0.78, 0.95)
 				fill_light.light_energy = 0.22
-			_exterior_moon.light_energy = 0.70
-			_exterior_fill.light_energy = 0.34
+			_exterior_moon.light_energy = 0.44
+			_exterior_fill.light_energy = 0.20

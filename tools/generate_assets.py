@@ -53,6 +53,7 @@ EXPECTED_MODELS = [
     "night_hills.glb",
     "night_ridge_far.glb",
     "night_moon.glb",
+    "next_carriage.glb",
 ]
 
 
