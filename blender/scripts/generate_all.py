@@ -45,6 +45,17 @@ from train_gen import (
     generate_train_lever,
     generate_small_props,
 )
+from countryside_gen import (
+    generate_rail_track_segment,
+    generate_terrain_fg_chunk,
+    generate_telegraph_pole,
+    generate_bush_cluster,
+    generate_midground_hills,
+    generate_farm_field_patch,
+    generate_barn,
+    generate_mountain_range,
+    generate_cloud_cluster,
+)
 
 
 def main() -> None:
@@ -113,6 +124,17 @@ def main() -> None:
     for prop_name, prop_objs in small_props.items():
         asset_registry.append((prop_name, prop_objs, (35.0, y_cursor, 0.0)))
         y_cursor -= 1.2
+
+    # Countryside exterior parallax assets
+    asset_registry.append(("rail_track_segment", [generate_rail_track_segment()], (40.0, 4.0, 0.0)))
+    asset_registry.append(("terrain_fg_chunk", [generate_terrain_fg_chunk()], (44.0, -8.0, 0.0)))
+    asset_registry.append(("telegraph_pole", [generate_telegraph_pole()], (40.0, -2.0, 0.0)))
+    asset_registry.append(("bush_cluster", [generate_bush_cluster()], (40.0, -5.0, 0.0)))
+    asset_registry.append(("midground_hills", [generate_midground_hills()], (56.0, 4.0, 0.0)))
+    asset_registry.append(("farm_field_patch", [generate_farm_field_patch()], (56.0, -6.0, 0.0)))
+    asset_registry.append(("barn", [generate_barn()], (56.0, -12.0, 0.0)))
+    asset_registry.append(("mountain_range", [generate_mountain_range()], (74.0, 4.0, 0.0)))
+    asset_registry.append(("cloud_cluster", [generate_cloud_cluster()], (74.0, -6.0, 0.0)))
 
     # Export every asset centered at world origin before laying out the showcase .blend
     for asset_name, objs, _layout_pos in asset_registry:

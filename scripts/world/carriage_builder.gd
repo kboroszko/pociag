@@ -230,15 +230,7 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 			em_light.omni_range = 4.2
 			shell.add_child(em_light)
 
-	# 7. Exterior night atmosphere backdrop (moonlit sky plane + passing rail sleepers)
-	var night_plane := _add_box_mesh(
-		shell,
-		"NightSkyBackdrop",
-		Vector3(28.0, 12.0, 0.2),
-		Vector3(0.0, 2.2, -9.5),
-		_make_mat(Color(0.04, 0.06, 0.14), 1.0, 0.0, Color(0.05, 0.08, 0.18), 0.45)
-	)
-	night_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# 7. Exterior environment is managed by CountrysideScroller outside the windows
 
 	# 8. Entrance Door (West, decorative/inspectable) & Exit Door (East, goal)
 	var entrance_door: Node3D = SCENE_DOOR.instantiate() as Node3D
