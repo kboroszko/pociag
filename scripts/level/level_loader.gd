@@ -29,7 +29,7 @@ static func build_level_into(level_def: LevelDefinition, world_root: Node3D) -> 
 	for child: Node in world_root.get_children():
 		child.queue_free()
 
-	if level_def.carriage_theme in ["luxury", "dark_luxury", "baggage"]:
+	if level_def.carriage_theme != "island" and not level_def.carriage_theme.is_empty():
 		return CarriageBuilder.build_carriage(level_def, world_root)
 
 	# Fallback: Floating island base (for legacy/unit test diorama levels)

@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_g2mte"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_23d4n"]
+
+[sub_resource type="Resource" id="Resource_s4cpw"]
+script = ExtResource("1_g2mte")
+puzzle_id = "puzzle_carriage_05"
+objective_text = "Deduce the 4-digit combination from the Dinner Menu and tables."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "locked_cabinet",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Inspect all four dining tables to discover each course's hidden digit.", "Read the Dinner Menu for the exact course order: Soup (3), Wine (7), Bread (9), Tart (1).", "Enter 3791 on the Combination Brass Cabinet to claim the key."])
+
+[resource]
+script = ExtResource("2_23d4n")
+level_id = "carriage_05"
+level_name = "Carriage 5 — The Dining Car"
+carriage_theme = "dining"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "coffee_cups",
+"description": "Porcelain Soup Tureen — neatly engraved under the rim is the digit: 3.",
+"display_name": "Window Bistro Table",
+"id": "table_1",
+"position": Vector3(-3.8, 0, -1.75),
+"rotation_y_deg": 0.0,
+"type": "dining_table"
+}, {
+"art_id": "ticket",
+"description": "Crystal Wine Carafe — crimson neck tag reads: Reserve No. 7.",
+"display_name": "Chandelier Table",
+"id": "table_2",
+"position": Vector3(-0.6, 0, -1.75),
+"rotation_y_deg": 0.0,
+"type": "dining_table"
+}, {
+"art_id": "coffee_cups",
+"description": "Silver Bread Basket — stamped into the silver base is the digit: 9.",
+"display_name": "Aisle Dining Table",
+"id": "table_3",
+"position": Vector3(-2.8, 0, 1.8),
+"rotation_y_deg": 0.0,
+"type": "dining_table"
+}, {
+"art_id": "coffee_cups",
+"description": "Gilt Tart Plate — painted beneath the sugar glaze is the digit: 1.",
+"display_name": "Corner Brass Table",
+"id": "table_4",
+"position": Vector3(1.6, 0, 1.8),
+"rotation_y_deg": 0.0,
+"type": "dining_table"
+}, {
+"position": Vector3(3, 0, -1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "menu_clue",
+"description": "Tonight's Four-Course Order:
+I. Soup Tureen
+II. Vintage Wine
+III. Silver Bread
+IV. Porcelain Tart",
+"display_name": "Grand Express Dinner Menu",
+"id": "dinner_menu",
+"position": Vector3(3, 0.59, -1.9),
+"prop_model": "newspaper",
+"rotation_y_deg": 10.0,
+"type": "story_prop"
+}, {
+"art_id": "cabinet",
+"description": "A 4-digit brass dial lock secures the conductor's key inside.",
+"display_name": "Combination Brass Cabinet",
+"id": "locked_cabinet",
+"position": Vector3(5.6, 0, -2.5),
+"rotation_y_deg": 0.0,
+"type": "cabinet"
+}, {
+"position": Vector3(5, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}])
+puzzle_definition = SubResource("Resource_s4cpw")

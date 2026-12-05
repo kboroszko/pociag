@@ -1,431 +1,351 @@
-# Task: Implement Game UI and First Three Train Carriages
+Below is a list of **30 train carriages**, designed as individual escape-room-style puzzle levels. The focus is exclusively on logical puzzles, object interactions and progression. No psychological drama or story twists for now.
 
-Read the existing README first. It describes the current game architecture, technical setup, controls, and implemented mechanics.
+The difficulty gradually increases, introducing new mechanics while reusing previously learned ones.
 
-Your task is to implement the visual design, mobile UI, and first three playable train carriages described below.
+# ACT 1 — Basic exploration and interaction
 
-Do not unnecessarily rebuild existing systems. Reuse the current architecture, player controller, interaction system, inventory, object logic, and scene management wherever possible.
+### 1. The Awakening — Find the Key
+- Player explores an empty passenger carriage.
+- Opens suitcases and drawers to find useful objects.
+- Finds a screwdriver inside a suitcase.
+- Uses the screwdriver to remove a loose wall panel.
+- Finds a key hidden behind the panel.
+- Uses the key to unlock the exit door.
 
-# 1. Overall Visual Direction
+**Main mechanics:** Exploration, inspection, inventory, item usage.
 
-Create a stylized, low-poly 3D game with an isometric 2D presentation.
+### 2. The Lights — Restore Electricity
+- Player enters a dark carriage.
+- Finds a fuse box with one missing fuse.
+- Searches suitcases and luggage compartments.
+- Finds a replacement fuse.
+- Installs the fuse and activates the electricity.
+- Lights reveal a key inside a glass display case.
+- Breaks the glass and retrieves the key.
 
-The visual inspiration is a combination of:
-- Vintage Orient Express luxury train.
-- Low-poly 3D adventure games.
-- Block-like characters and objects.
-- Vibrant, warm colors.
-- Atmospheric environmental storytelling.
+**Main mechanics:** Searching, electrical switches, destructible objects.
 
-### Art direction
+### 3. The Baggage Car — Move the Weight
+- Player enters a carriage filled with crates and trunks.
+- Discovers a heavy trunk blocking a passage.
+- Finds a luggage trolley.
+- Uses the trolley to move the trunk.
+- Discovers a lever behind it.
+- Finds a crate and places it on a pressure plate.
+- The mechanism activates and opens the door.
 
-**Environment:**
-- Luxurious vintage train interiors.
-- Dark mahogany wooden walls.
-- Red velvet sofas and chairs.
-- Golden brass decorations and lamps.
-- Large windows with blue curtains.
-- Ornamental carpets with red and gold patterns.
-- Wooden tables and luggage racks.
-- Decorative wall panels and vintage fixtures.
+**Main mechanics:** Push/pull, movable objects, weight mechanisms.
 
-**Characters:**
-- Block-like bodies and proportions.
-- Small, stylized human characters.
-- Simple geometric heads and faces.
-- Low-poly appearance.
-- Clearly readable silhouettes.
+### 4. The Maintenance Car — Connect the Wires
+- Player finds a disconnected generator.
+- Searches for a toolbox containing wires and connectors.
+- Discovers a control panel with three empty connection points.
+- Must connect the generator to the correct terminals.
+- Incorrect connections blow a fuse.
+- Finds a replacement fuse.
+- Completes the circuit and powers the exit.
 
-**Objects:**
-- Chunky, low-poly geometry.
-- Vibrant but cohesive colors.
-- Objects should be visually distinguishable.
-- Interactive objects should have subtle visual highlights when approached.
+**Main mechanics:** Electrical connections, logical sequencing, switches.
 
-**Lighting:**
-- Warm yellow lighting in normal environments.
-- Soft shadows.
-- Ambient occlusion where supported.
-- Dramatic contrast in darker environments.
-- Consistent visual style throughout the game.
+### 5. The Dining Car — Find the Correct Combination
+- Player enters a dining carriage with several tables.
+- Finds a locked cabinet with a four-digit combination.
+- Discovers four numbers hidden on plates, menus and table decorations.
+- Must determine the correct order using clues on a menu.
+- Opens the cabinet and finds the exit key.
 
-The camera should provide a fixed isometric perspective, looking down at approximately 35–45 degrees.
-
-The player should be able to see most of the carriage while moving around.
-
-The game should run in landscape mobile orientation.
-
-# 2. Mobile UI Design
-
-The UI should be elegant, minimal and consistent with the vintage train aesthetic.
-
-Use a dark translucent background, subtle golden borders, cream-colored text and simple icons.
-
-Avoid large modern-looking interface elements that distract from the environment.
-
-## Top-left corner: Objective panel
-
-Display:
-- Current carriage name.
-- Current objective.
-
-Example:
-
-Carriage 1 — The Awakening
-Find a way to the next carriage.
-
-The panel should be relatively small and partially transparent.
-
-Update the objective as the player progresses.
-
-## Top-right corner: Menu buttons
-
-Two small buttons:
-- Help / Hints.
-- Settings.
-
-Keep them visually subtle.
-
-## Bottom-left corner: Movement joystick
-
-Implement a virtual joystick suitable for touchscreen controls.
-
-Requirements:
-- Four-direction movement.
-- Semi-transparent circular background.
-- Clearly visible joystick handle.
-- Responsive touch controls.
-- Must not obstruct important parts of the environment.
-
-## Bottom-center: Inventory
-
-Create a horizontal inventory bar containing exactly five item slots.
-
-Requirements:
-- Five visible slots.
-- Each slot displays an item icon.
-- Empty slots remain visible.
-- Selected item has a bright golden border.
-- Only one item can be selected at a time.
-- The selected item should visually appear in the player's hand.
-- Inventory should remain visible during gameplay.
-
-When the player collects an object, its icon appears in the first available slot.
-
-When the player selects another object, the held object changes accordingly.
-
-Do not display unnecessary inventory information.
-
-## Bottom-right: Interaction button
-
-Create a large circular contextual interaction button.
-
-It should display an appropriate icon depending on the nearby interaction.
-
-Examples:
-- Hand: interact, pick up or use.
-- Magnifying glass: inspect.
-- Open hand: push or pull.
-
-The button should be easy to reach with a thumb.
-
-Only display relevant interaction prompts when the player is close enough to an interactive object.
-
-## Interaction feedback
-
-When approaching an interactive object:
-- Highlight it subtly.
-- Show a small contextual icon above it.
-- Allow the player to interact using the interaction button.
-
-When inspecting an object, display an elegant information panel with:
-- Object image or close-up.
-- Object name.
-- Short description.
-- Close button.
-
-Use the same UI style throughout all carriages.
-
-# 3. Level Design
-
-Implement the first three train carriages as separate playable environments.
-
-All three should use the same camera, character proportions, visual style and UI.
-
-Each carriage should have:
-- An entrance door.
-- An exit door.
-- Interactive objects.
-- Environmental storytelling.
-- A clearly defined progression objective.
-- A puzzle that must be solved before proceeding.
-
-The train should feel wide and open, inspired by the Orient Express. Avoid narrow corridors and excessively cramped rooms.
+**Main mechanics:** Observation, number sequences, combination locks.
 
 ---
 
-# CARRIAGE 1 — THE AWAKENING
+# ACT 2 — Mechanical puzzles
 
-### Atmosphere
+### 6. The Greenhouse — Redirect the Water
+- Player enters an overgrown greenhouse.
+- Finds a broken water pump with a missing handle.
+- Finds the handle inside a flowerpot.
+- Repairs the pump.
+- Discovers three rotating water gates.
+- Must rotate the gates to redirect water into a fountain.
+- The fountain rises and lifts a platform containing the exit key.
 
-A beautiful, luxurious but completely empty passenger carriage.
+**Main mechanics:** Rotating valves, water flow, environmental mechanisms.
 
-Warm lighting, red velvet furniture, mahogany walls, blue curtains and golden decorations.
+### 7. The Workshop — Repair the Machine
+- Player enters a mechanical workshop.
+- Finds a broken machine with several missing gears.
+- Searches drawers and toolboxes for three gears of different sizes.
+- Must place the gears in the correct positions.
+- Activates the machine.
+- A mechanical arm moves a heavy object, revealing the exit.
 
-The environment should initially feel peaceful but slightly mysterious.
+**Main mechanics:** Gear placement, mechanical dependencies.
 
-### Environment layout
+### 8. The Clockmaker — Synchronize the Clocks
+- Player finds four clocks displaying different times.
+- Discovers a note containing clues about their correct positions.
+- Finds missing clock hands in drawers and behind furniture.
+- Repairs all four clocks.
+- Must set them according to a sequence.
+- Synchronizing them activates a hidden compartment containing the key.
 
-Place:
-- Several red velvet sofas.
-- Small wooden tables.
-- Large windows with blue curtains.
-- Decorative lamps.
-- A glass display cabinet.
-- Several suitcases scattered around.
-- An ornamental carpet.
-- A locked door at the opposite end.
+**Main mechanics:** Clock mechanisms, time logic, sequencing.
 
-The carriage should be wide enough to allow unrestricted exploration.
+### 9. The Storage Room — Sort the Cargo
+- Player enters a room filled with different crates.
+- Each crate has a symbol, number and weight.
+- Finds a cargo manifest describing the correct arrangement.
+- Must place crates on specific platforms according to the clues.
+- Incorrect placement activates a warning mechanism.
+- Correct arrangement opens a hidden floor compartment.
 
-### Interactive objects
+**Main mechanics:** Sorting, spatial logic, object placement.
 
-1. Suitcases:
-   - Several suitcases can be opened.
-   - Some contain useless objects.
-   - One contains a screwdriver.
+### 10. The Railway Workshop — Repair the Track Mechanism
+- Player finds a miniature railway model.
+- Several sections of track are disconnected.
+- Searches for missing track pieces.
+- Must rotate and connect the track sections to create a continuous route.
+- Places a miniature locomotive on the track.
+- Activates the locomotive.
+- It reaches a switch and triggers the exit mechanism.
 
-2. Glass cabinet:
-   - Contains an interesting decorative object.
-   - Initially locked.
-   - Player cannot open it yet.
-
-3. Loose wooden wall panel:
-   - Player can discover it through inspection.
-   - Can be removed using the screwdriver.
-   - Contains a small key.
-
-4. Exit door:
-   - Locked initially.
-   - Can be opened with the discovered key.
-
-### Environmental storytelling
-
-Include:
-- Two coffee cups on a table.
-- An old newspaper with an unreadable date.
-- A stopped wristwatch.
-- A photograph with someone's face scratched out.
-
-These objects should be inspectable and have short, mysterious descriptions.
-
-### Progression
-
-1. Player wakes up on the floor.
-2. Player learns to move around.
-3. Player explores and opens suitcases.
-4. Player finds the screwdriver.
-5. Player discovers the loose wooden panel.
-6. Player removes it and finds the key.
-7. Player unlocks the exit door.
-8. Transition to Carriage 2.
+**Main mechanics:** Spatial reasoning, path construction, switches.
 
 ---
 
-# CARRIAGE 2 — THE LIGHTS
+# ACT 3 — Logic and observation
 
-### Atmosphere
+### 11. The Library — Find the Hidden Sequence
+- Player enters a carriage filled with bookshelves.
+- Finds a locked cabinet requiring a five-symbol combination.
+- Discovers symbols on book spines.
+- Finds a note describing the correct ordering.
+- Must identify the relevant books and arrange their symbols correctly.
+- Opens the cabinet and retrieves the key.
 
-The next carriage is almost completely dark.
+**Main mechanics:** Pattern recognition, ordering, environmental clues.
 
-Use the same luxury interior design, but make the environment difficult to navigate.
+### 12. The Kitchen — Prepare the Correct Mixture
+- Player enters a kitchen with several containers and ingredients.
+- Finds a recipe with missing quantities.
+- Discovers measurement clues written on kitchen utensils.
+- Must combine the correct ingredients in the correct proportions.
+- Places the mixture into a heating device.
+- The correct mixture produces steam that activates a pressure mechanism.
 
-Most of the room should be hidden in darkness.
+**Main mechanics:** Measurement, proportions, sequencing.
 
-Use small emergency lights, window lighting and subtle environmental illumination.
+### 13. The Aquarium — Balance the Water Levels
+- Player finds an aquarium with multiple connected tanks.
+- Some tanks are empty, others are overflowing.
+- Finds a series of pipes and adjustable valves.
+- Must distribute water between tanks until all reach their indicated levels.
+- Correct water levels activate a pressure sensor.
+- A hidden compartment opens.
 
-The atmosphere should feel suspenseful.
+**Main mechanics:** Water distribution, balancing, valves.
 
-### Environment layout
+### 14. The Music Room — Play the Correct Sequence
+- Player enters a carriage containing a piano and several musical instruments.
+- Finds a music sheet with missing notes.
+- Discovers the missing notes represented by symbols around the room.
+- Must reconstruct the melody.
+- Plays the correct sequence on the piano.
+- A hidden panel opens behind the instrument.
 
-Place:
-- Passenger seats and sofas.
-- Suitcases and luggage racks.
-- A fuse box mounted on the wall.
-- A glass display cabinet.
-- Several decorative objects.
-- An exit door.
+**Main mechanics:** Sequence recognition, sound interaction, pattern matching.
 
-### Interactive objects
+### 15. The Observatory — Align the Stars
+- Player enters a carriage with a mechanical planetarium.
+- Finds several rotating celestial models.
+- Discovers a star chart showing the correct constellation.
+- Must rotate the models to match the chart.
+- Aligning the planets directs a beam of light toward a wall mechanism.
+- The mechanism reveals the exit key.
 
-1. Fuse box:
-   - Mounted on the wall.
-   - Missing one fuse.
-   - Can be inspected.
-
-2. Suitcases:
-   - Searchable.
-   - One contains a replacement fuse.
-
-3. Glass cabinet:
-   - Contains a key.
-   - Cannot be opened normally.
-   - Must be broken using a heavy object.
-
-4. Heavy object:
-   - Place a suitable heavy object nearby.
-   - Player can pick it up and use it to smash the glass.
-
-5. Exit door:
-   - Locked.
-   - Opens after obtaining the key.
-
-### Environmental storytelling
-
-Include:
-- Passenger silhouettes briefly appearing in windows.
-- A ticket with its destination crossed out.
-- A seat engraved with the player's name.
-- A reflection that remains visible briefly after the player moves away.
-
-### Progression
-
-1. Player enters the dark carriage.
-2. Player explores using limited visibility.
-3. Player discovers the fuse box.
-4. Player searches luggage and finds a fuse.
-5. Player restores electricity.
-6. Lights turn on.
-7. The key becomes visible inside the glass cabinet.
-8. Player finds a heavy object.
-9. Player breaks the glass.
-10. Player collects the key and unlocks the exit.
+**Main mechanics:** Rotation, spatial alignment, visual matching.
 
 ---
 
-# CARRIAGE 3 — THE BAGGAGE CAR
+# ACT 4 — Multi-step puzzles
 
-### Atmosphere
+### 16. The Laundry Car — Sort and Process
+- Player finds several washing machines and clothing baskets.
+- Discovers that each machine requires a specific combination of temperature and water level.
+- Finds instruction cards scattered around the carriage.
+- Must sort clothes by color and material.
+- Configures the machines correctly.
+- Activates them in the correct sequence.
+- One machine releases a hidden object.
 
-A cluttered storage carriage filled with luggage and wooden crates.
+**Main mechanics:** Classification, configuration, sequencing.
 
-Compared with the first two carriages, this environment should feel more industrial.
+### 17. The Security Car — Disable the Alarm
+- Player enters a security carriage with cameras, sensors and control panels.
+- Finds a locked control room.
+- Must disable three security systems.
+- Redirects camera positions using a control panel.
+- Finds and disconnects the correct sensor wires.
+- Uses a keycard found behind a ventilation panel.
+- Opens the control room and disables the final alarm.
 
-Use:
-- Wooden walls.
-- Metal details.
-- Luggage racks.
-- Industrial lamps.
-- Wooden crates.
-- Large vintage suitcases.
-- Heavy trunks.
+**Main mechanics:** Systems logic, switches, access control.
 
-Keep the environment colorful and visually interesting.
+### 18. The Elevator Car — Balance the Platforms
+- Player enters a carriage containing a freight elevator.
+- The elevator has two platforms connected by a pulley system.
+- Finds several weighted objects.
+- Must distribute weights correctly to move the elevator between floors.
+- Uses a movable counterweight to stabilize it.
+- Reaches an upper platform containing the exit key.
 
-### Environment layout
+**Main mechanics:** Weight balancing, physics, counterweights.
 
-Place:
-- Multiple wooden crates.
-- Large luggage trunks.
-- Suitcases of different sizes.
-- A luggage trolley.
-- A hidden lever.
-- A pressure-sensitive floor platform.
-- An exit door.
+### 19. The Archive — Reconstruct the Document
+- Player finds a locked archive containing shredded documents.
+- Must collect all document fragments.
+- Reconstructs several pages using matching edges and symbols.
+- Discovers a code hidden across the completed pages.
+- Enters the code into a terminal.
+- Terminal opens the archive exit.
 
-### Interactive objects
+**Main mechanics:** Fragment reconstruction, matching, deduction.
 
-1. Wooden crates:
-   - Can be pushed and pulled.
-   - Some are movable.
-   - Some are too heavy.
+### 20. The Boiler Room — Control the Pressure
+- Player enters a boiler room with pipes, pressure gauges and valves.
+- Finds three pipes leaking steam.
+- Must locate replacement connectors.
+- Adjusts valves to distribute pressure.
+- Must keep pressure within specific ranges.
+- Activates the boiler once all gauges reach the correct values.
+- The boiler powers the exit mechanism.
 
-2. Luggage trolley:
-   - Can be moved around.
-   - Used to transport heavy luggage.
-
-3. Heavy trunk:
-   - Cannot be moved manually.
-   - Can be transported using the trolley.
-   - Hides a lever behind it.
-
-4. Lever:
-   - Activates a mechanical mechanism connected to the exit.
-
-5. Pressure platform:
-   - Located on the floor.
-   - Activates only when sufficient weight is placed on it.
-   - Requires a suitable crate.
-
-6. Exit door:
-   - Remains locked until the puzzle is completed.
-
-### Environmental storytelling
-
-Include luggage labels:
-- Personal Belongings.
-- Confiscated Items.
-- Unclaimed Luggage.
-- Evidence.
-
-Include:
-- A heavy trunk containing a child's drawing.
-- Drawing text: "Daddy said we would get off together."
-- An old conductor's uniform inside another trunk.
-
-### Progression
-
-1. Player enters the baggage carriage.
-2. Player discovers movable crates.
-3. Player learns to push and pull objects.
-4. Player discovers the luggage trolley.
-5. Player uses the trolley to move the heavy trunk.
-6. Player discovers and activates the hidden lever.
-7. Player discovers the pressure platform.
-8. Player places a suitable crate on the platform.
-9. The mechanism activates.
-10. Exit door unlocks.
+**Main mechanics:** Pressure management, valve configuration, numerical logic.
 
 ---
 
-# 4. General UI and Visual Requirements
+# ACT 5 — Advanced puzzle combinations
 
-Apply these requirements to all three carriages:
+### 21. The Printing Room — Reconstruct the Code
+- Player finds a printing machine with missing letter blocks.
+- Searches for blocks scattered around the carriage.
+- Discovers a partially printed message.
+- Must arrange the blocks to reconstruct the missing words.
+- Uses the completed message to determine the machine settings.
+- Prints a ticket containing the exit code.
 
-- Consistent isometric camera.
-- Consistent player model.
-- Consistent lighting and rendering quality.
-- Consistent inventory UI.
-- Consistent interaction UI.
-- Smooth movement and animations.
-- Clearly visible interactive objects.
-- Subtle highlights when objects can be interacted with.
-- Smooth door-opening animations.
-- Smooth transitions between carriages.
+**Main mechanics:** Letter patterns, word reconstruction, machine configuration.
 
-The UI must scale correctly across different mobile screen sizes.
+### 22. The Signal Room — Route the Signal
+- Player finds a railway signal control system.
+- Several signal lamps are disconnected.
+- Discovers a railway map with different routes.
+- Must connect the electrical paths to activate the correct sequence of signals.
+- Each switch affects multiple signal lamps.
+- Correct configuration unlocks the exit.
 
-Prioritize touchscreen usability.
+**Main mechanics:** Circuit routing, interconnected switches, logic.
 
-Do not let UI elements cover important interactive objects.
+### 23. The Cold Storage — Control the Temperature
+- Player enters a refrigerated carriage with several temperature-controlled compartments.
+- Finds a broken cooling system.
+- Must connect pipes between the cooling unit and compartments.
+- Each compartment requires a different temperature.
+- Must configure valves and cooling levels correctly.
+- The frozen lock on the exit melts.
 
-# 5. Implementation Priorities
+**Main mechanics:** Temperature control, resource distribution, pipes.
 
-Implement in this order:
+### 24. The Art Gallery — Reconstruct the Painting
+- Player finds several paintings with missing pieces.
+- Searches for fragments hidden behind furniture and inside drawers.
+- Must reconstruct three paintings.
+- Each completed painting reveals a symbol.
+- Arranges the symbols according to clues in the room.
+- Opens a hidden display containing the exit key.
 
-1. Establish the final visual style and camera.
-2. Build Carriage 1 completely.
-3. Implement and polish the mobile UI.
-4. Build Carriage 2.
-5. Build Carriage 3.
-6. Add environmental storytelling objects.
-7. Add visual and interaction polish.
-8. Test the complete progression from Carriage 1 to Carriage 3.
+**Main mechanics:** Visual matching, spatial reconstruction, symbolic logic.
 
-Make sure all puzzles are actually playable, not just visually represented.
+### 25. The Laboratory — Mix the Correct Compounds
+- Player finds several chemical containers with different symbols.
+- Discovers a laboratory notebook containing incomplete formulas.
+- Must identify the correct compounds using clues about their properties.
+- Arranges them in the correct sequence.
+- Activates a chemical reaction that generates enough pressure to open a sealed compartment.
 
-Do not create decorative objects that look interactive but have no functionality unless they are clearly intended as background decoration.
+**Main mechanics:** Deduction, classification, combination logic.
 
-Do not implement all three carriages as one generic room with different decorations. Each should have its own recognizable layout and atmosphere.
+---
 
-**Final objective:** Deliver a cohesive, playable mobile game prototype with three visually distinct train carriages, an elegant inventory-based UI, and functional puzzles.
+# ACT 6 — Complex escape-room challenges
+
+### 26. The Passenger Cabin — The Five Locks
+- Player enters a carriage with five locked compartments.
+- Each compartment contains a different puzzle.
+- Solving each puzzle provides a number or symbol.
+- The five clues must be combined to unlock the central door.
+- The final combination is not explicitly provided; the player must deduce the ordering from a wall diagram.
+
+**Main mechanics:** Multi-stage puzzles, clue combination.
+
+### 27. The Mechanical Carriage — The Chain Reaction
+- Player finds a large mechanical system containing levers, gears, weights and platforms.
+- Must activate components in the correct sequence.
+- One lever moves a platform.
+- The platform releases a weight.
+- The weight activates another mechanism.
+- The final mechanism unlocks the exit.
+- Incorrect sequencing requires resetting the system.
+
+**Main mechanics:** Cause and effect, sequencing, interconnected mechanisms.
+
+### 28. The Mirror Carriage — Direct the Light
+- Player enters a carriage with mirrors, lenses and light sources.
+- Finds a locked door with a light-sensitive mechanism.
+- Must rotate mirrors to redirect beams through several obstacles.
+- Uses lenses to split or concentrate the light.
+- Activates all required sensors simultaneously.
+- The door unlocks.
+
+**Main mechanics:** Light reflection, spatial reasoning, simultaneous activation.
+
+### 29. The Control Center — Operate the Train
+- Player finds a large control panel with switches, buttons and indicators.
+- Must restore three systems: power, braking and navigation.
+- Each system requires solving a separate puzzle.
+- Once all systems are active, the player must enter a destination code.
+- The train responds and unlocks the next carriage.
+
+**Main mechanics:** System dependencies, multi-stage logic, configuration.
+
+### 30. The Final Carriage — The Master Puzzle
+- Player enters a carriage containing objects and mechanisms from previous levels.
+- Finds a large locked mechanism in the center.
+- Must use knowledge of previously encountered systems: gears, electrical circuits, water valves, clocks, weights and symbols.
+- Solves several interconnected puzzles.
+- Each completed puzzle activates one section of the central mechanism.
+- Once all sections are activated, the final door opens.
+
+**Main mechanics:** Combination of all previously introduced mechanics.
+
+---
+
+## Recommended puzzle mechanics inventory
+
+To make development manageable, I'd build a library of reusable mechanics rather than implementing 30 completely unique puzzle systems.
+
+| Category | Mechanics |
+|---|---|
+| Object interaction | Pick up, drop, inspect, combine, break |
+| Movement | Push, pull, drag, rotate, place |
+| Locks | Keys, numerical codes, symbols, sequences |
+| Electricity | Wires, fuses, switches, circuits |
+| Mechanics | Gears, levers, pulleys, pressure plates |
+| Fluids | Pipes, valves, water distribution |
+| Spatial | Mirrors, lenses, track arrangement |
+| Logic | Ordering, sorting, matching, deduction |
+| Machines | Pressure, temperature, weight, timing |
+| Multi-stage | Dependencies, chain reactions, combined systems |
+
+**My recommendation:** Build the first 10 carriages first. They establish almost all the fundamental interaction systems. Carriages 11–30 can then combine those mechanics in increasingly sophisticated ways, making the game feel progressively more challenging without requiring 30 entirely new gameplay systems.

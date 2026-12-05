@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_dufho"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_ktdeu"]
+
+[sub_resource type="Resource" id="Resource_hgag1"]
+script = ExtResource("1_dufho")
+puzzle_id = "puzzle_carriage_10"
+objective_text = "Repair the miniature railway, place the locomotive, and trip the switch."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "parts_drawer",
+"interacted": false,
+"is_container": true,
+"pickup_item": "track_piece",
+"pickup_name": "Track Section"
+}, {
+"id": "shelf_box",
+"interacted": false,
+"is_container": true,
+"pickup_item": "track_piece_2",
+"pickup_name": "Curved Track Section"
+}, {
+"collected": false,
+"direct_pickup": "mini_loco",
+"id": "mini_loco_prop",
+"pickup_name": "Miniature Locomotive"
+}, {
+"id": "railway_table",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Find the 2 missing Track Pieces and the Miniature Locomotive on the side table.", "Inspect the Miniature Railway Model, tap the [Gap] tiles to lay missing tracks, and rotate corners.", "Connect SRC to GOAL and press 'Run Locomotive'."])
+
+[resource]
+script = ExtResource("2_ktdeu")
+level_id = "carriage_10"
+level_name = "Carriage 10 — The Railway Workshop"
+carriage_theme = "workshop"
+lighting_mood = "workshop_brass"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "trolley",
+"description": "A brass model train layout missing two track sections and its locomotive.",
+"display_name": "Miniature Railway Model",
+"id": "railway_table",
+"position": Vector3(0.4, 0, -0.4),
+"rotation_y_deg": 0.0,
+"type": "railway_table"
+}, {
+"art_id": "track_piece",
+"description": "Spare brass rails and oak sleepers.",
+"display_name": "Track Parts Box",
+"id": "parts_drawer",
+"position": Vector3(-4.4, 0, -2.1),
+"rotation_y_deg": 15.0,
+"type": "suitcase"
+}, {
+"art_id": "track_piece",
+"description": "Packed with miniature railway switches.",
+"display_name": "Modeler's Crate",
+"id": "shelf_box",
+"position": Vector3(4.6, 0, -2.1),
+"rotation_y_deg": 0.0,
+"type": "crate_wood"
+}, {
+"position": Vector3(-4, 0, 2),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "mini_loco",
+"description": "A heavy clockwork brass steam engine.",
+"display_name": "Miniature Brass Locomotive",
+"id": "mini_loco_prop",
+"position": Vector3(-4, 0.59, 2),
+"prop_model": "mini_loco",
+"rotation_y_deg": 20.0,
+"type": "story_prop"
+}, {
+"position": Vector3(-3.5, 0.59, 2),
+"rotation_y_deg": 0.0,
+"type": "lamp"
+}, {
+"position": Vector3(3.6, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"position": Vector3(6.2, 0, -2.6),
+"rotation_y_deg": 0.0,
+"type": "luggage_rack"
+}])
+puzzle_definition = SubResource("Resource_hgag1")

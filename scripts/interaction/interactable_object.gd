@@ -24,8 +24,9 @@ func _ready() -> void:
 	_highlight_mat = StandardMaterial3D.new()
 	_highlight_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_highlight_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_highlight_mat.albedo_color = Color(1.0, 0.84, 0.34, 0.14)
+	_highlight_mat.albedo_color = Color(1.0, 0.86, 0.36, 0.08)
 	_highlight_mat.no_depth_test = false
+	set_process(false)
 	refresh_meshes()
 
 
@@ -49,6 +50,7 @@ func set_highlighted(active: bool) -> void:
 		return
 	_highlighted = active
 	_highlight_time = 0.0
+	set_process(active)
 	_apply_overlay(_highlight_mat if active else null)
 
 
@@ -61,7 +63,7 @@ func _apply_overlay(mat: Material) -> void:
 func _process(delta: float) -> void:
 	if _highlighted and _highlight_mat != null:
 		_highlight_time += delta * 4.2
-		_highlight_mat.albedo_color.a = 0.10 + 0.08 * (0.5 + 0.5 * sin(_highlight_time))
+		_highlight_mat.albedo_color.a = 0.05 + 0.05 * (0.5 + 0.5 * sin(_highlight_time))
 
 
 func get_badge_world_pos() -> Vector3:

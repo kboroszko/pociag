@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_miusv"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_xywsr"]
+
+[sub_resource type="Resource" id="Resource_lh4uv"]
+script = ExtResource("1_miusv")
+puzzle_id = "puzzle_carriage_25"
+objective_text = "Deduce the safe chemical sequence and trigger the reaction."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "lab_bench",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Read the Chemist's Lab Notebook on the front-left table.", "Order by boiling point: Emerald Ether (35°C) -> Cobalt Reagent (62°C) -> Amber Catalyst (88°C).", "Mix those three in order at the Reaction Chamber to pop open the Lab Key."])
+
+[resource]
+script = ExtResource("2_xywsr")
+level_id = "carriage_25"
+level_name = "Carriage 25 — The Laboratory"
+carriage_theme = "laboratory"
+lighting_mood = "lab_alchemical"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "flask_a",
+"description": "Combine the correct reagents in order to pressurize the sealed compartment.",
+"display_name": "Pressurized Reaction Chamber",
+"id": "lab_bench",
+"position": Vector3(0.4, 0, -2),
+"type": "lab_bench"
+}, {
+"position": Vector3(-4.2, 0, -2),
+"type": "table"
+}, {
+"art_id": "notebook",
+"description": "Formula: Mix strictly from Lowest to Highest Boiling Point:
+1. Emerald Ether (35°C)
+2. Cobalt Reagent (62°C)
+3. Amber Catalyst (88°C)
+Never add Crimson Salt!",
+"display_name": "Chemist's Lab Notebook",
+"id": "lab_notebook",
+"position": Vector3(-4.2, 0.59, -2),
+"prop_model": "blueprint",
+"type": "story_prop"
+}, {
+"position": Vector3(-4.2, 0, 1.9),
+"type": "table"
+}, {
+"art_id": "flask_a",
+"description": "Boiling point: 35°C.",
+"display_name": "Emerald Ether",
+"id": "comp_ether",
+"position": Vector3(-4.2, 0.59, 1.9),
+"prop_model": "flask_a",
+"type": "story_prop"
+}, {
+"position": Vector3(-0.8, 0, 1.9),
+"type": "table"
+}, {
+"art_id": "flask_b",
+"description": "Boiling point: 62°C.",
+"display_name": "Cobalt Reagent",
+"id": "comp_cobalt",
+"position": Vector3(-0.8, 0.59, 1.9),
+"prop_model": "flask_b",
+"type": "story_prop"
+}, {
+"position": Vector3(2.8, 0, 1.9),
+"type": "table"
+}, {
+"art_id": "flask_c",
+"description": "Boiling point: 88°C.",
+"display_name": "Amber Catalyst",
+"id": "comp_amber",
+"position": Vector3(2.8, 0.59, 1.9),
+"prop_model": "flask_c",
+"type": "story_prop"
+}, {
+"art_id": "cabinet",
+"description": "Sealed glass vials of Crimson Salt sit labeled 'VOLATILE'.",
+"display_name": "Reagent Locker",
+"id": "chem_cab",
+"position": Vector3(4.8, 0, -2.5),
+"type": "cabinet"
+}])
+puzzle_definition = SubResource("Resource_lh4uv")

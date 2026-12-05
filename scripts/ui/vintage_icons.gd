@@ -72,7 +72,7 @@ static func draw_icon(canvas: CanvasItem, icon_id: String, rect: Rect2, tint: Co
 			canvas.draw_line(c + Vector2(-r * 0.72, r * 0.72), c + Vector2(-r * 0.10, r * 0.10), VELVET, maxf(5.5, r * 0.38), true)
 			canvas.draw_line(c + Vector2(-r * 0.10, r * 0.10), c + Vector2(r * 0.06, -r * 0.06), GOLD, maxf(4.5, r * 0.28), true)
 			canvas.draw_line(c + Vector2(r * 0.06, -r * 0.06), c + Vector2(r * 0.76, -r * 0.76), STEEL, maxf(2.5, r * 0.14), true)
-		"small_key", "carriage2_key":
+		"small_key", "carriage2_key", "dining_key", "greenhouse_key", "clock_key", "storage_key", "library_key", "aquarium_key", "music_key", "observatory_key", "laundry_key", "elevator_key", "gallery_key", "lab_key", "exit_key":
 			var key_col: Color = GOLD if icon_id == "small_key" else Color(1.0, 0.88, 0.45)
 			var bow: Vector2 = c + Vector2(-r * 0.44, r * 0.15)
 			canvas.draw_arc(bow, r * 0.30, 0.0, TAU, 16, key_col, maxf(2.6, r * 0.18), true)
@@ -80,13 +80,13 @@ static func draw_icon(canvas: CanvasItem, icon_id: String, rect: Rect2, tint: Co
 			canvas.draw_line(bow + Vector2(r * 0.22, -r * 0.12), tip, key_col, maxf(2.6, r * 0.18), true)
 			canvas.draw_line(tip, tip + Vector2(r * 0.10, r * 0.28), key_col, maxf(2.4, r * 0.16), true)
 			canvas.draw_line(tip - Vector2(r * 0.20, -r * 0.10), tip - Vector2(r * 0.10, -r * 0.34), key_col, maxf(2.4, r * 0.16), true)
-		"fuse":
+		"fuse", "spare_fuse":
 			# Ceramic & brass cylindrical fuse
 			canvas.draw_line(c + Vector2(-r * 0.62, r * 0.38), c + Vector2(r * 0.62, -r * 0.38), CREAM, maxf(6.0, r * 0.44), true)
 			canvas.draw_line(c + Vector2(-r * 0.68, r * 0.42), c + Vector2(-r * 0.42, r * 0.26), GOLD, maxf(6.5, r * 0.48), true)
 			canvas.draw_line(c + Vector2(r * 0.42, -r * 0.26), c + Vector2(r * 0.68, -r * 0.42), GOLD, maxf(6.5, r * 0.48), true)
 			canvas.draw_line(c + Vector2(-r * 0.20, r * 0.12), c + Vector2(r * 0.20, -r * 0.12), VELVET, maxf(2.0, r * 0.14), true)
-		"heavy_weight":
+		"heavy_weight", "weight_10", "weight_20", "weight_30":
 			# Heavy brass/iron weight
 			var top_w: float = r * 0.44
 			var bot_w: float = r * 0.68
@@ -98,6 +98,67 @@ static func draw_icon(canvas: CanvasItem, icon_id: String, rect: Rect2, tint: Co
 			])
 			canvas.draw_polygon(pts, PackedColorArray([GOLD_DARK, GOLD, GOLD_DARK, Color(0.32, 0.24, 0.14)]))
 			canvas.draw_arc(c + Vector2(0, -r * 0.50), r * 0.22, 0.0, TAU, 14, GOLD, maxf(2.5, r * 0.16), true)
+		"wires":
+			for wi: int in range(3):
+				var wcol: Color = [VELVET, Color(0.24, 0.58, 0.88), GOLD][wi]
+				var wy: float = c.y + float(wi - 1) * r * 0.36
+				canvas.draw_line(Vector2(c.x - r * 0.72, wy), Vector2(c.x + r * 0.72, wy), wcol, maxf(2.8, r * 0.18), true)
+				canvas.draw_circle(Vector2(c.x - r * 0.72, wy), r * 0.12, GOLD)
+				canvas.draw_circle(Vector2(c.x + r * 0.72, wy), r * 0.12, GOLD)
+		"pump_handle":
+			canvas.draw_line(c + Vector2(-r * 0.55, r * 0.55), c + Vector2(r * 0.35, -r * 0.35), GOLD, maxf(3.6, r * 0.24), true)
+			canvas.draw_line(c + Vector2(r * 0.10, -r * 0.60), c + Vector2(r * 0.60, -r * 0.10), VELVET, maxf(4.0, r * 0.28), true)
+		"gear_small", "gear_medium", "gear_large", "drive_gear":
+			var gr: float = r * (0.42 if icon_id == "gear_small" else (0.56 if icon_id == "gear_medium" else 0.70))
+			var gcol: Color = GOLD if icon_id != "gear_medium" else STEEL
+			canvas.draw_arc(c, gr * 0.68, 0.0, TAU, 18, gcol, maxf(2.8, r * 0.20), true)
+			for i: int in range(8):
+				var ang: float = float(i) * (TAU / 8.0)
+				canvas.draw_line(c + Vector2(cos(ang), sin(ang)) * gr * 0.68, c + Vector2(cos(ang), sin(ang)) * gr, gcol, maxf(2.4, r * 0.16), true)
+		"clock_hand", "clock_hand_2":
+			canvas.draw_line(c + Vector2(-r * 0.62, r * 0.50), c + Vector2(r * 0.68, -r * 0.55), GOLD, maxf(3.2, r * 0.20), true)
+			canvas.draw_circle(c + Vector2(-r * 0.45, r * 0.36), r * 0.16, GOLD)
+		"track_piece", "track_piece_2":
+			canvas.draw_line(c + Vector2(-r * 0.72, -r * 0.28), c + Vector2(r * 0.72, -r * 0.28), STEEL, maxf(2.6, r * 0.16), true)
+			canvas.draw_line(c + Vector2(-r * 0.72, r * 0.28), c + Vector2(r * 0.72, r * 0.28), STEEL, maxf(2.6, r * 0.16), true)
+			for ti: int in range(-1, 2):
+				var tx: float = c.x + float(ti) * r * 0.48
+				canvas.draw_line(Vector2(tx, c.y - r * 0.42), Vector2(tx, c.y + r * 0.42), MAHOGANY, maxf(2.6, r * 0.18), true)
+		"mini_loco":
+			canvas.draw_rect(Rect2(c.x - r * 0.62, c.y - r * 0.18, r * 1.15, r * 0.48), VELVET, true)
+			canvas.draw_rect(Rect2(c.x - r * 0.62, c.y - r * 0.46, r * 0.44, r * 0.32), GOLD, true)
+			canvas.draw_rect(Rect2(c.x + r * 0.22, c.y - r * 0.48, r * 0.18, r * 0.32), INK, true)
+			canvas.draw_circle(c + Vector2(-r * 0.35, r * 0.40), r * 0.16, GOLD)
+			canvas.draw_circle(c + Vector2(r * 0.28, r * 0.40), r * 0.16, GOLD)
+		"keycard":
+			canvas.draw_rect(Rect2(c.x - r * 0.68, c.y - r * 0.44, r * 1.36, r * 0.88), CREAM, true)
+			canvas.draw_rect(Rect2(c.x - r * 0.68, c.y - r * 0.22, r * 1.36, r * 0.20), INK, true)
+			canvas.draw_rect(Rect2(c.x - r * 0.50, c.y + r * 0.10, r * 0.34, r * 0.20), GOLD, true)
+		"pipe_connector", "pipe_1", "pipe_2", "pipe_3", "coolant_pipe":
+			canvas.draw_line(c + Vector2(-r * 0.68, 0.0), c + Vector2(r * 0.68, 0.0), Color(0.84, 0.52, 0.28), maxf(5.0, r * 0.36), true)
+			canvas.draw_rect(Rect2(c.x - r * 0.74, c.y - r * 0.28, r * 0.22, r * 0.56), GOLD, true)
+			canvas.draw_rect(Rect2(c.x + r * 0.52, c.y - r * 0.28, r * 0.22, r * 0.56), GOLD, true)
+		"laundry_delicate", "laundry_linen", "laundry_wool":
+			var lcol: Color = CREAM if icon_id == "laundry_linen" else (Color(0.42, 0.68, 0.88) if icon_id == "laundry_delicate" else VELVET)
+			canvas.draw_rect(Rect2(c.x - r * 0.56, c.y - r * 0.40, r * 1.12, r * 0.80), lcol, true)
+			canvas.draw_rect(Rect2(c.x - r * 0.56, c.y - r * 0.40, r * 1.12, r * 0.80), GOLD_DARK, false, 2.0)
+		"splitting_lens":
+			var tri := PackedVector2Array([
+				c + Vector2(0.0, -r * 0.68),
+				c + Vector2(r * 0.66, r * 0.54),
+				c + Vector2(-r * 0.66, r * 0.54),
+			])
+			canvas.draw_polygon(tri, PackedColorArray([Color(0.55, 0.88, 0.98, 0.85), Color(0.45, 0.76, 0.94, 0.85), Color(0.70, 0.95, 1.0, 0.85)]))
+			canvas.draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), CREAM, 2.2, true)
+		"flask_a", "flask_b", "flask_c", "ingredient_kit", "ticket_stamped":
+			canvas.draw_circle(c + Vector2(0.0, r * 0.22), r * 0.45, Color(0.32, 0.82, 0.62, 0.85))
+			canvas.draw_rect(Rect2(c.x - r * 0.16, c.y - r * 0.64, r * 0.32, r * 0.52), CREAM, true)
+			canvas.draw_arc(c + Vector2(0.0, r * 0.22), r * 0.45, 0.0, TAU, 18, CREAM, 2.2, true)
+		"fragments", "painting_pieces", "letter_blocks", "clue_tokens":
+			for pi: int in range(3):
+				var off := Vector2((float(pi) - 1.0) * r * 0.34, (float(pi % 2) - 0.5) * r * 0.24)
+				canvas.draw_rect(Rect2(c + off - Vector2(r * 0.26, r * 0.28), Vector2(r * 0.52, r * 0.56)), CREAM, true)
+				canvas.draw_rect(Rect2(c + off - Vector2(r * 0.26, r * 0.28), Vector2(r * 0.52, r * 0.56)), GOLD_DARK, false, 1.8)
 		_:
 			canvas.draw_circle(c, r * 0.45, GOLD)
 
@@ -268,5 +329,50 @@ static func draw_inspect_closeup(canvas: CanvasItem, art_id: String, rect: Rect2
 		"pressure_plate":
 			canvas.draw_rect(Rect2(c.x - s * 0.68, c.y - s * 0.32, s * 1.36, s * 0.64), Color(0.30, 0.33, 0.36), true)
 			canvas.draw_rect(Rect2(c.x - s * 0.54, c.y - s * 0.20, s * 1.08, s * 0.40), GOLD, false, 3.0)
+		"menu_clue", "note_clue", "manifest", "star_chart", "music_sheet", "recipe", "notebook", "blueprint":
+			var pr := Rect2(c.x - s * 0.72, c.y - s * 0.76, s * 1.44, s * 1.52)
+			canvas.draw_rect(pr, CREAM, true)
+			canvas.draw_rect(pr, GOLD_DARK, false, 2.5)
+			canvas.draw_rect(Rect2(pr.position.x + 10, pr.position.y + 10, pr.size.x - 20, s * 0.20), VELVET, true)
+			for row: int in range(5):
+				var y: float = pr.position.y + s * 0.44 + float(row) * s * 0.20
+				canvas.draw_line(Vector2(pr.position.x + 14, y), Vector2(pr.end.x - 14, y), INK, 2.2)
+		"book", "bookshelf":
+			for bi: int in range(4):
+				var bcol: Color = [VELVET, BLUE_CURTAIN, Color(0.18, 0.42, 0.26), MAHOGANY][bi]
+				var bx: float = c.x - s * 0.62 + float(bi) * s * 0.32
+				canvas.draw_rect(Rect2(bx, c.y - s * 0.62, s * 0.26, s * 1.24), bcol, true)
+				canvas.draw_rect(Rect2(bx + 3, c.y - s * 0.42, s * 0.20, s * 0.14), GOLD, true)
+		"piano":
+			canvas.draw_rect(Rect2(c.x - s * 0.76, c.y - s * 0.32, s * 1.52, s * 0.78), MAHOGANY, true)
+			for ki: int in range(7):
+				canvas.draw_rect(Rect2(c.x - s * 0.68 + float(ki) * s * 0.19, c.y - s * 0.10, s * 0.16, s * 0.46), CREAM, true)
+			for bi: int in [0, 1, 3, 4, 5]:
+				canvas.draw_rect(Rect2(c.x - s * 0.56 + float(bi) * s * 0.19, c.y - s * 0.10, s * 0.10, s * 0.28), INK, true)
+		"clock":
+			canvas.draw_circle(c, s * 0.66, GOLD)
+			canvas.draw_circle(c, s * 0.55, CREAM)
+			canvas.draw_line(c, c + Vector2(0.0, -s * 0.38), INK, 3.0)
+			canvas.draw_line(c, c + Vector2(s * 0.28, 0.0), INK, 2.5)
+		"aquarium", "fountain", "boiler", "cold_storage":
+			canvas.draw_rect(Rect2(c.x - s * 0.72, c.y - s * 0.62, s * 1.44, s * 1.24), Color(0.14, 0.22, 0.30), true)
+			canvas.draw_rect(Rect2(c.x - s * 0.62, c.y - s * 0.10, s * 1.24, s * 0.62), Color(0.24, 0.66, 0.84, 0.78), true)
+			canvas.draw_rect(Rect2(c.x - s * 0.72, c.y - s * 0.62, s * 1.44, s * 1.24), GOLD, false, 2.5)
+		"orrery", "mirror_laser":
+			canvas.draw_circle(c, s * 0.66, Color(0.06, 0.09, 0.20))
+			canvas.draw_arc(c, s * 0.56, 0.0, TAU, 24, GOLD, 2.2, true)
+			canvas.draw_arc(c, s * 0.34, 0.0, TAU, 20, GOLD_DARK, 2.0, true)
+			canvas.draw_circle(c, s * 0.14, Color(1.0, 0.85, 0.36))
+		"gear":
+			draw_icon(canvas, "gear_large", rect, GOLD)
+		"washer":
+			canvas.draw_rect(Rect2(c.x - s * 0.60, c.y - s * 0.68, s * 1.20, s * 1.36), STEEL, true)
+			canvas.draw_rect(Rect2(c.x - s * 0.60, c.y - s * 0.68, s * 1.20, s * 1.36), GOLD, false, 2.5)
+			canvas.draw_circle(c + Vector2(0.0, s * 0.08), s * 0.36, Color(0.22, 0.56, 0.78))
+			canvas.draw_arc(c + Vector2(0.0, s * 0.08), s * 0.38, 0.0, TAU, 20, GOLD, 3.0)
+		"table":
+			canvas.draw_rect(Rect2(c.x - s * 0.70, c.y - s * 0.24, s * 1.40, s * 0.20), MAHOGANY, true)
+			canvas.draw_rect(Rect2(c.x - s * 0.14, c.y - s * 0.04, s * 0.28, s * 0.68), MAHOGANY, true)
+			canvas.draw_rect(Rect2(c.x - s * 0.44, c.y + s * 0.56, s * 0.88, s * 0.14), GOLD_DARK, true)
 		_:
 			draw_icon(canvas, art_id, rect, CREAM)

@@ -48,11 +48,15 @@ func apply_action(action: PuzzleAction, record_undo: bool = true) -> bool:
 
 
 func update_player_position(world_xz: Vector2) -> void:
-	if state == null or state.is_completed:
+	if state == null or state.is_completed or definition == null:
 		return
 	if state.player_logical_pos.distance_squared_to(world_xz) < 0.0004:
 		return
-	apply_action(PuzzleAction.move_player(world_xz, false), false)
+	state.player_logical_pos = world_xz
+	if PuzzleValidator.is_goal_reached(state, definition):
+		state.is_completed = true
+		state_updated.emit(state)
+		puzzle_completed.emit(state.move_count)
 
 
 func undo() -> bool:

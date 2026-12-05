@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_xvuep"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_aes2p"]
+
+[sub_resource type="Resource" id="Resource_we7so"]
+script = ExtResource("1_xvuep")
+puzzle_id = "puzzle_carriage_14"
+objective_text = "Reconstruct the 5-note melody and play it on the piano."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "piano",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Inspect the Music Sheet and the 4 musical props around the parlor.", "Decoded melody: C - E - G - A - E.", "Play C, E, G, A, E on the Parlor Piano keyboard."])
+
+[resource]
+script = ExtResource("2_aes2p")
+level_id = "carriage_14"
+level_name = "Carriage 14 — The Music Room"
+carriage_theme = "music"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "piano",
+"description": "Plays 7 crisp notes. A hidden lock sits behind the music desk.",
+"display_name": "Grand Parlor Piano",
+"id": "piano",
+"position": Vector3(0, 0, -2.1),
+"rotation_y_deg": 0.0,
+"type": "piano"
+}, {
+"position": Vector3(-4.2, 0, -1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "music_sheet",
+"description": "5-Note Motif Symbols:
+[STAR] - [CRESCENT] - [SUN] - [LYRE] - [CRESCENT]
+Find each symbol's note on the instruments around the parlor.",
+"display_name": "Incomplete Music Sheet",
+"id": "music_sheet",
+"position": Vector3(-4.2, 0.59, -1.9),
+"prop_model": "newspaper",
+"rotation_y_deg": 8.0,
+"type": "story_prop"
+}, {
+"art_id": "piano",
+"description": "Inlaid ivory tag: [STAR] = Note C.",
+"display_name": "Violin Display",
+"id": "violin_case",
+"position": Vector3(4.6, 0, -2.5),
+"rotation_y_deg": 0.0,
+"type": "cabinet"
+}, {
+"position": Vector3(-3.8, 0, 1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "piano",
+"description": "Engraved pendulum weight: [CRESCENT] = Note E.",
+"display_name": "Brass Metronome",
+"id": "metronome",
+"position": Vector3(-3.8, 0.59, 1.9),
+"prop_model": "wristwatch",
+"rotation_y_deg": 0.0,
+"type": "story_prop"
+}, {
+"art_id": "piano",
+"description": "Brass plaque: [SUN] = Note G.",
+"display_name": "Horn Stand",
+"id": "trumpet_sofa",
+"position": Vector3(0.4, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"position": Vector3(4.2, 0, 1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "piano",
+"description": "Painted inside the lid: [LYRE] = Note A.",
+"display_name": "Chime Music Box",
+"id": "music_box",
+"position": Vector3(4.2, 0.59, 1.9),
+"prop_model": "photo_frame",
+"rotation_y_deg": -12.0,
+"type": "story_prop"
+}])
+puzzle_definition = SubResource("Resource_we7so")

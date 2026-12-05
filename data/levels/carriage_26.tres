@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_kngv3"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_xin24"]
+
+[sub_resource type="Resource" id="Resource_mk8au"]
+script = ExtResource("1_kngv3")
+puzzle_id = "puzzle_carriage_26"
+objective_text = "Unlock all 5 compartments and deduce the central door combination."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "lock_1",
+"unlocked": false
+}, {
+"id": "lock_2",
+"unlocked": false
+}, {
+"id": "lock_3",
+"unlocked": false
+}, {
+"id": "lock_4",
+"unlocked": false
+}, {
+"id": "lock_5",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Solve each of the 5 compartment locks to reveal clues A=4, B=1, C=9, D=2, E=7.", "Read the Wall Diagram: order is [C]-[A]-[E]-[B]-[D] -> 9-4-7-1-2.", "Enter 94712 on the Exit Door."])
+
+[resource]
+script = ExtResource("2_xin24")
+level_id = "carriage_26"
+level_name = "Carriage 26 — The Passenger Cabin"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "cabinet",
+"description": "Mini-puzzle compartment A.",
+"display_name": "Lock 1: Brass Drawer",
+"id": "lock_1",
+"position": Vector3(-4.8, 0, -2.5),
+"type": "cabinet"
+}, {
+"art_id": "fuse_box",
+"description": "Mini-puzzle compartment B.",
+"display_name": "Lock 2: Wall Safe",
+"id": "lock_2",
+"position": Vector3(-1.8, 1.05, -3.1),
+"type": "fuse_box"
+}, {
+"art_id": "clock",
+"description": "Mini-puzzle compartment C.",
+"display_name": "Lock 3: Cabin Trunk",
+"id": "lock_3",
+"position": Vector3(1.2, 0, -2.2),
+"type": "trunk"
+}, {
+"art_id": "suitcase",
+"description": "Mini-puzzle compartment D.",
+"display_name": "Lock 4: Jewel Box",
+"id": "lock_4",
+"position": Vector3(-3.8, 0, 2),
+"type": "suitcase"
+}, {
+"art_id": "table",
+"description": "Mini-puzzle compartment E.",
+"display_name": "Lock 5: Writing Desk",
+"id": "lock_5",
+"position": Vector3(0.4, 0, 2),
+"type": "table"
+}, {
+"position": Vector3(4.2, 0, -1.9),
+"type": "table"
+}, {
+"art_id": "blueprint",
+"description": "Central Door Ordering Rule:
+[C] - [A] - [E] - [B] - [D]",
+"display_name": "Wall Combination Diagram",
+"id": "wall_diagram",
+"position": Vector3(4.2, 0.59, -1.9),
+"prop_model": "newspaper",
+"type": "story_prop"
+}, {
+"position": Vector3(4, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}])
+puzzle_definition = SubResource("Resource_mk8au")

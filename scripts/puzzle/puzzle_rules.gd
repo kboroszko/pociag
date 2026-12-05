@@ -45,6 +45,8 @@ static func can_apply(state: PuzzleState, action: PuzzleAction, definition: Puzz
 			return action.target_id.is_empty() or state.objects.has(action.target_id)
 		PuzzleAction.ActionType.SET_FLAG:
 			return not action.target_id.is_empty()
+		PuzzleAction.ActionType.SET_OBJECT_PROP:
+			return not action.target_id.is_empty() and state.objects.has(action.target_id) and not str(action.metadata.get("key", "")).is_empty()
 
 	return false
 
@@ -99,6 +101,10 @@ static func apply(state: PuzzleState, action: PuzzleAction, definition: PuzzleDe
 				target_obj["unlocked"] = true
 		PuzzleAction.ActionType.SET_FLAG:
 			next_state.flags[action.target_id] = action.metadata.get("value", true)
+		PuzzleAction.ActionType.SET_OBJECT_PROP:
+			var obj_p: Dictionary = next_state.objects[action.target_id]
+			var key: String = str(action.metadata.get("key", ""))
+			obj_p[key] = action.metadata.get("value", null)
 
 	if action.count_as_move:
 		next_state.move_count += 1

@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_34uye"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_den1h"]
+
+[sub_resource type="Resource" id="Resource_q0mrc"]
+script = ExtResource("1_34uye")
+puzzle_id = "puzzle_carriage_15"
+objective_text = "Align the planetarium rings to match the Star Chart."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "orrery",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Read the Star Chart on the front-left desk.", "Rotate the planetarium rings to North (0°), East (90°), South (180°), West (270°).", "Focus the starbeam to reveal the Observatory Key and unlock the exit."])
+
+[resource]
+script = ExtResource("2_den1h")
+level_id = "carriage_15"
+level_name = "Carriage 15 — The Observatory"
+carriage_theme = "observatory"
+lighting_mood = "observatory_starlight"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "orrery",
+"description": "Four concentric celestial rings focus starlight onto the wall prism.",
+"display_name": "Mechanical Brass Planetarium",
+"id": "orrery",
+"position": Vector3(0.2, 0, -0.4),
+"rotation_y_deg": 0.0,
+"type": "orrery"
+}, {
+"position": Vector3(-4.2, 0, -2),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "star_chart",
+"description": "Alignment Constellation:
+• Outer Orbit Ring -> North (0°)
+• Middle Brass Ring -> East (90°)
+• Inner Copper Ring -> South (180°)
+• Prism Focuser -> West (270°)",
+"display_name": "Astronomer's Star Chart",
+"id": "star_chart",
+"position": Vector3(-4.2, 0.59, -2),
+"prop_model": "newspaper",
+"rotation_y_deg": 10.0,
+"type": "story_prop"
+}, {
+"art_id": "bookshelf",
+"description": "Brass-bound volumes charting nocturnal rail routes.",
+"display_name": "Star Atlases",
+"id": "astro_books",
+"position": Vector3(4.8, 0, -2.65),
+"rotation_y_deg": 0.0,
+"type": "bookshelf"
+}, {
+"position": Vector3(-3.8, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"position": Vector3(3.8, 0, 2),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"position": Vector3(3.8, 0.59, 2),
+"rotation_y_deg": 0.0,
+"type": "lamp"
+}, {
+"art_id": "cabinet",
+"description": "Polished brass eyepieces and star-filters.",
+"display_name": "Telescope Cabinet",
+"id": "lens_case",
+"position": Vector3(-5.6, 0, 2),
+"rotation_y_deg": 0.0,
+"type": "cabinet"
+}])
+puzzle_definition = SubResource("Resource_q0mrc")

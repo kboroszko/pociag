@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_x464f"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_stfjy"]
+
+[sub_resource type="Resource" id="Resource_xjkfv"]
+script = ExtResource("1_x464f")
+puzzle_id = "puzzle_carriage_11"
+objective_text = "Order the 5 bookshelf symbols chronologically to unlock the cabinet."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "library_cabinet",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Inspect all 5 mahogany bookshelves to read each volume's year and spine symbol.", "Read the Librarian's Ledger for the chronological order (1883 -> 1912).", "Enter COMP - OWL - CRWN - LANT - ROSE on the Rare Cabinet."])
+
+[resource]
+script = ExtResource("2_stfjy")
+level_id = "carriage_11"
+level_name = "Carriage 11 — The Library"
+carriage_theme = "library"
+lighting_mood = "library_amber"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "bookshelf",
+"description": "Gilt Spine Symbol: CRWN (1899 — Royal Atlas).",
+"display_name": "Oak Folio Shelf",
+"id": "shelf_1",
+"position": Vector3(-4.6, 0, -2.65),
+"rotation_y_deg": 0.0,
+"type": "bookshelf"
+}, {
+"art_id": "bookshelf",
+"description": "Gilt Spine Symbol: COMP (1883 — Maiden Express Log).",
+"display_name": "Brass Archive Shelf",
+"id": "shelf_2",
+"position": Vector3(-2, 0, -2.65),
+"rotation_y_deg": 0.0,
+"type": "bookshelf"
+}, {
+"art_id": "bookshelf",
+"description": "Gilt Spine Symbol: LANT (1904 — Midnight Signals).",
+"display_name": "Velvet Alcove Shelf",
+"id": "shelf_3",
+"position": Vector3(0.6, 0, -2.65),
+"rotation_y_deg": 0.0,
+"type": "bookshelf"
+}, {
+"art_id": "bookshelf",
+"description": "Gilt Spine Symbol: OWL (1891 — Winter Studies).",
+"display_name": "Aisle Reading Shelf",
+"id": "shelf_4",
+"position": Vector3(-3.6, 0, 2.35),
+"rotation_y_deg": 180.0,
+"type": "bookshelf"
+}, {
+"art_id": "bookshelf",
+"description": "Gilt Spine Symbol: ROSE (1912 — Final Memoir).",
+"display_name": "Corner Study Shelf",
+"id": "shelf_5",
+"position": Vector3(0.8, 0, 2.35),
+"rotation_y_deg": 180.0,
+"type": "bookshelf"
+}, {
+"position": Vector3(3.4, 0, 1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "note_clue",
+"description": "Arrange the 5 gilt spine symbols strictly by Publication Year (Oldest -> Newest):
+1883 -> 1891 -> 1899 -> 1904 -> 1912",
+"display_name": "Librarian's Ledger",
+"id": "librarian_note",
+"position": Vector3(3.4, 0.59, 1.9),
+"prop_model": "newspaper",
+"rotation_y_deg": -10.0,
+"type": "story_prop"
+}, {
+"art_id": "cabinet",
+"description": "Requires a 5-symbol sequence from the bookshelves.",
+"display_name": "Five-Symbol Rare Cabinet",
+"id": "library_cabinet",
+"position": Vector3(5.4, 0, -2.55),
+"rotation_y_deg": 0.0,
+"type": "cabinet"
+}])
+puzzle_definition = SubResource("Resource_xjkfv")

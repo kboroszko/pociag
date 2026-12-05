@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_xt7hn"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_flggu"]
+
+[sub_resource type="Resource" id="Resource_5tw1c"]
+script = ExtResource("1_xt7hn")
+puzzle_id = "puzzle_carriage_13"
+objective_text = "Balance all four aquarium tanks to 4 L each."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "aquarium_panel",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Inspect the Aquarium Valve Manifold or any tank to adjust Valves A, B, and C.", "Valve A sends T1->T2 (need 3), Valve B sends T3->T2 (need 1), Valve C sends T3->T4 (need 2).", "When all 4 tanks show 4 L, check the pressure sensors to claim the key."])
+
+[resource]
+script = ExtResource("2_flggu")
+level_id = "carriage_13"
+level_name = "Carriage 13 — The Aquarium"
+carriage_theme = "aquarium"
+lighting_mood = "aquatic_cyan"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "aquarium",
+"description": "Starts at 7 L. Target: 4 L.",
+"display_name": "Tank 1 (Overflowing)",
+"id": "tank_1",
+"position": Vector3(-4.2, 0, -2.2),
+"rotation_y_deg": 0.0,
+"type": "aquarium"
+}, {
+"art_id": "aquarium",
+"description": "Starts at 0 L. Target: 4 L.",
+"display_name": "Tank 2 (Empty)",
+"id": "tank_2",
+"position": Vector3(-1.4, 0, -2.2),
+"rotation_y_deg": 0.0,
+"type": "aquarium"
+}, {
+"art_id": "aquarium",
+"description": "Starts at 7 L. Target: 4 L.",
+"display_name": "Tank 3 (Overflowing)",
+"id": "tank_3",
+"position": Vector3(1.4, 0, -2.2),
+"rotation_y_deg": 0.0,
+"type": "aquarium"
+}, {
+"art_id": "aquarium",
+"description": "Starts at 2 L. Target: 4 L.",
+"display_name": "Tank 4 (Low)",
+"id": "tank_4",
+"position": Vector3(4.2, 0, -2.2),
+"rotation_y_deg": 0.0,
+"type": "aquarium"
+}, {
+"art_id": "aquarium",
+"description": "Adjust Valves A, B, and C so every tank balances at 4 L.",
+"display_name": "Aquarium Valve Manifold",
+"id": "aquarium_panel",
+"position": Vector3(-0.2, 0, -0.4),
+"rotation_y_deg": 0.0,
+"type": "control_panel"
+}, {
+"position": Vector3(-3.8, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"position": Vector3(3.8, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"position": Vector3(-5.8, 0, 1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"position": Vector3(-5.8, 0.59, 1.9),
+"rotation_y_deg": 0.0,
+"type": "lamp"
+}])
+puzzle_definition = SubResource("Resource_5tw1c")

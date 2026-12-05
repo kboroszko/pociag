@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_yb43l"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_671ye"]
+
+[sub_resource type="Resource" id="Resource_u014f"]
+script = ExtResource("1_yb43l")
+puzzle_id = "puzzle_carriage_22"
+objective_text = "Route the coupled signal switches to match [ON, OFF, OFF, ON]."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "signal_console",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Inspect the Railway Signal Map on the left desk.", "Open the Signal Switchboard and toggle Switches 1, 2, and 3 UP (leave Switch 4 DOWN).", "Once all 4 lamps match [ON, OFF, OFF, ON], step through the exit."])
+
+[resource]
+script = ExtResource("2_671ye")
+level_id = "carriage_22"
+level_name = "Carriage 22 — The Signal Room"
+carriage_theme = "security"
+lighting_mood = "security_alert"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "fuse_box",
+"description": "Four coupled switches drive the four signal lamps.",
+"display_name": "Signal Switchboard",
+"id": "signal_console",
+"position": Vector3(-0.8, 0, -2),
+"type": "control_panel"
+}, {
+"art_id": "fuse_box",
+"description": "Target Pattern: Lamp 1 ON, Lamp 2 OFF, Lamp 3 OFF, Lamp 4 ON.",
+"display_name": "Railway Signal Mast",
+"id": "signal_lamps",
+"position": Vector3(3.4, 0, -2.3),
+"type": "signal_lamp_post"
+}, {
+"position": Vector3(-4.4, 0, -2),
+"type": "table"
+}, {
+"art_id": "blueprint",
+"description": "Route Clearance Pattern: [ON, OFF, OFF, ON]
+Coupling: Sw1(1,2) • Sw2(2,3) • Sw3(3,4) • Sw4(1,3)",
+"display_name": "Railway Signal Map",
+"id": "dispatch_map",
+"position": Vector3(-4.4, 0.59, -2),
+"prop_model": "newspaper",
+"type": "story_prop"
+}, {
+"position": Vector3(-3.8, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"position": Vector3(0.4, 0, 2),
+"type": "table"
+}, {
+"position": Vector3(0.4, 0.59, 2),
+"type": "lamp"
+}, {
+"art_id": "cabinet",
+"description": "Clicking brass relays synchronize with the track mast.",
+"display_name": "Relay Locker",
+"id": "relay_cab",
+"position": Vector3(4.8, 0, 2),
+"type": "cabinet"
+}])
+puzzle_definition = SubResource("Resource_u014f")

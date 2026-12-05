@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_nsuc4"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_4jhud"]
+
+[sub_resource type="Resource" id="Resource_ddoib"]
+script = ExtResource("1_nsuc4")
+puzzle_id = "puzzle_carriage_29"
+objective_text = "Restore Power, Braking, and Navigation, then enter Destination Code 4829."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "power_console",
+"unlocked": false
+}, {
+"id": "brake_console",
+"unlocked": false
+}, {
+"id": "nav_console",
+"unlocked": false
+}, {
+"id": "throttle_console",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Restore Power (Power->MAIN, Brake->24V, Nav->COMP), Brakes (Valves [2, 3]), and Nav (N-E-N).", "Read the Route Dispatch Sheet for Destination Code 4829.", "Enter 4829 at the Main Locomotive Throttle."])
+
+[resource]
+script = ExtResource("2_4jhud")
+level_id = "carriage_29"
+level_name = "Carriage 29 — The Control Center"
+carriage_theme = "security"
+lighting_mood = "security_alert"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "fuse_box",
+"description": "Connect the Power Bus per the Route Dispatch Sheet.",
+"display_name": "Power Bus Console",
+"id": "power_console",
+"position": Vector3(-4, 0, -2),
+"type": "generator"
+}, {
+"art_id": "boiler",
+"description": "Pressurize Front & Rear brake lines to 8 bar and 9 bar.",
+"display_name": "Pneumatic Brake Console",
+"id": "brake_console",
+"position": Vector3(-0.4, 0, -2),
+"type": "boiler"
+}, {
+"art_id": "orrery",
+"description": "Set route bearings per the Route Dispatch Sheet.",
+"display_name": "Navigation Compass Console",
+"id": "nav_console",
+"position": Vector3(3, 0, -1.8),
+"type": "orrery"
+}, {
+"art_id": "fuse_box",
+"description": "Enter Destination Code once Power, Braking, and Navigation are online.",
+"display_name": "Main Locomotive Throttle",
+"id": "throttle_console",
+"position": Vector3(5.4, 0, 0.8),
+"type": "control_panel"
+}, {
+"position": Vector3(-3.8, 0, 2),
+"type": "table"
+}, {
+"art_id": "blueprint",
+"description": "Express Final Approach:
+• Power Bus: Power->MAIN, Brake->24V, Nav->COMP
+• Bearings: N - E - N
+• Destination Code: 4829",
+"display_name": "Route Dispatch Sheet",
+"id": "dispatch_sheet",
+"position": Vector3(-3.8, 0.59, 2),
+"prop_model": "blueprint",
+"type": "story_prop"
+}, {
+"position": Vector3(0.4, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"position": Vector3(3.4, 0, 2),
+"type": "table"
+}, {
+"position": Vector3(3.4, 0.59, 2),
+"type": "lamp"
+}])
+puzzle_definition = SubResource("Resource_ddoib")

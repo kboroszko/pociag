@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_d87wi"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_ulys4"]
+
+[sub_resource type="Resource" id="Resource_evt7b"]
+script = ExtResource("1_d87wi")
+puzzle_id = "puzzle_carriage_07"
+objective_text = "Find the three gears and repair the Workshop Hoist Machine."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "drawer_small",
+"interacted": false,
+"is_container": true,
+"pickup_item": "gear_small",
+"pickup_name": "Small Gear"
+}, {
+"id": "toolbox_med",
+"interacted": false,
+"is_container": true,
+"pickup_item": "gear_medium",
+"pickup_name": "Medium Gear"
+}, {
+"id": "cabinet_large",
+"interacted": false,
+"is_container": true,
+"pickup_item": "gear_large",
+"pickup_name": "Large Gear"
+}, {
+"id": "workshop_machine",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Search the Precision Drawer, Machinist's Chest, and Tool Cabinet for 3 gears.", "Select each gear in your inventory and fit it onto its matching shaft in the Hoist Machine.", "Activate the Hoist Machine to haul the heavy freight clear of the exit."])
+
+[resource]
+script = ExtResource("2_ulys4")
+level_id = "carriage_07"
+level_name = "Carriage 7 — The Workshop"
+carriage_theme = "workshop"
+lighting_mood = "workshop_brass"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "gear_small",
+"description": "Padded velvet slots. You took the Small Gear.",
+"display_name": "Precision Drawer",
+"id": "drawer_small",
+"position": Vector3(-4.8, 0, -2.1),
+"rotation_y_deg": 10.0,
+"type": "suitcase"
+}, {
+"art_id": "gear_medium",
+"description": "Oily rags and calipers. You took the Medium Gear.",
+"display_name": "Machinist's Chest",
+"id": "toolbox_med",
+"position": Vector3(-1.4, 0, 2),
+"rotation_y_deg": 0.0,
+"type": "crate_wood"
+}, {
+"art_id": "gear_large",
+"description": "Heavy iron shelves. You took the Large Gear.",
+"display_name": "Workshop Tool Cabinet",
+"id": "cabinet_large",
+"position": Vector3(2.8, 0, -2.5),
+"rotation_y_deg": 0.0,
+"type": "cabinet"
+}, {
+"art_id": "gear",
+"description": "Three exposed gear shafts (Small, Medium, Large) power the overhead crane.",
+"display_name": "Broken Hoist Machine",
+"id": "workshop_machine",
+"position": Vector3(-0.6, 0, -2),
+"rotation_y_deg": 0.0,
+"type": "machine"
+}, {
+"art_id": "crate",
+"description": "Too heavy to push by hand — only the workshop crane can haul it aside.",
+"display_name": "Jammed Iron Freight",
+"id": "blocking_cargo",
+"position": Vector3(6.85, 0, 0),
+"rotation_y_deg": 0.0,
+"type": "crate_heavy"
+}, {
+"position": Vector3(-4.2, 0, 1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"position": Vector3(-4.2, 0.59, 1.9),
+"rotation_y_deg": 0.0,
+"type": "lamp"
+}, {
+"position": Vector3(3.4, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}])
+puzzle_definition = SubResource("Resource_evt7b")

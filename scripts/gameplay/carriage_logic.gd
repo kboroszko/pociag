@@ -15,6 +15,11 @@ static func get_context_icon(
 	var sel: String = state.selected_item
 	var obj_state: Dictionary = state.get_object(id)
 
+	if level_id in ["carriage_04", "carriage_05", "carriage_06", "carriage_07", "carriage_08", "carriage_09", "carriage_10", "carriage_11", "carriage_12", "carriage_13", "carriage_14", "carriage_15"]:
+		return CarriageActs1To3Logic.get_context_icon(level_id, io, state)
+	if not level_id in ["carriage_01", "carriage_02", "carriage_03"]:
+		return CarriageActs4To6Logic.get_context_icon(level_id, io, state)
+
 	match id:
 		"loose_panel":
 			if not bool(obj_state.get("unlocked", false)) and sel == "screwdriver":
@@ -94,10 +99,13 @@ static func handle_interaction(
 			AudioManager.play_interact()
 			if id == "luggage_trolley" and not bool(state.get_flag("trunk_loaded", false)):
 				hud.show_toast("Wheel the trolley next to the heavy trunk to load it.", 2.4)
+			elif level_id == "carriage_09":
+				hud.show_toast("%s — %s" % [io.display_name, io.description], 3.0)
 		return
 
-	# 2. Suitcases & conductor trunk (open lid animation + optional item pickup)
-	if id in ["suitcase_1", "suitcase_2", "suitcase_3", "suitcase_4", "suitcase_c2_1", "suitcase_c2_2", "conductor_trunk"]:
+	# 2. Suitcases & generic containers (open lid animation + optional item pickup)
+	var is_generic_container: bool = bool(obj_state.get("is_container", false))
+	if is_generic_container or id in ["suitcase_1", "suitcase_2", "suitcase_3", "suitcase_4", "suitcase_c2_1", "suitcase_c2_2", "conductor_trunk"]:
 		if not bool(obj_state.get("interacted", false)):
 			puzzle_ctrl.apply_action(PuzzleAction.interact(id))
 			_animate_lid_open(io.get_parent() as Node3D, host)
@@ -115,19 +123,33 @@ static func handle_interaction(
 			hud.show_inspect(io.display_name, io.description, io.art_id)
 		return
 
-	# 3. Direct ground/table item pickups (e.g. Heavy Brass Weight in Carriage 2)
-	if id == "heavy_weight":
+	# 3. Direct ground/table item pickups (e.g. Heavy Brass Weight or any pickup_item prop)
+	var direct_pickup: String = str(obj_state.get("direct_pickup", ""))
+	if id == "heavy_weight" or not direct_pickup.is_empty():
+		var item_to_take: String = "heavy_weight" if id == "heavy_weight" else direct_pickup
+		var item_title: String = "Heavy Brass Weight" if id == "heavy_weight" else str(obj_state.get("pickup_name", io.display_name))
 		if not bool(obj_state.get("collected", false)):
-			puzzle_ctrl.apply_action(PuzzleAction.pickup_item("heavy_weight", id))
-			puzzle_ctrl.apply_action(PuzzleAction.select_item("heavy_weight"))
+			puzzle_ctrl.apply_action(PuzzleAction.pickup_item(item_to_take, id))
+			puzzle_ctrl.apply_action(PuzzleAction.select_item(item_to_take))
 			AudioManager.play_interact()
 			var parent_node: Node3D = io.get_parent() as Node3D
 			if parent_node != null:
 				parent_node.visible = false
+				for ch: Node in parent_node.get_children():
+					if ch is StaticBody3D:
+						(ch as StaticBody3D).collision_layer = 0
 			io.is_interact_enabled = false
-			hud.show_toast("Picked up Heavy Brass Weight.", 2.4)
+			hud.show_toast("Picked up %s." % item_title, 2.4)
 			_update_objective(level_id, puzzle_ctrl.state, hud)
 		return
+
+	# 3b. Delegate Carriage 4-30 custom mechanisms before exit_door
+	if not level_id in ["carriage_01", "carriage_02", "carriage_03"]:
+		var handled: bool = CarriageActs1To3Logic.handle_interaction(level_id, io, puzzle_ctrl, hud, player, objects_by_id, extra, host)
+		if not handled:
+			handled = CarriageActs4To6Logic.handle_interaction(level_id, io, puzzle_ctrl, hud, player, objects_by_id, extra, host)
+		if handled:
+			return
 
 	# 4. Loose Wooden Wall Panel (Carriage 1)
 	if id == "loose_panel":
@@ -232,6 +254,10 @@ static func handle_interaction(
 			req_key = "small_key"
 		elif level_id == "carriage_02":
 			req_key = "carriage2_key"
+		else:
+			req_key = CarriageActs1To3Logic.get_required_exit_key(level_id)
+			if req_key.is_empty():
+				req_key = CarriageActs4To6Logic.get_required_exit_key(level_id)
 
 		if not req_key.is_empty() and sel == req_key:
 			puzzle_ctrl.apply_action(PuzzleAction.use_item(req_key, "exit_door", true))
@@ -240,7 +266,7 @@ static func handle_interaction(
 
 		var door_desc: String = io.description
 		if not req_key.is_empty() and state.has_item(req_key):
-			door_desc += "\n\nSelect the Brass Key in your inventory bar to unlock this door."
+			door_desc += "\n\nSelect the Key in your inventory bar to unlock this door."
 		elif level_id == "carriage_03":
 			var lev: bool = bool(state.get_flag("lever_active", false))
 			var plt: bool = bool(state.get_flag("plate_active", false))
@@ -256,24 +282,54 @@ static func handle_interaction(
 	hud.show_inspect(io.display_name, io.description, io.art_id)
 
 
-static func _open_and_enter_exit(puzzle_ctrl: PuzzleController, door_node: Node3D, host: Node) -> void:
+static func handle_modal_action(
+	level_id: String,
+	action_id: String,
+	payload: Dictionary,
+	puzzle_ctrl: PuzzleController,
+	hud: HUDController,
+	_player: PlayerController,
+	objects_by_id: Dictionary,
+	extra: Dictionary,
+	host: Node
+) -> void:
+	if CarriageActs1To3Logic.handle_modal_action(level_id, action_id, payload, puzzle_ctrl, hud, objects_by_id, extra, host):
+		return
+	CarriageActs4To6Logic.handle_modal_action(level_id, action_id, payload, puzzle_ctrl, hud, objects_by_id, extra, host)
+
+
+static func evaluate_push_plates(
+	level_id: String,
+	puzzle_ctrl: PuzzleController,
+	objects_by_id: Dictionary,
+	extra: Dictionary,
+	hud: HUDController,
+	host: Node
+) -> void:
+	if level_id == "carriage_03":
+		evaluate_pressure_plate(puzzle_ctrl, objects_by_id, extra, hud, host)
+	elif level_id == "carriage_09":
+		CarriageActs1To3Logic.evaluate_storage_platforms(puzzle_ctrl, objects_by_id, extra, hud)
+
+
+static func _open_and_enter_exit(puzzle_ctrl: PuzzleController, door_node: Node3D, _host: Node) -> void:
 	AudioManager.play_interact()
 	if door_node != null:
 		var leaf: Node3D = door_node.find_child("DoorLeaf", true, false) as Node3D
-		if leaf != null and host != null:
-			var tw: Tween = host.create_tween()
+		if leaf != null:
+			var tw: Tween = leaf.create_tween()
 			tw.tween_property(leaf, "rotation:y", deg_to_rad(-82.0), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	puzzle_ctrl.apply_action(PuzzleAction.set_flag("exit_entered", true))
 
 
-static func _animate_lid_open(root: Node3D, host: Node) -> void:
-	if root == null or host == null:
+static func _animate_lid_open(root: Node3D, _host: Node) -> void:
+	if root == null:
 		return
 	var lid: Node3D = root.find_child("SuitcaseLid", true, false) as Node3D
 	if lid == null:
 		lid = root.find_child("TrunkLid", true, false) as Node3D
 	if lid != null:
-		var tw: Tween = host.create_tween()
+		var tw: Tween = lid.create_tween()
 		tw.tween_property(lid, "rotation:x", deg_to_rad(-95.0), 0.38).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# If conductor trunk, reveal uniform inside
 	var uniform_node: Node3D = root.find_child("ConductorUniformInside", true, false) as Node3D
@@ -281,14 +337,17 @@ static func _animate_lid_open(root: Node3D, host: Node) -> void:
 		uniform_node.visible = true
 
 
-static func _animate_panel_remove(root: Node3D, host: Node) -> void:
-	if root == null or host == null:
+static func _animate_panel_remove(root: Node3D, _host: Node) -> void:
+	if root == null:
 		return
 	var front: Node3D = root.find_child("PanelFront", true, false) as Node3D
 	if front != null:
-		var tw: Tween = host.create_tween()
+		var tw: Tween = front.create_tween()
 		tw.tween_property(front, "position:y", -0.8, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.finished.connect(func() -> void: front.visible = false)
+		tw.finished.connect(func() -> void:
+			if is_instance_valid(front):
+				front.visible = false
+		)
 	var key_mesh: Node3D = root.find_child("HiddenKeyMesh", true, false) as Node3D
 	if key_mesh != null:
 		key_mesh.visible = false

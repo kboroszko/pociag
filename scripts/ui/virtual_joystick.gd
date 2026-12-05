@@ -19,6 +19,11 @@ func _ready() -> void:
 	queue_redraw()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		_reset_stick()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if not visible:
 		return
@@ -76,6 +81,10 @@ func _reset_stick() -> void:
 	_knob_offset = Vector2.ZERO
 	_set_direction(Vector2.ZERO)
 	queue_redraw()
+
+
+func get_direction() -> Vector2:
+	return _current_dir
 
 
 func _set_direction(dir: Vector2) -> void:

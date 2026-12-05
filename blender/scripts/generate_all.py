@@ -45,6 +45,29 @@ from train_gen import (
     generate_train_lever,
     generate_small_props,
 )
+from train_acts_gen import (
+    generate_generator,
+    generate_control_panel,
+    generate_dining_table,
+    generate_planter,
+    generate_fountain,
+    generate_valve,
+    generate_machine,
+    generate_clock,
+    generate_bookshelf,
+    generate_piano,
+    generate_orrery,
+    generate_aquarium,
+    generate_washer,
+    generate_boiler,
+    generate_printing_press,
+    generate_easel,
+    generate_lab_bench,
+    generate_mirror_stand,
+    generate_frozen_lock,
+    generate_master_core,
+    generate_act_small_props,
+)
 
 
 def main() -> None:
@@ -113,6 +136,34 @@ def main() -> None:
     for prop_name, prop_objs in small_props.items():
         asset_registry.append((prop_name, prop_objs, (35.0, y_cursor, 0.0)))
         y_cursor -= 1.2
+
+    # Carriages 4-30 signature 3D assets
+    asset_registry.append(("train_generator", generate_generator(), (39.0, 5.0, 0.0)))
+    asset_registry.append(("train_control_panel", generate_control_panel(), (39.0, 2.0, 0.0)))
+    asset_registry.append(("train_dining_table", [generate_dining_table()], (39.0, -1.0, 0.0)))
+    asset_registry.append(("train_planter", [generate_planter()], (39.0, -4.0, 0.0)))
+    asset_registry.append(("train_fountain", generate_fountain(), (42.0, 5.0, 0.0)))
+    asset_registry.append(("train_valve", generate_valve(), (42.0, 2.0, 0.0)))
+    asset_registry.append(("train_machine", generate_machine(), (42.0, -1.0, 0.0)))
+    asset_registry.append(("train_clock", generate_clock(), (42.0, -4.0, 0.0)))
+    asset_registry.append(("train_bookshelf", [generate_bookshelf()], (45.0, 5.0, 0.0)))
+    asset_registry.append(("train_piano", [generate_piano()], (45.0, 2.0, 0.0)))
+    asset_registry.append(("train_orrery", generate_orrery(), (45.0, -1.0, 0.0)))
+    asset_registry.append(("train_aquarium", generate_aquarium(), (45.0, -4.0, 0.0)))
+    asset_registry.append(("train_washer", [generate_washer()], (48.0, 5.0, 0.0)))
+    asset_registry.append(("train_boiler", generate_boiler(), (48.0, 2.0, 0.0)))
+    asset_registry.append(("train_printing_press", [generate_printing_press()], (48.0, -1.0, 0.0)))
+    asset_registry.append(("train_easel", generate_easel(), (48.0, -4.0, 0.0)))
+    asset_registry.append(("train_lab_bench", generate_lab_bench(), (51.0, 5.0, 0.0)))
+    asset_registry.append(("train_mirror_stand", generate_mirror_stand(), (51.0, 2.0, 0.0)))
+    asset_registry.append(("train_frozen_lock", generate_frozen_lock(), (51.0, 0.0, 0.0)))
+    asset_registry.append(("train_master_core", generate_master_core(), (51.0, -2.5, 0.0)))
+
+    act_small = generate_act_small_props()
+    y_cursor2 = 4.0
+    for prop_name, prop_objs in act_small.items():
+        asset_registry.append((prop_name, prop_objs, (54.0, y_cursor2, 0.0)))
+        y_cursor2 -= 1.0
 
     # Export every asset centered at world origin before laying out the showcase .blend
     for asset_name, objs, _layout_pos in asset_registry:

@@ -5,7 +5,11 @@ func _init() -> void:
 	_build_c1()
 	_build_c2()
 	_build_c3()
-	print("Generated carriage_01.tres, carriage_02.tres, carriage_03.tres")
+	var g1: GDScript = load("res://tools/generate_carriages_1_15.gd")
+	var g2: GDScript = load("res://tools/generate_carriages_16_30.gd")
+	g1.call("build_all")
+	g2.call("build_all")
+	print("Generated carriage_01.tres .. carriage_30.tres")
 	quit()
 
 

@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_e5vnv"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_ydykm"]
+
+[sub_resource type="Resource" id="Resource_6buf6"]
+script = ExtResource("1_e5vnv")
+puzzle_id = "puzzle_carriage_20"
+objective_text = "Seal the 3 leaking steam pipes and balance the boiler pressure gauges."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "pipe_bin_1",
+"interacted": false,
+"is_container": true,
+"pickup_item": "pipe_1",
+"pickup_name": "Pipe Connector 1"
+}, {
+"id": "pipe_bin_2",
+"interacted": false,
+"is_container": true,
+"pickup_item": "pipe_2",
+"pickup_name": "Pipe Connector 2"
+}, {
+"id": "pipe_bin_3",
+"interacted": false,
+"is_container": true,
+"pickup_item": "pipe_3",
+"pickup_name": "Pipe Connector 3"
+}, {
+"id": "leak_pipe_1",
+"unlocked": false
+}, {
+"id": "leak_pipe_2",
+"unlocked": false
+}, {
+"id": "leak_pipe_3",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Find 3 Copper Pipe Connectors in the bins and stoker's kit.", "Select each Pipe Connector to patch all 3 leaking steam pipes.", "Set Boiler Valves to [3, 2, 3] so Gauges read 10, 7, and 9 bar."])
+
+[resource]
+script = ExtResource("2_ydykm")
+level_id = "carriage_20"
+level_name = "Carriage 20 — The Boiler Room"
+carriage_theme = "boiler"
+lighting_mood = "boiler_ember"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "boiler",
+"description": "Hissing steam escapes from a split copper flange.",
+"display_name": "Leaking Steam Pipe 1",
+"id": "leak_pipe_1",
+"position": Vector3(-3.8, 0, -2.6),
+"type": "steam_pipe"
+}, {
+"art_id": "boiler",
+"description": "Scalding vapor vents from a broken joint.",
+"display_name": "Leaking Steam Pipe 2",
+"id": "leak_pipe_2",
+"position": Vector3(-0.4, 0, -2.6),
+"type": "steam_pipe"
+}, {
+"art_id": "boiler",
+"description": "Missing its copper coupler.",
+"display_name": "Leaking Steam Pipe 3",
+"id": "leak_pipe_3",
+"position": Vector3(3, 0, -2.6),
+"type": "steam_pipe"
+}, {
+"art_id": "boiler",
+"description": "Targets: Gauge 1 = 10 bar, Gauge 2 = 7 bar, Gauge 3 = 9 bar.",
+"display_name": "Main Boiler & Pressure Console",
+"id": "boiler_console",
+"position": Vector3(4.6, 0, -1.6),
+"type": "boiler"
+}, {
+"art_id": "pipe_connector",
+"description": "Spare copper couplings.",
+"display_name": "Pipe Rack A",
+"id": "pipe_bin_1",
+"position": Vector3(-4.4, 0, 2),
+"type": "crate_wood"
+}, {
+"art_id": "pipe_connector",
+"description": "Spare brass-flanged pipe.",
+"display_name": "Coal & Tool Bin",
+"id": "pipe_bin_2",
+"position": Vector3(-1.2, 0, 2),
+"type": "crate_wood"
+}, {
+"art_id": "pipe_connector",
+"description": "Emergency pipe connector.",
+"display_name": "Stoker's Kit",
+"id": "pipe_bin_3",
+"position": Vector3(2, 0, 2),
+"type": "suitcase"
+}, {
+"position": Vector3(5, 0, 2),
+"type": "table"
+}])
+puzzle_definition = SubResource("Resource_6buf6")

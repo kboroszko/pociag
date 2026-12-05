@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_7b5bc"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_vaihn"]
+
+[sub_resource type="Resource" id="Resource_2rp0v"]
+script = ExtResource("1_7b5bc")
+puzzle_id = "puzzle_carriage_06"
+objective_text = "Find the pump handle, repair the pump, and redirect water to the fountain."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "flowerpot_2",
+"interacted": false,
+"is_container": true,
+"pickup_item": "pump_handle",
+"pickup_name": "Pump Handle"
+}, {
+"id": "water_pump",
+"unlocked": false
+}, {
+"id": "fountain",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Search the greenhouse planters for the missing Pump Handle.", "Select the Pump Handle and repair the Water Pump.", "Open the Water Gates schematic at the Pump or Fountain to connect SRC to GOAL."])
+
+[resource]
+script = ExtResource("2_vaihn")
+level_id = "carriage_06"
+level_name = "Carriage 6 — The Greenhouse"
+carriage_theme = "greenhouse"
+lighting_mood = "greenhouse_botanical"
+player_spawn = Vector3(-6.1, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "fountain",
+"description": "Lush silver ferns rooted in damp peat. Nothing hidden here.",
+"display_name": "Fern Planter",
+"id": "flowerpot_1",
+"position": Vector3(-4.6, 0, -2.2),
+"rotation_y_deg": 0.0,
+"type": "planter"
+}, {
+"art_id": "pump_handle",
+"description": "You retrieved the brass Water Pump Handle tucked among the roots.",
+"display_name": "Orchid Planter",
+"id": "flowerpot_2",
+"position": Vector3(-4.4, 0, 2.1),
+"rotation_y_deg": 0.0,
+"type": "planter"
+}, {
+"art_id": "fountain",
+"description": "Trailing ivy clings to terracotta.",
+"display_name": "Ivy Planter",
+"id": "flowerpot_3",
+"position": Vector3(4.8, 0, 2.1),
+"rotation_y_deg": 0.0,
+"type": "planter"
+}, {
+"art_id": "pump_handle",
+"description": "A heavy brass water pump missing its crank handle.",
+"display_name": "Broken Water Pump",
+"id": "water_pump",
+"position": Vector3(-2.6, 0, -1.8),
+"rotation_y_deg": 0.0,
+"type": "machine"
+}, {
+"art_id": "fountain",
+"description": "Rotating brass aqueduct valve.",
+"display_name": "Water Gate 1",
+"id": "gate_1",
+"position": Vector3(-0.6, 0, -1.4),
+"rotation_y_deg": 0.0,
+"type": "valve"
+}, {
+"art_id": "fountain",
+"description": "Rotating corner aqueduct valve.",
+"display_name": "Water Gate 2",
+"id": "gate_2",
+"position": Vector3(1.2, 0, -1.4),
+"rotation_y_deg": 0.0,
+"type": "valve"
+}, {
+"art_id": "fountain",
+"description": "Rotating fountain intake valve.",
+"display_name": "Water Gate 3",
+"id": "gate_3",
+"position": Vector3(1.2, 0, 1.2),
+"rotation_y_deg": 0.0,
+"type": "valve"
+}, {
+"art_id": "fountain",
+"description": "A sunken brass platform sits inside the dry basin, holding a key.",
+"display_name": "Dry Stone Fountain",
+"id": "fountain",
+"position": Vector3(4.2, 0, -1.2),
+"rotation_y_deg": 0.0,
+"type": "fountain"
+}])
+puzzle_definition = SubResource("Resource_2rp0v")

@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_e2nqn"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_rtyyq"]
+
+[sub_resource type="Resource" id="Resource_bxjf3"]
+script = ExtResource("1_e2nqn")
+puzzle_id = "puzzle_carriage_18"
+objective_text = "Collect weights, balance the pulley elevator, and ride up for the key."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"collected": false,
+"direct_pickup": "weight_10",
+"id": "w10_prop",
+"pickup_name": "10 kg Weight"
+}, {
+"id": "w20_crate",
+"interacted": false,
+"is_container": true,
+"pickup_item": "weight_20",
+"pickup_name": "20 kg Weight"
+}, {
+"id": "w30_crate",
+"interacted": false,
+"is_container": true,
+"pickup_item": "weight_30",
+"pickup_name": "30 kg Weight"
+}, {
+"id": "elevator_rig",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Find the 10 kg, 20 kg, and 30 kg weights around the carriage.", "Open the Freight Elevator, load >= 30 kg onto the platform, and match the Counterweight.", "Click 'Ride Elevator Up' to claim the Elevator Key and unlock the exit."])
+
+[resource]
+script = ExtResource("2_rtyyq")
+level_id = "carriage_18"
+level_name = "Carriage 18 — The Elevator Car"
+carriage_theme = "baggage"
+lighting_mood = "baggage_industrial"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "trolley",
+"description": "Load >= 30 kg on the left platform and match the right counterweight to reach the upper mezzanine.",
+"display_name": "Counterweight Freight Elevator",
+"id": "elevator_rig",
+"position": Vector3(1.2, 0, -1.6),
+"rotation_y_deg": 0.0,
+"type": "elevator_rig"
+}, {
+"position": Vector3(-4.2, 0, -1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "heavy_weight",
+"description": "Stamped '10 kg'.",
+"display_name": "10 kg Iron Weight",
+"id": "w10_prop",
+"position": Vector3(-4.2, 0.59, -1.9),
+"prop_model": "heavy_weight",
+"rotation_y_deg": 0.0,
+"type": "story_prop"
+}, {
+"art_id": "heavy_weight",
+"description": "Holds a 20 kg brass weight.",
+"display_name": "Counterweight Crate",
+"id": "w20_crate",
+"position": Vector3(-3.6, 0, 2),
+"rotation_y_deg": 0.0,
+"type": "crate_wood"
+}, {
+"art_id": "heavy_weight",
+"description": "Holds a heavy 30 kg iron weight.",
+"display_name": "Ballast Crate",
+"id": "w30_crate",
+"position": Vector3(4.8, 0, 2),
+"rotation_y_deg": 0.0,
+"type": "crate_wood"
+}, {
+"position": Vector3(0.4, 0, 2),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "manifest",
+"description": "To lift smoothly to the Upper Mezzanine:
+Load at least 30 kg onto the Left Platform, then set Counterweight equal to Platform Load.",
+"display_name": "Pulley Operator's Chart",
+"id": "pulley_note",
+"position": Vector3(0.4, 0.59, 2),
+"prop_model": "newspaper",
+"rotation_y_deg": 0.0,
+"type": "story_prop"
+}, {
+"position": Vector3(5.6, 0, -2.5),
+"rotation_y_deg": 0.0,
+"type": "luggage_rack"
+}])
+puzzle_definition = SubResource("Resource_bxjf3")

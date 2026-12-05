@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_o33js"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_g214d"]
+
+[sub_resource type="Resource" id="Resource_r80bo"]
+script = ExtResource("1_o33js")
+puzzle_id = "puzzle_carriage_04"
+objective_text = "Find wires, connect the generator, and wire the control panel."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "toolbox_wires",
+"interacted": false,
+"is_container": true,
+"pickup_item": "wires",
+"pickup_name": "Wire Bundle"
+}, {
+"id": "locker_fuse",
+"interacted": false,
+"is_container": true,
+"pickup_item": "spare_fuse",
+"pickup_name": "Box of Spare Fuses"
+}, {
+"id": "generator",
+"unlocked": false
+}, {
+"id": "control_panel",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Search the Electrician's Toolbox for the Wire Bundle and the Spare Fuse Crate for fuses.", "Select the Wire Bundle and interact with the Generator, then inspect the Wiring Diagram.", "At the Control Panel connect Red->12V, Blue->GND, Amber->AUX."])
+
+[resource]
+script = ExtResource("2_g214d")
+level_id = "carriage_04"
+level_name = "Carriage 4 — The Maintenance Car"
+carriage_theme = "maintenance"
+lighting_mood = "baggage_industrial"
+player_spawn = Vector3(-6, 0, 0.2)
+placed_objects = Array[Dictionary]([{
+"art_id": "fuse_box",
+"description": "Heavy brass terminals sit unhooked. Attach a Wire Bundle to power the Control Panel.",
+"display_name": "Disconnected Generator",
+"id": "generator",
+"position": Vector3(-3.8, 0, -2.05),
+"rotation_y_deg": 0.0,
+"type": "generator"
+}, {
+"art_id": "fuse_box",
+"description": "Three terminal posts await generator leads.",
+"display_name": "Maintenance Control Panel",
+"id": "control_panel",
+"position": Vector3(-0.2, 0, -2.2),
+"rotation_y_deg": 0.0,
+"type": "control_panel"
+}, {
+"art_id": "wires",
+"description": "You took the insulated Wire Bundle from inside.",
+"display_name": "Electrician's Toolbox",
+"id": "toolbox_wires",
+"position": Vector3(-5.2, 0, 2),
+"rotation_y_deg": 12.0,
+"type": "suitcase"
+}, {
+"art_id": "fuse",
+"description": "A padded wooden case holding replacement porcelain fuses.",
+"display_name": "Spare Fuse Crate",
+"id": "locker_fuse",
+"position": Vector3(3.4, 0, -2.1),
+"rotation_y_deg": 0.0,
+"type": "crate_wood"
+}, {
+"position": Vector3(2.8, 0, 1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "blueprint",
+"description": "Maintenance Sheet:
+• Red Lead -> +12V Bus
+• Blue Lead -> GND Ground
+• Amber Lead -> AUX Relay
+Warning: Crossing terminals blows the panel fuse!",
+"display_name": "Generator Wiring Diagram",
+"id": "wiring_diagram",
+"position": Vector3(2.8, 0.59, 1.9),
+"prop_model": "blueprint",
+"rotation_y_deg": -8.0,
+"type": "story_prop"
+}, {
+"position": Vector3(6.2, 0, -2.6),
+"rotation_y_deg": 0.0,
+"type": "luggage_rack"
+}, {
+"art_id": "crate",
+"description": "Stamped 'Locomotive Maintenance Division'.",
+"display_name": "Heavy Coil Crate",
+"id": "spare_coil_crate",
+"position": Vector3(-0.8, 0, 2),
+"rotation_y_deg": 0.0,
+"type": "crate_heavy"
+}, {
+"position": Vector3(5.6, 0, 2),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"position": Vector3(5.6, 0.59, 2),
+"rotation_y_deg": 0.0,
+"type": "lamp"
+}])
+puzzle_definition = SubResource("Resource_r80bo")

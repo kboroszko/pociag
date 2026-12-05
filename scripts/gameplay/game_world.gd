@@ -42,6 +42,8 @@ func _connect_signals() -> void:
 	hud.interact_requested.connect(_on_interact_pressed)
 	hud.inventory_selected.connect(_on_inventory_selected)
 	hud.inspect_closed.connect(_on_inspect_closed)
+	hud.puzzle_modal_action.connect(_on_puzzle_modal_action)
+	hud.puzzle_modal_closed.connect(_on_puzzle_modal_closed)
 
 	player.position_updated.connect(_on_player_moved)
 	player.push_move_requested.connect(_on_push_move_requested)
@@ -90,7 +92,7 @@ func _load_active_level() -> void:
 
 	environment_controller.apply_mood(_level_def.lighting_mood)
 
-	if _level_def.carriage_theme in ["luxury", "dark_luxury", "baggage"]:
+	if _level_def.carriage_theme != "island" and not _level_def.carriage_theme.is_empty():
 		player.set_walk_bounds(_level_def.walk_bounds)
 		camera_controller.set_follow_bounds(Rect2(-3.2, -0.6, 6.4, 1.2))
 	else:
@@ -123,10 +125,13 @@ func _process(delta: float) -> void:
 
 	_update_nearest_interactable()
 	_update_carriage2_effects(delta)
+	_update_ambient_carriage_animations(delta)
 
 
 func _update_nearest_interactable() -> void:
-	if hud.is_inspect_open():
+	if puzzle_controller == null or puzzle_controller.state == null:
+		return
+	if hud.is_inspect_open() or hud.is_puzzle_modal_open():
 		if _nearest_interactable != null:
 			_nearest_interactable.set_highlighted(false)
 			_nearest_interactable = null
@@ -177,8 +182,40 @@ func _update_nearest_interactable() -> void:
 		hud.set_interact_prompt(false)
 
 
+func _update_ambient_carriage_animations(delta: float) -> void:
+	if _level_def == null or puzzle_controller == null or puzzle_controller.state == null:
+		return
+	var lid: String = _level_def.level_id
+	var st: PuzzleState = puzzle_controller.state
+
+	if (lid == "carriage_07" and bool(st.get_flag("machine_repaired", false))) or (lid == "carriage_30" and bool(st.get_flag("c30_sections", [false])[0])):
+		var gear_wheels: Array = _extra_refs.get("gear_wheels", [])
+		for gi: int in range(gear_wheels.size()):
+			var gw: Variant = gear_wheels[gi]
+			if gw is Node3D and is_instance_valid(gw):
+				(gw as Node3D).rotation.z += delta * (2.2 if gi % 2 == 0 else -1.8)
+
+	if lid == "carriage_17" and not bool(st.get_flag("c17_cams_ok", false)):
+		for ci: int in [1, 2]:
+			var cam_h: Node3D = _extra_refs.get("cam_%d" % ci) as Node3D
+			if cam_h != null and is_instance_valid(cam_h):
+				cam_h.rotation.y = sin(Time.get_ticks_msec() * 0.0014 + float(ci)) * 0.45
+
+	if lid == "carriage_15" and bool(st.get_flag("stars_aligned", false)):
+		var rings: Array = _extra_refs.get("orrery_rings", [])
+		for ri: int in range(rings.size()):
+			var ring: Variant = rings[ri]
+			if ring is Node3D and is_instance_valid(ring):
+				(ring as Node3D).rotation.y += delta * (0.4 * float(ri + 1))
+
+	if lid == "carriage_30":
+		var crys: Node3D = _extra_refs.get("master_crystal") as Node3D
+		if crys != null and is_instance_valid(crys):
+			crys.rotation.y += delta * 0.85
+
+
 func _update_carriage2_effects(delta: float) -> void:
-	if _level_def == null or _level_def.level_id != "carriage_02":
+	if _level_def == null or _level_def.level_id != "carriage_02" or puzzle_controller == null or puzzle_controller.state == null:
 		return
 
 	# 1. Passenger silhouette appearing briefly outside back window while dark
@@ -187,6 +224,9 @@ func _update_carriage2_effects(delta: float) -> void:
 		var lights_on: bool = bool(puzzle_controller.state.get_flag("lights_on", false))
 		if lights_on:
 			sil.visible = false
+			var sil_io: InteractableObject = _objects_by_id.get("window_silhouette") as InteractableObject
+			if sil_io != null:
+				sil_io.is_interact_enabled = false
 		else:
 			_sil_timer -= delta
 			if _sil_timer <= 0.0:
@@ -199,7 +239,7 @@ func _update_carriage2_effects(delta: float) -> void:
 	# 2. Lingering reflection in tall vanity mirror
 	var mirror: Node3D = _extra_refs.get("mirror_node") as Node3D
 	var ghost: Node3D = _extra_refs.get("mirror_ghost") as Node3D
-	if mirror != null and ghost != null and is_instance_valid(mirror):
+	if mirror != null and ghost != null and is_instance_valid(mirror) and is_instance_valid(ghost):
 		var dist_m: float = Vector2(player.global_position.x, player.global_position.z).distance_to(
 			Vector2(mirror.global_position.x, mirror.global_position.z)
 		)
@@ -218,14 +258,18 @@ func _update_carriage2_effects(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
-		if hud.is_inspect_open():
+		if hud.is_puzzle_modal_open():
+			hud.hide_puzzle_modal()
+		elif hud.is_inspect_open():
 			hud.hide_inspect()
 		else:
 			_on_pause_toggled()
 		return
 
 	if event.is_action_pressed("interact") and GameManager.current_state == GameManager.GameState.PLAYING:
-		if hud.is_inspect_open():
+		if hud.is_puzzle_modal_open():
+			return
+		elif hud.is_inspect_open():
 			hud.hide_inspect()
 		else:
 			_on_interact_pressed()
@@ -261,12 +305,33 @@ func _on_interact_pressed() -> void:
 		_extra_refs,
 		self
 	)
-	if not hud.is_inspect_open() and GameManager.current_state == GameManager.GameState.PLAYING:
+	if not hud.is_inspect_open() and not hud.is_puzzle_modal_open() and GameManager.current_state == GameManager.GameState.PLAYING:
 		player.set_input_locked(false)
 
 
 func _on_inspect_closed() -> void:
-	if GameManager.current_state == GameManager.GameState.PLAYING:
+	if GameManager.current_state == GameManager.GameState.PLAYING and not hud.is_puzzle_modal_open():
+		player.set_input_locked(false)
+
+
+func _on_puzzle_modal_action(action_id: String, payload: Dictionary) -> void:
+	if _level_def == null:
+		return
+	CarriageLogic.handle_modal_action(
+		_level_def.level_id,
+		action_id,
+		payload,
+		puzzle_controller,
+		hud,
+		player,
+		_objects_by_id,
+		_extra_refs,
+		self
+	)
+
+
+func _on_puzzle_modal_closed() -> void:
+	if GameManager.current_state == GameManager.GameState.PLAYING and not hud.is_inspect_open():
 		player.set_input_locked(false)
 
 
@@ -295,7 +360,9 @@ func _on_push_move_requested(delta_xz: Vector2) -> void:
 
 	var grabbed_io: InteractableObject = grabbed.find_child("Interactable", false, false) as InteractableObject
 	var half_ext: Vector2 = grabbed_io.collision_half_extents if grabbed_io != null else Vector2(0.5, 0.5)
+	var player_half := Vector2(0.28, 0.28)
 	var wb: Rect2 = _level_def.walk_bounds
+	var g_bounds := Rect2(wb.position - Vector2(0.25, 0.30), wb.size + Vector2(0.50, 0.60))
 
 	# Try X then Z axis separately for smooth wall sliding
 	for axis: int in [0, 1]:
@@ -304,7 +371,8 @@ func _on_push_move_requested(delta_xz: Vector2) -> void:
 			continue
 		var cur_p: Vector2 = Vector2(player.position.x, player.position.z)
 		var next_p: Vector2 = cur_p + step
-		var next_g: Vector2 = Vector2(grabbed.position.x, grabbed.position.z) + step
+		var cur_g: Vector2 = Vector2(grabbed.position.x, grabbed.position.z)
+		var next_g: Vector2 = cur_g + step
 
 		if next_p.x < wb.position.x and next_p.x < cur_p.x:
 			continue
@@ -314,11 +382,17 @@ func _on_push_move_requested(delta_xz: Vector2) -> void:
 			continue
 		if next_p.y > wb.end.y and next_p.y > cur_p.y:
 			continue
-		if next_g.x - half_ext.x < -7.35 or next_g.x + half_ext.x > 7.35:
+		if next_g.x - half_ext.x < g_bounds.position.x and next_g.x < cur_g.x:
 			continue
-		if next_g.y - half_ext.y < -2.75 or next_g.y + half_ext.y > 2.75:
+		if next_g.x + half_ext.x > g_bounds.end.x and next_g.x > cur_g.x:
+			continue
+		if next_g.y - half_ext.y < g_bounds.position.y and next_g.y < cur_g.y:
+			continue
+		if next_g.y + half_ext.y > g_bounds.end.y and next_g.y > cur_g.y:
 			continue
 		if _collides_any_static(next_g, half_ext, grabbed):
+			continue
+		if _collides_any_static(next_p, player_half, grabbed):
 			continue
 
 		player.position.x = next_p.x
@@ -326,31 +400,25 @@ func _on_push_move_requested(delta_xz: Vector2) -> void:
 		grabbed.position.x = next_g.x
 		grabbed.position.z = next_g.y
 
-	if _level_def.level_id == "carriage_03":
-		CarriageLogic.evaluate_pressure_plate(puzzle_controller, _objects_by_id, _extra_refs, hud, self)
+	if _level_def.level_id in ["carriage_03", "carriage_09"]:
+		CarriageLogic.evaluate_push_plates(_level_def.level_id, puzzle_controller, _objects_by_id, _extra_refs, hud, self)
 
 
 func _collides_any_static(center_xz: Vector2, half_ext: Vector2, ignore_node: Node3D) -> bool:
-	for io: InteractableObject in _interactables:
-		if not is_instance_valid(io):
+	var obstacles: Array = _extra_refs.get("static_obstacles", [])
+	for obs_var: Variant in obstacles:
+		var obs: Dictionary = obs_var as Dictionary
+		var p: Node3D = obs.get("node") as Node3D
+		var sb: StaticBody3D = obs.get("body") as StaticBody3D
+		if p == null or not is_instance_valid(p) or p == ignore_node or p.get_parent() == ignore_node:
 			continue
-		var p: Node3D = io.get_parent() as Node3D
-		if p == null or p == ignore_node or p.get_parent() == ignore_node:
+		if sb != null and is_instance_valid(sb) and sb.collision_layer == 0:
 			continue
-		if io.object_id in ["entrance_door", "exit_door", "pressure_plate", "hidden_lever", "luggage_rack"]:
-			continue
-		if io.object_id in ["label_personal", "label_unclaimed", "conductor_trunk"]:
-			var o_pos: Vector2 = Vector2(p.position.x, p.position.z)
-			if absf(center_xz.x - o_pos.x) < (half_ext.x + 0.50) and absf(center_xz.y - o_pos.y) < (half_ext.y + 0.40):
-				return true
-			continue
-		if io.object_id in ["crate_cargo", "crate_light", "crate_heavy_1", "crate_heavy_2", "luggage_trolley", "heavy_trunk"]:
-			if io.object_id == "heavy_trunk" and p.get_parent() != ignore_node.get_parent():
-				continue
-			var o_pos2: Vector2 = Vector2(p.global_position.x, p.global_position.z)
-			var o_half: Vector2 = io.collision_half_extents
-			if absf(center_xz.x - o_pos2.x) < (half_ext.x + o_half.x) and absf(center_xz.y - o_pos2.y) < (half_ext.y + o_half.y):
-				return true
+		var off: Vector2 = obs.get("offset", Vector2.ZERO)
+		var o_pos: Vector2 = Vector2(p.global_position.x, p.global_position.z) + off
+		var o_half: Vector2 = obs.get("half", Vector2(0.45, 0.45))
+		if absf(center_xz.x - o_pos.x) < (half_ext.x + o_half.x) and absf(center_xz.y - o_pos.y) < (half_ext.y + o_half.y):
+			return true
 	return false
 
 
@@ -368,9 +436,13 @@ func _on_hint_requested() -> void:
 
 
 func _on_screen_tapped(screen_pos: Vector2) -> void:
-	if GameManager.current_state != GameManager.GameState.PLAYING or hud.is_inspect_open():
+	if GameManager.current_state != GameManager.GameState.PLAYING or hud.is_inspect_open() or hud.is_puzzle_modal_open():
 		return
 	var hit_node: Node3D = object_selector.try_select_at(screen_pos)
+	if player.is_grabbing() and hit_node == player.get_grab_target():
+		player.clear_grab_target()
+		AudioManager.play_ui_click()
+		return
 	if hit_node != null and _nearest_interactable != null and hit_node == _nearest_interactable.get_parent():
 		_on_interact_pressed()
 

@@ -1,6 +1,7 @@
 class_name CarriageBuilder
 extends RefCounted
-## Builds wide low-poly Orient Express and Baggage Car 3D environments and interactive props.
+## Builds stylized low-poly Orient Express 3D carriage environments, distinct per-act themes,
+## Blender .glb machinery/furniture, and interactive props across all 30 carriages.
 
 const SCENE_VELVET_SOFA: PackedScene = preload("res://assets/models/train_velvet_sofa.glb")
 const SCENE_TABLE: PackedScene = preload("res://assets/models/train_table.glb")
@@ -16,23 +17,192 @@ const SCENE_TROLLEY: PackedScene = preload("res://assets/models/train_trolley.gl
 const SCENE_TRUNK: PackedScene = preload("res://assets/models/train_trunk.glb")
 const SCENE_LEVER: PackedScene = preload("res://assets/models/train_lever.glb")
 
+const SCENE_GENERATOR: PackedScene = preload("res://assets/models/train_generator.glb")
+const SCENE_CONTROL_PANEL: PackedScene = preload("res://assets/models/train_control_panel.glb")
+const SCENE_DINING_TABLE: PackedScene = preload("res://assets/models/train_dining_table.glb")
+const SCENE_PLANTER: PackedScene = preload("res://assets/models/train_planter.glb")
+const SCENE_FOUNTAIN: PackedScene = preload("res://assets/models/train_fountain.glb")
+const SCENE_VALVE: PackedScene = preload("res://assets/models/train_valve.glb")
+const SCENE_MACHINE: PackedScene = preload("res://assets/models/train_machine.glb")
+const SCENE_CLOCK: PackedScene = preload("res://assets/models/train_clock.glb")
+const SCENE_BOOKSHELF: PackedScene = preload("res://assets/models/train_bookshelf.glb")
+const SCENE_PIANO: PackedScene = preload("res://assets/models/train_piano.glb")
+const SCENE_ORRERY: PackedScene = preload("res://assets/models/train_orrery.glb")
+const SCENE_AQUARIUM: PackedScene = preload("res://assets/models/train_aquarium.glb")
+const SCENE_WASHER: PackedScene = preload("res://assets/models/train_washer.glb")
+const SCENE_BOILER: PackedScene = preload("res://assets/models/train_boiler.glb")
+const SCENE_PRINTING_PRESS: PackedScene = preload("res://assets/models/train_printing_press.glb")
+const SCENE_EASEL: PackedScene = preload("res://assets/models/train_easel.glb")
+const SCENE_LAB_BENCH: PackedScene = preload("res://assets/models/train_lab_bench.glb")
+const SCENE_MIRROR_STAND: PackedScene = preload("res://assets/models/train_mirror_stand.glb")
+const SCENE_FROZEN_LOCK: PackedScene = preload("res://assets/models/train_frozen_lock.glb")
+const SCENE_MASTER_CORE: PackedScene = preload("res://assets/models/train_master_core.glb")
+
 const PROP_SCENES: Dictionary = {
 	"coffee_cups": preload("res://assets/models/prop_coffee_cups.glb"),
 	"newspaper": preload("res://assets/models/prop_newspaper.glb"),
 	"wristwatch": preload("res://assets/models/prop_wristwatch.glb"),
 	"photo_frame": preload("res://assets/models/prop_photo_frame.glb"),
 	"heavy_weight": preload("res://assets/models/prop_heavy_weight.glb"),
+	"weight_10": preload("res://assets/models/prop_heavy_weight.glb"),
+	"weight_20": preload("res://assets/models/prop_heavy_weight.glb"),
+	"weight_30": preload("res://assets/models/prop_heavy_weight.glb"),
 	"small_key": preload("res://assets/models/prop_key.glb"),
 	"carriage2_key": preload("res://assets/models/prop_key.glb"),
+	"dining_key": preload("res://assets/models/prop_key.glb"),
+	"greenhouse_key": preload("res://assets/models/prop_key.glb"),
+	"clock_key": preload("res://assets/models/prop_key.glb"),
+	"storage_key": preload("res://assets/models/prop_key.glb"),
+	"library_key": preload("res://assets/models/prop_key.glb"),
+	"aquarium_key": preload("res://assets/models/prop_key.glb"),
+	"music_key": preload("res://assets/models/prop_key.glb"),
+	"observatory_key": preload("res://assets/models/prop_key.glb"),
+	"laundry_key": preload("res://assets/models/prop_key.glb"),
+	"elevator_key": preload("res://assets/models/prop_key.glb"),
+	"gallery_key": preload("res://assets/models/prop_key.glb"),
+	"lab_key": preload("res://assets/models/prop_key.glb"),
+	"exit_key": preload("res://assets/models/prop_key.glb"),
 	"screwdriver": preload("res://assets/models/prop_screwdriver.glb"),
+	"pump_handle": preload("res://assets/models/prop_screwdriver.glb"),
 	"fuse": preload("res://assets/models/prop_fuse.glb"),
+	"spare_fuse": preload("res://assets/models/prop_fuse.glb"),
 	"ticket": preload("res://assets/models/prop_ticket.glb"),
+	"ticket_stamped": preload("res://assets/models/prop_ticket.glb"),
 	"conductor_uniform": preload("res://assets/models/prop_conductor_uniform.glb"),
+	"wires": preload("res://assets/models/prop_wires.glb"),
+	"gear_small": preload("res://assets/models/prop_gear.glb"),
+	"gear_medium": preload("res://assets/models/prop_gear.glb"),
+	"gear_large": preload("res://assets/models/prop_gear.glb"),
+	"drive_gear": preload("res://assets/models/prop_gear.glb"),
+	"clock_hand": preload("res://assets/models/prop_clock_hand.glb"),
+	"clock_hand_2": preload("res://assets/models/prop_clock_hand.glb"),
+	"track_piece": preload("res://assets/models/prop_track_piece.glb"),
+	"track_piece_2": preload("res://assets/models/prop_track_piece.glb"),
+	"mini_loco": preload("res://assets/models/prop_mini_loco.glb"),
+	"pipe_connector": preload("res://assets/models/prop_pipe.glb"),
+	"pipe_1": preload("res://assets/models/prop_pipe.glb"),
+	"pipe_2": preload("res://assets/models/prop_pipe.glb"),
+	"pipe_3": preload("res://assets/models/prop_pipe.glb"),
+	"coolant_pipe": preload("res://assets/models/prop_pipe.glb"),
+	"keycard": preload("res://assets/models/prop_keycard.glb"),
+	"flask_a": preload("res://assets/models/prop_flask.glb"),
+	"flask_b": preload("res://assets/models/prop_flask_blue.glb"),
+	"flask_c": preload("res://assets/models/prop_flask_amber.glb"),
+	"blueprint": preload("res://assets/models/prop_blueprint.glb"),
+	"ingredient_kit": preload("res://assets/models/prop_flask.glb"),
+	"laundry_delicate": preload("res://assets/models/prop_conductor_uniform.glb"),
+	"laundry_linen": preload("res://assets/models/prop_newspaper.glb"),
+	"laundry_wool": preload("res://assets/models/prop_conductor_uniform.glb"),
+	"splitting_lens": preload("res://assets/models/prop_lens.glb"),
+	"lens": preload("res://assets/models/prop_lens.glb"),
 }
 
 const CARRIAGE_LENGTH: float = 16.2
 const CARRIAGE_WIDTH: float = 6.4
 const WALL_HEIGHT: float = 2.85
+
+const THEME_PALETTES: Dictionary = {
+	"luxury": {
+		"floor": Color(0.20, 0.08, 0.05), "wall": Color(0.23, 0.09, 0.06), "wall_dark": Color(0.14, 0.05, 0.04),
+		"trim": Color(0.84, 0.64, 0.24), "carpet": Color(0.52, 0.07, 0.10), "accent": Color(0.76, 0.57, 0.20),
+		"curtain": Color(0.11, 0.22, 0.44), "win": "curtains", "metal": 0.0, "dark": false, "lamp_col": Color(1.0, 0.84, 0.52),
+	},
+	"dark_luxury": {
+		"floor": Color(0.20, 0.08, 0.05), "wall": Color(0.23, 0.09, 0.06), "wall_dark": Color(0.14, 0.05, 0.04),
+		"trim": Color(0.84, 0.64, 0.24), "carpet": Color(0.52, 0.07, 0.10), "accent": Color(0.76, 0.57, 0.20),
+		"curtain": Color(0.11, 0.22, 0.44), "win": "curtains", "metal": 0.0, "dark": true, "lamp_col": Color(1.0, 0.84, 0.52),
+	},
+	"baggage": {
+		"floor": Color(0.24, 0.14, 0.09), "wall": Color(0.30, 0.19, 0.12), "wall_dark": Color(0.16, 0.17, 0.20),
+		"trim": Color(0.56, 0.44, 0.22), "carpet": Color(0.14, 0.15, 0.18), "accent": Color(0.16, 0.17, 0.20),
+		"curtain": Color(0.14, 0.15, 0.18), "win": "bars", "metal": 0.45, "dark": false, "lamp_col": Color(1.0, 0.80, 0.46),
+	},
+	"maintenance": {
+		"floor": Color(0.16, 0.17, 0.20), "wall": Color(0.22, 0.24, 0.28), "wall_dark": Color(0.12, 0.13, 0.16),
+		"trim": Color(0.78, 0.56, 0.22), "carpet": Color(0.26, 0.22, 0.12), "accent": Color(0.78, 0.58, 0.18),
+		"curtain": Color(0.18, 0.20, 0.24), "win": "bars", "metal": 0.55, "dark": false, "lamp_col": Color(1.0, 0.86, 0.58),
+	},
+	"dining": {
+		"floor": Color(0.22, 0.10, 0.06), "wall": Color(0.28, 0.11, 0.08), "wall_dark": Color(0.16, 0.06, 0.05),
+		"trim": Color(0.88, 0.68, 0.26), "carpet": Color(0.44, 0.08, 0.12), "accent": Color(0.84, 0.66, 0.24),
+		"curtain": Color(0.56, 0.12, 0.16), "win": "curtains", "metal": 0.0, "dark": false, "lamp_col": Color(1.0, 0.88, 0.60),
+	},
+	"greenhouse": {
+		"floor": Color(0.22, 0.26, 0.20), "wall": Color(0.16, 0.28, 0.22), "wall_dark": Color(0.12, 0.20, 0.16),
+		"trim": Color(0.72, 0.56, 0.26), "carpet": Color(0.24, 0.34, 0.22), "accent": Color(0.42, 0.58, 0.34),
+		"curtain": Color(0.18, 0.36, 0.24), "win": "botanical", "metal": 0.15, "dark": false, "lamp_col": Color(0.86, 1.0, 0.78),
+	},
+	"workshop": {
+		"floor": Color(0.20, 0.14, 0.10), "wall": Color(0.28, 0.18, 0.12), "wall_dark": Color(0.15, 0.14, 0.16),
+		"trim": Color(0.82, 0.58, 0.22), "carpet": Color(0.18, 0.19, 0.22), "accent": Color(0.68, 0.44, 0.20),
+		"curtain": Color(0.16, 0.18, 0.22), "win": "bars", "metal": 0.35, "dark": false, "lamp_col": Color(1.0, 0.82, 0.50),
+	},
+	"aquarium": {
+		"floor": Color(0.12, 0.18, 0.24), "wall": Color(0.10, 0.20, 0.28), "wall_dark": Color(0.06, 0.12, 0.18),
+		"trim": Color(0.76, 0.62, 0.28), "carpet": Color(0.12, 0.32, 0.42), "accent": Color(0.24, 0.68, 0.82),
+		"curtain": Color(0.10, 0.26, 0.42), "win": "curtains", "metal": 0.25, "dark": false, "lamp_col": Color(0.64, 0.92, 1.0),
+	},
+	"observatory": {
+		"floor": Color(0.10, 0.10, 0.18), "wall": Color(0.12, 0.12, 0.24), "wall_dark": Color(0.07, 0.07, 0.15),
+		"trim": Color(0.86, 0.68, 0.28), "carpet": Color(0.14, 0.14, 0.34), "accent": Color(0.92, 0.78, 0.36),
+		"curtain": Color(0.10, 0.12, 0.30), "win": "starry", "metal": 0.10, "dark": false, "lamp_col": Color(0.86, 0.88, 1.0),
+	},
+	"cold_storage": {
+		"floor": Color(0.28, 0.36, 0.44), "wall": Color(0.24, 0.34, 0.42), "wall_dark": Color(0.16, 0.22, 0.30),
+		"trim": Color(0.66, 0.82, 0.92), "carpet": Color(0.36, 0.50, 0.62), "accent": Color(0.72, 0.90, 1.0),
+		"curtain": Color(0.22, 0.34, 0.46), "win": "frosted", "metal": 0.45, "dark": false, "lamp_col": Color(0.80, 0.94, 1.0),
+	},
+	"laboratory": {
+		"floor": Color(0.16, 0.18, 0.20), "wall": Color(0.18, 0.22, 0.24), "wall_dark": Color(0.11, 0.14, 0.16),
+		"trim": Color(0.78, 0.58, 0.24), "carpet": Color(0.14, 0.26, 0.24), "accent": Color(0.32, 0.78, 0.56),
+		"curtain": Color(0.14, 0.24, 0.28), "win": "bars", "metal": 0.35, "dark": false, "lamp_col": Color(0.84, 1.0, 0.88),
+	},
+	"finale": {
+		"floor": Color(0.20, 0.08, 0.07), "wall": Color(0.24, 0.08, 0.08), "wall_dark": Color(0.14, 0.05, 0.06),
+		"trim": Color(0.94, 0.74, 0.28), "carpet": Color(0.56, 0.08, 0.14), "accent": Color(0.96, 0.80, 0.34),
+		"curtain": Color(0.16, 0.20, 0.48), "win": "curtains", "metal": 0.15, "dark": false, "lamp_col": Color(1.0, 0.88, 0.58),
+	},
+	"library": {
+		"floor": Color(0.18, 0.11, 0.07), "wall": Color(0.20, 0.13, 0.08), "wall_dark": Color(0.12, 0.08, 0.05),
+		"trim": Color(0.80, 0.62, 0.26), "carpet": Color(0.12, 0.30, 0.20), "accent": Color(0.78, 0.62, 0.24),
+		"curtain": Color(0.10, 0.26, 0.18), "win": "curtains", "metal": 0.0, "dark": false, "lamp_col": Color(1.0, 0.86, 0.56),
+	},
+	"music": {
+		"floor": Color(0.22, 0.09, 0.08), "wall": Color(0.26, 0.10, 0.12), "wall_dark": Color(0.15, 0.06, 0.08),
+		"trim": Color(0.88, 0.70, 0.28), "carpet": Color(0.42, 0.08, 0.22), "accent": Color(0.88, 0.72, 0.30),
+		"curtain": Color(0.36, 0.08, 0.20), "win": "curtains", "metal": 0.0, "dark": false, "lamp_col": Color(1.0, 0.86, 0.62),
+	},
+	"laundry": {
+		"floor": Color(0.26, 0.28, 0.32), "wall": Color(0.24, 0.30, 0.36), "wall_dark": Color(0.15, 0.19, 0.24),
+		"trim": Color(0.72, 0.68, 0.58), "carpet": Color(0.20, 0.32, 0.42), "accent": Color(0.58, 0.72, 0.82),
+		"curtain": Color(0.20, 0.30, 0.40), "win": "bars", "metal": 0.35, "dark": false, "lamp_col": Color(0.92, 0.95, 1.0),
+	},
+	"security": {
+		"floor": Color(0.14, 0.15, 0.18), "wall": Color(0.18, 0.20, 0.24), "wall_dark": Color(0.10, 0.11, 0.14),
+		"trim": Color(0.70, 0.56, 0.24), "carpet": Color(0.18, 0.14, 0.16), "accent": Color(0.68, 0.22, 0.20),
+		"curtain": Color(0.14, 0.16, 0.20), "win": "bars", "metal": 0.60, "dark": false, "lamp_col": Color(0.88, 0.92, 1.0),
+	},
+	"boiler": {
+		"floor": Color(0.18, 0.13, 0.10), "wall": Color(0.24, 0.16, 0.12), "wall_dark": Color(0.14, 0.11, 0.10),
+		"trim": Color(0.78, 0.48, 0.24), "carpet": Color(0.22, 0.17, 0.14), "accent": Color(0.66, 0.36, 0.18),
+		"curtain": Color(0.18, 0.14, 0.12), "win": "bars", "metal": 0.55, "dark": false, "lamp_col": Color(1.0, 0.78, 0.44),
+	},
+	"gallery": {
+		"floor": Color(0.26, 0.18, 0.12), "wall": Color(0.32, 0.26, 0.20), "wall_dark": Color(0.20, 0.15, 0.11),
+		"trim": Color(0.90, 0.72, 0.28), "carpet": Color(0.46, 0.10, 0.14), "accent": Color(0.88, 0.70, 0.26),
+		"curtain": Color(0.42, 0.10, 0.14), "win": "curtains", "metal": 0.0, "dark": false, "lamp_col": Color(1.0, 0.94, 0.80),
+	},
+	"kitchen": {
+		"floor": Color(0.28, 0.24, 0.20), "wall": Color(0.32, 0.22, 0.16), "wall_dark": Color(0.18, 0.12, 0.09),
+		"trim": Color(0.82, 0.52, 0.26), "carpet": Color(0.34, 0.26, 0.20), "accent": Color(0.74, 0.44, 0.22),
+		"curtain": Color(0.26, 0.16, 0.12), "win": "curtains", "metal": 0.25, "dark": false, "lamp_col": Color(1.0, 0.88, 0.62),
+	},
+	"mirror_hall": {
+		"floor": Color(0.14, 0.14, 0.20), "wall": Color(0.16, 0.16, 0.26), "wall_dark": Color(0.09, 0.09, 0.16),
+		"trim": Color(0.82, 0.84, 0.90), "carpet": Color(0.20, 0.18, 0.36), "accent": Color(0.74, 0.78, 0.92),
+		"curtain": Color(0.14, 0.14, 0.32), "win": "starry", "metal": 0.35, "dark": false, "lamp_col": Color(0.88, 0.92, 1.0),
+	},
+}
 
 
 static func get_prop_scene(prop_id: String) -> PackedScene:
@@ -93,70 +263,63 @@ static func _add_static_box_collider(parent: Node3D, size: Vector3, pos: Vector3
 
 static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Dictionary:
 	var theme: String = level_def.carriage_theme
-	var is_baggage: bool = (theme == "baggage")
-	var is_dark: bool = (theme == "dark_luxury")
+	var pal: Dictionary = THEME_PALETTES.get(theme, THEME_PALETTES["luxury"]) as Dictionary
+	var is_dark: bool = bool(pal.get("dark", false))
+	var win_style: String = str(pal.get("win", "curtains"))
+	var is_industrial: bool = (win_style == "bars" or win_style == "frosted")
 
 	var shell := Node3D.new()
 	shell.name = "CarriageShell"
 	world_root.add_child(shell)
 
-	var mat_floor: StandardMaterial3D = _make_mat(
-		Color(0.24, 0.14, 0.09) if is_baggage else Color(0.20, 0.08, 0.05),
-		0.76
-	)
-	var mat_wall: StandardMaterial3D = _make_mat(
-		Color(0.30, 0.19, 0.12) if is_baggage else Color(0.23, 0.09, 0.06),
-		0.72
-	)
-	var mat_wall_dark: StandardMaterial3D = _make_mat(
-		Color(0.16, 0.17, 0.20) if is_baggage else Color(0.14, 0.05, 0.04),
-		0.65,
-		0.45 if is_baggage else 0.0
-	)
-	var mat_brass: StandardMaterial3D = _make_mat(
-		Color(0.56, 0.44, 0.22) if is_baggage else Color(0.84, 0.64, 0.24),
-		0.34,
-		0.78
-	)
-	var mat_carpet: StandardMaterial3D = _make_mat(Color(0.52, 0.07, 0.10), 0.92)
-	var mat_carpet_gold: StandardMaterial3D = _make_mat(Color(0.76, 0.57, 0.20), 0.88)
-	var mat_curtain: StandardMaterial3D = _make_mat(Color(0.11, 0.22, 0.44), 0.88)
-	var mat_win_glass: StandardMaterial3D = _make_mat(Color(0.12, 0.20, 0.36, 0.45), 0.1, 0.0, Color(0.08, 0.14, 0.28), 0.35, 0.48)
+	var mat_floor: StandardMaterial3D = _make_mat(pal["floor"], 0.76)
+	var mat_wall: StandardMaterial3D = _make_mat(pal["wall"], 0.72)
+	var mat_wall_dark: StandardMaterial3D = _make_mat(pal["wall_dark"], 0.65, float(pal.get("metal", 0.0)))
+	var mat_trim: StandardMaterial3D = _make_mat(pal["trim"], 0.50, 0.65)
+	var mat_carpet: StandardMaterial3D = _make_mat(pal["carpet"], 0.90)
+	var mat_accent: StandardMaterial3D = _make_mat(pal["accent"], 0.84)
+	var mat_curtain: StandardMaterial3D = _make_mat(pal["curtain"], 0.88)
+	var win_tint: Color = Color(0.54, 0.78, 0.94, 0.58) if win_style == "frosted" else Color(0.12, 0.20, 0.36, 0.45)
+	var mat_win_glass: StandardMaterial3D = _make_mat(win_tint, 0.12, 0.0, Color(0.08, 0.14, 0.28), 0.35, 0.48)
 	var mat_iron: StandardMaterial3D = _make_mat(Color(0.14, 0.15, 0.18), 0.55, 0.7)
 
 	# 1. Floor + Floor Collider
 	_add_box_mesh(shell, "Floor", Vector3(CARRIAGE_LENGTH, 0.24, CARRIAGE_WIDTH), Vector3(0.0, -0.12, 0.0), mat_floor, true)
 
-	# Ornamental carpet in luxury cars; steel runner plates in baggage car
-	if not is_baggage:
+	# Runner / Carpet styled per carriage theme
+	if not is_industrial:
 		_add_box_mesh(shell, "CarpetMain", Vector3(13.8, 0.02, 2.55), Vector3(0.0, 0.012, 0.0), mat_carpet)
-		_add_box_mesh(shell, "CarpetBorderN", Vector3(14.0, 0.018, 2.75), Vector3(0.0, 0.008, 0.0), mat_carpet_gold)
-		# Center diamond motifs on carpet
+		_add_box_mesh(shell, "CarpetBorderN", Vector3(14.0, 0.018, 2.75), Vector3(0.0, 0.008, 0.0), mat_accent)
 		for idx: int in range(-5, 6, 2):
-			var motif := _add_box_mesh(shell, "CarpetMotif_%d" % idx, Vector3(0.42, 0.022, 0.42), Vector3(float(idx) * 1.1, 0.015, 0.0), mat_carpet_gold)
+			var motif := _add_box_mesh(shell, "CarpetMotif_%d" % idx, Vector3(0.42, 0.022, 0.42), Vector3(float(idx) * 1.1, 0.015, 0.0), mat_accent)
 			motif.rotation.y = PI * 0.25
 	else:
-		_add_box_mesh(shell, "BaggageDeckStrip", Vector3(14.6, 0.016, 1.8), Vector3(0.0, 0.009, 0.0), mat_iron)
+		_add_box_mesh(shell, "IndustrialRunner", Vector3(14.6, 0.018, 1.95), Vector3(0.0, 0.010, 0.0), mat_carpet)
 		for rx: float in [-5.5, -2.0, 1.5, 5.0]:
-			_add_box_mesh(shell, "DeckRib_%d" % int(rx * 10), Vector3(0.14, 0.02, CARRIAGE_WIDTH - 0.5), Vector3(rx, 0.01, 0.0), mat_wall_dark)
+			_add_box_mesh(shell, "DeckRib_%d" % int(rx * 10), Vector3(0.14, 0.014, CARRIAGE_WIDTH - 0.5), Vector3(rx, 0.006, 0.0), mat_wall_dark)
 
-	# 2. Underframe & Exterior Track Ties
+	# 2. Underframe, Exterior Rail Sleepers & Track Rails
 	_add_box_mesh(shell, "ChassisBeam", Vector3(CARRIAGE_LENGTH + 0.6, 0.34, CARRIAGE_WIDTH + 0.3), Vector3(0.0, -0.42, 0.0), mat_iron)
 	for wx: float in [-6.2, -5.0, 5.0, 6.2]:
 		_add_box_mesh(shell, "WheelBogie_%d" % int(wx * 10), Vector3(0.55, 0.35, CARRIAGE_WIDTH + 0.36), Vector3(wx, -0.68, 0.0), mat_iron)
+	for rz: float in [-1.9, 1.9]:
+		_add_box_mesh(shell, "TrackRail_%d" % int(rz * 10), Vector3(24.0, 0.08, 0.14), Vector3(0.0, -0.90, rz), mat_iron)
 
-	# 3. Back Wall (z = -3.28) with 4 panoramic window bays
+	# 3. Back Wall (z = -3.28) with 4 panoramic window bays + ceiling cornice ribs
 	var back_z: float = -3.28
 	_add_box_mesh(shell, "BackWallLower", Vector3(CARRIAGE_LENGTH, 1.02, 0.18), Vector3(0.0, 0.51, back_z), mat_wall, true)
-	_add_box_mesh(shell, "BackWallDado", Vector3(CARRIAGE_LENGTH, 0.08, 0.22), Vector3(0.0, 1.04, back_z), mat_brass if not is_baggage else mat_wall_dark)
+	_add_box_mesh(shell, "BackWallDado", Vector3(CARRIAGE_LENGTH, 0.08, 0.22), Vector3(0.0, 1.04, back_z), mat_trim)
 	_add_box_mesh(shell, "BackWallHeader", Vector3(CARRIAGE_LENGTH, 0.48, 0.20), Vector3(0.0, 2.61, back_z), mat_wall_dark)
+	_add_box_mesh(shell, "CeilingCornice", Vector3(CARRIAGE_LENGTH, 0.14, 0.42), Vector3(0.0, 2.86, back_z + 0.14), mat_trim)
 
-	# Wall pillars between windows: window centers at -5.4, -1.8, 1.8, 5.4 (width 2.2)
 	var pillar_xs: Array[float] = [-7.65, -3.6, 0.0, 3.6, 7.65]
 	var pillar_ws: Array[float] = [0.95, 1.4, 1.4, 1.4, 0.95]
 	for i: int in range(pillar_xs.size()):
 		_add_box_mesh(shell, "BackPillar_%d" % i, Vector3(pillar_ws[i], 1.35, 0.20), Vector3(pillar_xs[i], 1.72, back_z), mat_wall)
 		_add_box_mesh(shell, "BackPillarTrim_%d" % i, Vector3(pillar_ws[i] * 0.8, 1.15, 0.23), Vector3(pillar_xs[i], 1.72, back_z + 0.01), mat_wall_dark)
+	for rx_i: int in range(4):
+		var rx_pos: float = [-7.65, -1.8, 1.8, 7.65][rx_i]
+		_add_box_mesh(shell, "RoofArchRib_%d" % rx_i, Vector3(0.18, 0.12, 0.36), Vector3(rx_pos, 2.82, back_z + 0.20), mat_trim)
 
 	var window_centers: Array[float] = [-5.4, -1.8, 1.8, 5.4]
 	var window_nodes: Array[Node3D] = []
@@ -169,48 +332,61 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 		window_nodes.append(win_group)
 
 		_add_box_mesh(win_group, "WindowGlass", Vector3(2.18, 1.24, 0.05), Vector3.ZERO, mat_win_glass)
-		_add_box_mesh(win_group, "WindowSill", Vector3(2.30, 0.08, 0.26), Vector3(0.0, -0.65, 0.04), mat_brass if not is_baggage else mat_wall_dark)
-		if not is_baggage:
-			# Blue velvet curtains framing each large window
-			_add_box_mesh(win_group, "CurtainL", Vector3(0.36, 1.34, 0.14), Vector3(-0.95, -0.02, 0.10), mat_curtain)
-			_add_box_mesh(win_group, "CurtainR", Vector3(0.36, 1.34, 0.14), Vector3(0.95, -0.02, 0.10), mat_curtain)
-			_add_box_mesh(win_group, "CurtainPelmet", Vector3(2.32, 0.14, 0.16), Vector3(0.0, 0.64, 0.10), mat_curtain)
-		else:
-			# Industrial vertical iron window bars
-			for bx: float in [-0.65, 0.0, 0.65]:
-				_add_box_mesh(win_group, "Bar_%d" % int(bx * 10), Vector3(0.06, 1.24, 0.06), Vector3(bx, 0.0, 0.06), mat_iron)
+		_add_box_mesh(win_group, "WindowSill", Vector3(2.30, 0.08, 0.26), Vector3(0.0, -0.65, 0.04), mat_trim)
+		match win_style:
+			"bars":
+				for bx: float in [-0.65, 0.0, 0.65]:
+					_add_box_mesh(win_group, "Bar_%d" % int(bx * 10), Vector3(0.06, 1.24, 0.06), Vector3(bx, 0.0, 0.06), mat_iron)
+			"frosted":
+				_add_box_mesh(win_group, "FrostCrossH", Vector3(2.16, 0.06, 0.06), Vector3(0.0, 0.0, 0.04), mat_trim)
+				_add_box_mesh(win_group, "FrostCrossV", Vector3(0.06, 1.22, 0.06), Vector3(0.0, 0.0, 0.04), mat_trim)
+			"botanical":
+				_add_box_mesh(win_group, "BotLattice1", Vector3(2.16, 0.05, 0.05), Vector3(0.0, 0.25, 0.04), mat_trim)
+				_add_box_mesh(win_group, "BotLattice2", Vector3(0.05, 1.22, 0.05), Vector3(-0.55, 0.0, 0.04), mat_trim)
+				_add_box_mesh(win_group, "BotLattice3", Vector3(0.05, 1.22, 0.05), Vector3(0.55, 0.0, 0.04), mat_trim)
+			"starry":
+				_add_box_mesh(win_group, "CurtainL", Vector3(0.32, 1.34, 0.14), Vector3(-0.95, -0.02, 0.10), mat_curtain)
+				_add_box_mesh(win_group, "CurtainR", Vector3(0.32, 1.34, 0.14), Vector3(0.95, -0.02, 0.10), mat_curtain)
+				_add_box_mesh(win_group, "CurtainPelmet", Vector3(2.32, 0.14, 0.16), Vector3(0.0, 0.64, 0.10), mat_trim)
+			_:
+				_add_box_mesh(win_group, "CurtainL", Vector3(0.36, 1.34, 0.14), Vector3(-0.95, -0.02, 0.10), mat_curtain)
+				_add_box_mesh(win_group, "CurtainR", Vector3(0.36, 1.34, 0.14), Vector3(0.95, -0.02, 0.10), mat_curtain)
+				_add_box_mesh(win_group, "CurtainPelmet", Vector3(2.32, 0.14, 0.16), Vector3(0.0, 0.64, 0.10), mat_curtain)
 
-	# 4. End Walls (Left x=-8.1, Right x=+8.1) with door cutaways
+	# 4. End Walls (Left x=-8.1, Right x=+8.1) with door cutaways (shadow-free so SunLight illuminates Exit Door)
 	for side: int in [-1, 1]:
 		var ex: float = float(side) * 8.08
 		var tag: String = "West" if side < 0 else "East"
-		_add_box_mesh(shell, tag + "WallN", Vector3(0.22, WALL_HEIGHT, 2.45), Vector3(ex, WALL_HEIGHT * 0.5, -2.02), mat_wall, true)
-		_add_box_mesh(shell, tag + "WallS", Vector3(0.22, WALL_HEIGHT, 2.45), Vector3(ex, WALL_HEIGHT * 0.5, 2.02), mat_wall, true)
-		_add_box_mesh(shell, tag + "WallTop", Vector3(0.22, 0.56, 1.60), Vector3(ex, 2.57, 0.0), mat_wall_dark)
+		var wn := _add_box_mesh(shell, tag + "WallN", Vector3(0.22, WALL_HEIGHT, 2.45), Vector3(ex, WALL_HEIGHT * 0.5, -2.02), mat_wall, true)
+		var ws := _add_box_mesh(shell, tag + "WallS", Vector3(0.22, WALL_HEIGHT, 2.45), Vector3(ex, WALL_HEIGHT * 0.5, 2.02), mat_wall, true)
+		var wt := _add_box_mesh(shell, tag + "WallTop", Vector3(0.22, 0.56, 1.60), Vector3(ex, 2.57, 0.0), mat_wall_dark)
+		wn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ws.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-	# 5. Front Cutaway Rail (z = +3.24) — low waist rail so camera always sees interior cleanly
+	# 5. Front Cutaway Rail (z = +3.24)
 	_add_box_mesh(shell, "FrontCutawayWall", Vector3(CARRIAGE_LENGTH, 0.36, 0.18), Vector3(0.0, 0.18, 3.24), mat_wall_dark, true)
-	_add_box_mesh(shell, "FrontCutawayBrass", Vector3(CARRIAGE_LENGTH, 0.06, 0.22), Vector3(0.0, 0.37, 3.24), mat_brass if not is_baggage else mat_iron)
+	_add_box_mesh(shell, "FrontCutawayBrass", Vector3(CARRIAGE_LENGTH, 0.06, 0.22), Vector3(0.0, 0.37, 3.24), mat_trim)
 
-	# 6. Wall Sconce Lamps & Lights (controllable array for Carriage 2!)
+	# 6. Wall Sconce Lamps & Lights
 	var carriage_lights: Array[Light3D] = []
 	var lamp_bulbs: Array[MeshInstance3D] = []
+	var lamp_col: Color = pal.get("lamp_col", Color(1.0, 0.84, 0.52))
 	var sconce_xs: Array[float] = [-3.6, 0.0, 3.6]
 	for idx: int in range(sconce_xs.size()):
 		var sx: float = sconce_xs[idx]
 		if idx == 1 and level_def.level_id == "carriage_01":
-			# Carriage 1 has loose wall panel at x=0, place sconces on -3.6 and +3.6 + extra at -7.4/+7.4
 			continue
 		var sconce_pos := Vector3(sx, 1.98, -3.12)
-		_add_box_mesh(shell, "SconceMount_%d" % idx, Vector3(0.14, 0.24, 0.10), sconce_pos, mat_brass if not is_baggage else mat_iron)
-		var bulb_mat := _make_mat(Color(1.0, 0.86, 0.48), 0.3, 0.0, Color(1.0, 0.82, 0.40), 0.0 if is_dark else 1.5)
+		_add_box_mesh(shell, "SconceMount_%d" % idx, Vector3(0.14, 0.24, 0.10), sconce_pos, mat_trim)
+		var bulb_mat := _make_mat(lamp_col, 0.3, 0.0, lamp_col, 0.0 if is_dark else 1.5)
 		var bulb := _add_box_mesh(shell, "SconceBulb_%d" % idx, Vector3(0.18, 0.20, 0.16), sconce_pos + Vector3(0.0, 0.12, 0.08), bulb_mat)
 		lamp_bulbs.append(bulb)
 
 		var omni := OmniLight3D.new()
 		omni.name = "SconceLight_%d" % idx
 		omni.position = sconce_pos + Vector3(0.0, 0.05, 1.35)
-		omni.light_color = Color(1.0, 0.84, 0.52) if not is_baggage else Color(1.0, 0.80, 0.46)
+		omni.light_color = lamp_col
 		omni.light_energy = 0.0 if is_dark else 1.35
 		omni.omni_range = 7.2
 		omni.omni_attenuation = 1.25
@@ -218,7 +394,6 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 		shell.add_child(omni)
 		carriage_lights.append(omni)
 
-	# Emergency dim lights for Carriage 2 (stay dimly glowing in darkness!)
 	if is_dark:
 		for ex: float in [-7.2, 7.2]:
 			var em_mat := _make_mat(Color(0.95, 0.24, 0.14), 0.4, 0.0, Color(0.95, 0.24, 0.14), 1.4)
@@ -230,7 +405,7 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 			em_light.omni_range = 4.2
 			shell.add_child(em_light)
 
-	# 7. Exterior night atmosphere backdrop (moonlit sky plane + passing rail sleepers)
+	# 7. Exterior night atmosphere backdrop + glowing moonlight stars
 	var night_plane := _add_box_mesh(
 		shell,
 		"NightSkyBackdrop",
@@ -239,8 +414,14 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 		_make_mat(Color(0.04, 0.06, 0.14), 1.0, 0.0, Color(0.05, 0.08, 0.18), 0.45)
 	)
 	night_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var star_mat := _make_mat(Color(0.95, 0.96, 1.0), 0.2, 0.0, Color(0.92, 0.94, 1.0), 1.4)
+	for st_i: int in range(8):
+		var sx_pos: float = -7.0 + float(st_i) * 2.0
+		var sy_pos: float = 1.0 + float((st_i * 7) % 3) * 0.45
+		var star := _add_box_mesh(shell, "NightStar_%d" % st_i, Vector3(0.08, 0.08, 0.08), Vector3(sx_pos, sy_pos, -7.2), star_mat)
+		star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-	# 8. Entrance Door (West, decorative/inspectable) & Exit Door (East, goal)
+	# 8. Entrance Door & Exit Door
 	var entrance_door: Node3D = SCENE_DOOR.instantiate() as Node3D
 	entrance_door.name = "EntranceDoor"
 	entrance_door.position = Vector3(-7.96, 0.0, 0.0)
@@ -285,7 +466,8 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 		"exit_door_node": exit_door,
 	}
 
-	# 9. Populate Carriage-Specific Layout & Objects
+	# 9. Spawn Carriage-Specific Objects
+	var static_obstacles: Array[Dictionary] = []
 	for obj_def: Dictionary in level_def.placed_objects:
 		var built_node: Node3D = _spawn_placed_object(obj_def, shell, is_dark, carriage_lights, lamp_bulbs, extra_refs)
 		if built_node != null:
@@ -294,10 +476,17 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 					var io: InteractableObject = child as InteractableObject
 					interactables.append(io)
 					objects_by_id[io.object_id] = io
+				elif child is StaticBody3D and (child as StaticBody3D).collision_layer & 1 != 0:
+					var sb: StaticBody3D = child as StaticBody3D
+					for sc_child: Node in sb.get_children():
+						if sc_child is CollisionShape3D and (sc_child as CollisionShape3D).shape is BoxShape3D:
+							var sz: Vector3 = ((sc_child as CollisionShape3D).shape as BoxShape3D).size
+							static_obstacles.append({"node": built_node, "body": sb, "half": Vector2(sz.x * 0.5, sz.z * 0.5), "offset": Vector2(sb.position.x, sb.position.z)})
 			if built_node is InteractableObject:
 				var io2: InteractableObject = built_node as InteractableObject
 				interactables.append(io2)
 				objects_by_id[io2.object_id] = io2
+	extra_refs["static_obstacles"] = static_obstacles
 
 	return {
 		"shell": shell,
@@ -308,12 +497,37 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 	}
 
 
+static func _spawn_glb_fixture(
+	root: Node3D,
+	scene: PackedScene,
+	model_name: String,
+	col_size: Vector3,
+	col_pos: Vector3,
+	obj_def: Dictionary,
+	def_rad: float = 1.95,
+	def_badge: float = 1.45,
+	def_act: String = "inspect"
+) -> void:
+	if scene != null:
+		var inst := scene.instantiate() as Node3D
+		inst.name = model_name
+		var sc: float = float(obj_def.get("scale", 1.0))
+		if not is_equal_approx(sc, 1.0):
+			inst.scale = Vector3(sc, sc, sc)
+		root.add_child(inst)
+	if col_size != Vector3.ZERO:
+		var b := _add_static_box_collider(root, col_size, col_pos)
+		b.name = "SolidBody"
+	if not str(obj_def.get("id", "")).is_empty():
+		_attach_interactable(root, obj_def, def_rad, def_badge, def_act)
+
+
 static func _spawn_placed_object(
 	obj_def: Dictionary,
 	parent: Node3D,
 	is_dark: bool,
 	carriage_lights: Array[Light3D],
-	lamp_bulbs: Array[MeshInstance3D],
+	_lamp_bulbs: Array[MeshInstance3D],
 	extra_refs: Dictionary
 ) -> Node3D:
 	var kind: String = str(obj_def.get("type", ""))
@@ -325,20 +539,13 @@ static func _spawn_placed_object(
 	root.name = obj_id if not obj_id.is_empty() else kind.capitalize()
 	root.position = pos
 	root.rotation.y = deg_to_rad(rot_deg)
-	parent.add_child(root)
 
 	match kind:
 		"velvet_sofa":
-			var sofa := SCENE_VELVET_SOFA.instantiate() as Node3D
-			root.add_child(sofa)
-			_add_static_box_collider(root, Vector3(1.75, 1.0, 0.82), Vector3(0.0, 0.5, 0.0))
-			if not obj_id.is_empty():
-				_attach_interactable(root, obj_def, 1.9, 1.15, "inspect")
+			_spawn_glb_fixture(root, SCENE_VELVET_SOFA, "SofaModel", Vector3(1.75, 1.0, 0.82), Vector3(0.0, 0.5, 0.0), obj_def, 1.9, 1.15, "inspect")
 
 		"table":
-			var tbl := SCENE_TABLE.instantiate() as Node3D
-			root.add_child(tbl)
-			_add_static_box_collider(root, Vector3(0.96, 0.8, 0.66), Vector3(0.0, 0.4, 0.0))
+			_spawn_glb_fixture(root, SCENE_TABLE, "TableModel", Vector3(0.96, 0.8, 0.66), Vector3(0.0, 0.4, 0.0), obj_def, 1.85, 1.0, "inspect")
 
 		"lamp":
 			var lamp := SCENE_LAMP.instantiate() as Node3D
@@ -352,24 +559,15 @@ static func _spawn_placed_object(
 			carriage_lights.append(lamp_light)
 
 		"cabinet":
-			var cab := SCENE_CABINET.instantiate() as Node3D
-			cab.name = "CabinetModel"
-			root.add_child(cab)
-			_add_static_box_collider(root, Vector3(1.26, 1.9, 0.64), Vector3(0.0, 0.95, 0.0))
-			_attach_interactable(root, obj_def, 2.0, 1.95, "inspect")
+			_spawn_glb_fixture(root, SCENE_CABINET, "CabinetModel", Vector3(1.26, 1.9, 0.64), Vector3(0.0, 0.95, 0.0), obj_def, 2.0, 1.95, "inspect")
 
 		"suitcase":
-			var suit := SCENE_SUITCASE.instantiate() as Node3D
-			suit.name = "SuitcaseModel"
-			root.add_child(suit)
-			_add_static_box_collider(root, Vector3(0.75, 0.45, 0.48), Vector3(0.0, 0.22, 0.0))
-			_attach_interactable(root, obj_def, 1.75, 0.9, "hand")
+			_spawn_glb_fixture(root, SCENE_SUITCASE, "SuitcaseModel", Vector3(0.75, 0.45, 0.48), Vector3(0.0, 0.22, 0.0), obj_def, 1.75, 0.9, "hand")
 
 		"wall_panel":
 			var wp := SCENE_WALL_PANEL.instantiate() as Node3D
 			wp.name = "WallPanelModel"
 			root.add_child(wp)
-			# Add gleam key inside recess (hidden behind PanelFront until opened)
 			var key_scene: PackedScene = PROP_SCENES["small_key"]
 			var key_vis := key_scene.instantiate() as Node3D
 			key_vis.name = "HiddenKeyMesh"
@@ -379,10 +577,7 @@ static func _spawn_placed_object(
 			_attach_interactable(root, obj_def, 2.05, 1.45, "inspect")
 
 		"fuse_box":
-			var fb := SCENE_FUSE_BOX.instantiate() as Node3D
-			fb.name = "FuseBoxModel"
-			root.add_child(fb)
-			_attach_interactable(root, obj_def, 2.0, 1.45, "inspect")
+			_spawn_glb_fixture(root, SCENE_FUSE_BOX, "FuseBoxModel", Vector3.ZERO, Vector3.ZERO, obj_def, 2.0, 1.45, "inspect")
 
 		"crate_wood":
 			var cw := SCENE_CRATE_WOOD.instantiate() as Node3D
@@ -391,19 +586,20 @@ static func _spawn_placed_object(
 			cw.scale = Vector3(sc, sc, sc)
 			root.add_child(cw)
 			var half: float = 0.48 * sc
-			var io := _attach_interactable(root, obj_def, 1.8, 1.15 * sc, "push_pull" if bool(obj_def.get("movable", false)) else "inspect")
+			var io := _attach_interactable(root, obj_def, 1.85, 1.15 * sc, "push_pull" if bool(obj_def.get("movable", false)) else "inspect")
 			io.is_pushable = bool(obj_def.get("movable", false))
 			io.collision_half_extents = Vector2(half, half)
 			var crate_body := _add_static_box_collider(root, Vector3(0.90 * sc, 0.9 * sc, 0.90 * sc), Vector3(0.0, 0.45 * sc, 0.0))
 			crate_body.name = "SolidBody"
+			if obj_def.has("badge_color"):
+				var bcol: Color = obj_def["badge_color"]
+				_add_box_mesh(root, "CargoTagPlate", Vector3(0.42 * sc, 0.28 * sc, 0.04), Vector3(0.0, 0.56 * sc, 0.46 * sc), _make_mat(bcol, 0.45, 0.1, bcol, 0.4))
 
 		"crate_heavy":
-			var ch := SCENE_CRATE_HEAVY.instantiate() as Node3D
-			ch.name = "HeavyCrateModel"
-			root.add_child(ch)
-			_add_static_box_collider(root, Vector3(1.06, 1.05, 1.06), Vector3(0.0, 0.52, 0.0))
-			var io_h := _attach_interactable(root, obj_def, 1.85, 1.25, "inspect")
-			io_h.collision_half_extents = Vector2(0.56, 0.56)
+			_spawn_glb_fixture(root, SCENE_CRATE_HEAVY, "HeavyCrateModel", Vector3(1.06, 1.05, 1.06), Vector3(0.0, 0.52, 0.0), obj_def, 1.85, 1.25, "inspect")
+			var io_ch := root.find_child("Interactable", false, false) as InteractableObject
+			if io_ch != null:
+				io_ch.collision_half_extents = Vector2(0.53, 0.53)
 
 		"trolley":
 			var tr := SCENE_TROLLEY.instantiate() as Node3D
@@ -431,24 +627,27 @@ static func _spawn_placed_object(
 			var handle := lv.find_child("LeverHandle", true, false) as Node3D
 			if handle != null:
 				handle.rotation.x = deg_to_rad(-28.0)
-			_attach_interactable(root, obj_def, 1.8, 1.25, "hand")
+			_attach_interactable(root, obj_def, 1.85, 1.25, "hand")
 
 		"pressure_plate":
+			var pad_col: Color = obj_def.get("pad_color", Color(0.62, 0.46, 0.18))
 			var plate_base := _add_box_mesh(root, "PlateBase", Vector3(1.32, 0.04, 1.32), Vector3(0.0, 0.02, 0.0), _make_mat(Color(0.20, 0.22, 0.25), 0.5, 0.7))
 			plate_base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var plate_pad := _add_box_mesh(root, "PlatePad", Vector3(1.06, 0.06, 1.06), Vector3(0.0, 0.05, 0.0), _make_mat(Color(0.62, 0.46, 0.18), 0.35, 0.75))
+			var plate_pad := _add_box_mesh(root, "PlatePad", Vector3(1.06, 0.06, 1.06), Vector3(0.0, 0.05, 0.0), _make_mat(pad_col, 0.35, 0.75))
 			plate_pad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var ind := _add_box_mesh(root, "PlateIndicator", Vector3(0.22, 0.08, 0.22), Vector3(0.0, 0.06, 0.72), _make_mat(Color(0.75, 0.18, 0.14), 0.35, 0.0, Color(0.85, 0.18, 0.14), 1.1))
-			extra_refs["plate_pad"] = plate_pad
-			extra_refs["plate_indicator"] = ind
+			if obj_id == "pressure_plate":
+				extra_refs["plate_pad"] = plate_pad
+				extra_refs["plate_indicator"] = ind
+			else:
+				extra_refs["plate_pad_" + obj_id] = plate_pad
+				extra_refs["plate_ind_" + obj_id] = ind
 			_attach_interactable(root, obj_def, 1.75, 0.9, "inspect")
 
 		"mirror":
-			# Tall ornate mahogany & brass wall mirror (Carriage 2 reflection effect!)
 			var mirror_brass := _make_mat(Color(0.84, 0.64, 0.24), 0.34, 0.78)
 			_add_box_mesh(root, "MirrorFrame", Vector3(1.16, 1.85, 0.10), Vector3(0.0, 1.15, 0.0), mirror_brass)
 			_add_box_mesh(root, "MirrorGlass", Vector3(0.96, 1.64, 0.06), Vector3(0.0, 1.15, 0.03), _make_mat(Color(0.55, 0.68, 0.78), 0.08, 0.88, Color(0.18, 0.26, 0.34), 0.25))
-			# Ghostly reflection silhouette inside mirror (toggled dynamically!)
 			var ghost := Node3D.new()
 			ghost.name = "MirrorGhost"
 			ghost.position = Vector3(0.0, 0.92, 0.09)
@@ -474,10 +673,8 @@ static func _spawn_placed_object(
 			_attach_interactable(root, obj_def, 1.85, 0.95, action_k)
 
 		"window_silhouette":
-			# Dark passenger silhouette outside back window in Carriage 2
 			var sil := Node3D.new()
 			sil.name = "WindowSilhouette"
-			sil.position = Vector3(0.0, 0.0, 0.0)
 			root.add_child(sil)
 			var s_mat := _make_mat(Color(0.03, 0.04, 0.07, 0.88), 0.95, 0.0, Color.BLACK, 0.0, 0.88)
 			_add_box_mesh(sil, "SilTorso", Vector3(0.46, 0.65, 0.12), Vector3(0.0, 1.35, -0.35), s_mat)
@@ -486,7 +683,6 @@ static func _spawn_placed_object(
 			_attach_interactable(root, obj_def, 2.2, 1.75, "inspect")
 
 		"luggage_rack":
-			# Decorative overhead or floor-mounted brass luggage rack (with collider if floor-standing)
 			var rack_brass := _make_mat(Color(0.76, 0.58, 0.24), 0.36, 0.75)
 			var rack_wood := _make_mat(Color(0.25, 0.12, 0.08), 0.75)
 			_add_box_mesh(root, "RackPostL", Vector3(0.08, 1.45, 0.56), Vector3(-0.72, 0.725, 0.0), rack_brass)
@@ -496,12 +692,168 @@ static func _spawn_placed_object(
 			_add_static_box_collider(root, Vector3(1.54, 1.45, 0.60), Vector3(0.0, 0.725, 0.0))
 
 		"inspect_zone":
-			# Invisible inspectable marker attached to an existing seat/furniture piece (e.g. engraved seat)
 			_attach_interactable(root, obj_def, 1.85, 1.15, "inspect")
 
+		# --- New Blender-backed & dynamic carriage fixtures for Carriages 4-30 ---
+		"generator":
+			_spawn_glb_fixture(root, SCENE_GENERATOR, "GeneratorModel", Vector3(1.36, 1.0, 0.86), Vector3(0.0, 0.5, 0.0), obj_def, 2.05, 1.3, "hand")
+			var beacon := root.find_child("GeneratorBeacon", true, false) as MeshInstance3D
+			if beacon != null:
+				extra_refs["generator_beacon"] = beacon
+
+		"control_panel":
+			_spawn_glb_fixture(root, SCENE_CONTROL_PANEL, "ControlPanelModel", Vector3(1.30, 1.25, 0.74), Vector3(0.0, 0.62, 0.0), obj_def, 2.05, 1.45, "hand")
+
+		"dining_table":
+			_spawn_glb_fixture(root, SCENE_DINING_TABLE, "DiningTableModel", Vector3(1.35, 1.0, 1.35), Vector3(0.0, 0.5, 0.0), obj_def, 2.0, 1.2, "inspect")
+
+		"planter":
+			_spawn_glb_fixture(root, SCENE_PLANTER, "PlanterModel", Vector3(1.28, 0.9, 0.70), Vector3(0.0, 0.45, 0.0), obj_def, 1.85, 1.1, "hand")
+
+		"fountain":
+			_spawn_glb_fixture(root, SCENE_FOUNTAIN, "FountainModel", Vector3(1.80, 1.05, 1.80), Vector3(0.0, 0.52, 0.0), obj_def, 2.2, 1.35, "inspect")
+			var f_water := root.find_child("FountainWater", true, false) as Node3D
+			if f_water != null:
+				f_water.visible = false
+				extra_refs["fountain_water"] = f_water
+
+		"valve":
+			_spawn_glb_fixture(root, SCENE_VALVE, "ValveModel", Vector3(0.55, 0.95, 0.55), Vector3(0.0, 0.48, 0.0), obj_def, 1.85, 1.15, "hand")
+			var vw := root.find_child("ValveWheel", true, false) as Node3D
+			if vw != null and not obj_id.is_empty():
+				extra_refs["valve_wheel_" + obj_id] = vw
+
+		"machine":
+			_spawn_glb_fixture(root, SCENE_MACHINE, "MachineModel", Vector3(1.48, 1.3, 0.86), Vector3(0.0, 0.65, 0.0), obj_def, 2.1, 1.5, "hand")
+			var gw_arr: Array[Node3D] = []
+			for gi: int in range(1, 4):
+				var gw := root.find_child("GearWheel%d" % gi, true, false) as Node3D
+				if gw != null:
+					gw_arr.append(gw)
+			if not gw_arr.is_empty():
+				extra_refs["gear_wheels"] = gw_arr
+
+		"clock":
+			_spawn_glb_fixture(root, SCENE_CLOCK, "ClockModel", Vector3(0.64, 1.9, 0.46), Vector3(0.0, 0.95, 0.0), obj_def, 1.9, 1.85, "hand")
+
+		"bookshelf":
+			_spawn_glb_fixture(root, SCENE_BOOKSHELF, "BookshelfModel", Vector3(1.62, 2.0, 0.52), Vector3(0.0, 1.0, 0.0), obj_def, 2.0, 1.95, "inspect")
+
+		"piano":
+			_spawn_glb_fixture(root, SCENE_PIANO, "PianoModel", Vector3(1.64, 1.25, 1.10), Vector3(0.0, 0.62, -0.18), obj_def, 2.2, 1.45, "hand")
+
+		"orrery":
+			_spawn_glb_fixture(root, SCENE_ORRERY, "OrreryModel", Vector3(1.05, 1.45, 1.05), Vector3(0.0, 0.72, 0.0), obj_def, 2.1, 1.6, "hand")
+			var orr_arr: Array[Node3D] = []
+			for ri: int in range(1, 4):
+				var rn := root.find_child("OrreryRing%d" % ri, true, false) as Node3D
+				if rn != null:
+					orr_arr.append(rn)
+			if not orr_arr.is_empty():
+				extra_refs["orrery_rings"] = orr_arr
+
+		"aquarium":
+			_spawn_glb_fixture(root, SCENE_AQUARIUM, "AquariumModel", Vector3(1.30, 1.6, 0.74), Vector3(0.0, 0.8, 0.0), obj_def, 2.0, 1.65, "hand")
+			var tw_n := root.find_child("TankWater", true, false) as Node3D
+			if tw_n != null and not obj_id.is_empty():
+				extra_refs["tank_water_" + obj_id] = tw_n
+
+		"washer":
+			_spawn_glb_fixture(root, SCENE_WASHER, "WasherModel", Vector3(0.96, 1.15, 0.90), Vector3(0.0, 0.58, 0.0), obj_def, 1.95, 1.3, "hand")
+
+		"boiler":
+			_spawn_glb_fixture(root, SCENE_BOILER, "BoilerModel", Vector3(1.44, 1.75, 1.0), Vector3(0.0, 0.88, 0.0), obj_def, 2.15, 1.65, "hand")
+
+		"printing_press":
+			_spawn_glb_fixture(root, SCENE_PRINTING_PRESS, "PrintingPressModel", Vector3(1.50, 1.3, 0.94), Vector3(0.0, 0.65, 0.0), obj_def, 2.1, 1.4, "hand")
+
+		"easel":
+			_spawn_glb_fixture(root, SCENE_EASEL, "EaselModel", Vector3(0.98, 1.6, 0.70), Vector3(0.0, 0.8, 0.1), obj_def, 2.0, 1.65, "hand")
+
+		"lab_bench":
+			_spawn_glb_fixture(root, SCENE_LAB_BENCH, "LabBenchModel", Vector3(1.62, 1.35, 0.82), Vector3(0.0, 0.68, 0.0), obj_def, 2.1, 1.45, "hand")
+
+		"mirror_stand":
+			_spawn_glb_fixture(root, SCENE_MIRROR_STAND, "MirrorStandModel", Vector3(0.64, 1.55, 0.64), Vector3(0.0, 0.78, 0.0), obj_def, 1.9, 1.6, "inspect")
+
+		"master_core":
+			_spawn_glb_fixture(root, SCENE_MASTER_CORE, "MasterCoreModel", Vector3(2.4, 1.85, 2.4), Vector3(0.0, 0.92, 0.0), obj_def, 2.45, 1.9, "hand")
+			for si: int in range(6):
+				var seg := root.find_child("CoreSegment_%d" % si, true, false) as MeshInstance3D
+				if seg != null:
+					extra_refs["core_seg_%d" % si] = seg
+			var crys := root.find_child("CoreCrystal", true, false) as Node3D
+			if crys != null:
+				extra_refs["master_crystal"] = crys
+
+		"railway_table":
+			var rw_mat_wood := _make_mat(Color(0.28, 0.14, 0.08), 0.72)
+			var rw_mat_felt := _make_mat(Color(0.18, 0.36, 0.22), 0.90)
+			var rw_mat_brass := _make_mat(Color(0.84, 0.64, 0.24), 0.32, 0.78)
+			_add_box_mesh(root, "RailBase", Vector3(2.40, 0.66, 1.50), Vector3(0.0, 0.33, 0.0), rw_mat_wood, true)
+			_add_box_mesh(root, "RailBoard", Vector3(2.24, 0.04, 1.34), Vector3(0.0, 0.68, 0.0), rw_mat_felt)
+			_add_box_mesh(root, "RailRim", Vector3(2.44, 0.08, 1.54), Vector3(0.0, 0.66, 0.0), rw_mat_brass)
+			var loco := (PROP_SCENES["mini_loco"] as PackedScene).instantiate() as Node3D
+			loco.name = "MiniLocoOnTrack"
+			loco.position = Vector3(-0.75, 0.72, 0.0)
+			loco.rotation.y = PI * 0.5
+			loco.visible = false
+			root.add_child(loco)
+			extra_refs["mini_loco_node"] = loco
+			_attach_interactable(root, obj_def, 2.35, 1.25, "hand")
+
+		"elevator_rig":
+			var frame_mat := _make_mat(Color(0.20, 0.22, 0.26), 0.5, 0.7)
+			var brass_mat := _make_mat(Color(0.82, 0.62, 0.22), 0.35, 0.75)
+			var plat_mat := _make_mat(Color(0.44, 0.28, 0.16), 0.8)
+			_add_box_mesh(root, "ElevPillarL", Vector3(0.16, 2.55, 0.16), Vector3(-1.35, 1.28, -0.65), frame_mat)
+			_add_box_mesh(root, "ElevPillarR", Vector3(0.16, 2.55, 0.16), Vector3(1.35, 1.28, -0.65), frame_mat)
+			_add_box_mesh(root, "ElevBeamTop", Vector3(2.90, 0.18, 0.26), Vector3(0.0, 2.56, -0.65), brass_mat)
+			var plat_l := _add_box_mesh(root, "ElevPlatformL", Vector3(1.25, 0.12, 1.15), Vector3(-0.68, 0.08, 0.15), plat_mat)
+			var plat_r := _add_box_mesh(root, "ElevPlatformR", Vector3(1.25, 0.12, 1.15), Vector3(0.68, 1.25, 0.15), brass_mat)
+			extra_refs["elev_plat_l"] = plat_l
+			extra_refs["elev_plat_r"] = plat_r
+			_attach_interactable(root, obj_def, 2.25, 1.65, "hand")
+
+		"signal_lamp_post":
+			var post_mat := _make_mat(Color(0.16, 0.18, 0.22), 0.5, 0.7)
+			_add_box_mesh(root, "SignalPost", Vector3(0.18, 1.8, 0.18), Vector3(0.0, 0.9, 0.0), post_mat, true)
+			_add_box_mesh(root, "SignalHead", Vector3(1.75, 0.44, 0.26), Vector3(0.0, 1.72, 0.0), post_mat)
+			for li: int in range(4):
+				var lx: float = -0.60 + float(li) * 0.40
+				var lmat := _make_mat(Color(0.85, 0.22, 0.18), 0.3, 0.0, Color(0.85, 0.22, 0.18), 1.4)
+				var bulb := _add_box_mesh(root, "SignalBulb_%d" % li, Vector3(0.24, 0.24, 0.28), Vector3(lx, 1.72, 0.02), lmat)
+				extra_refs["signal_bulb_%d" % li] = bulb
+			_attach_interactable(root, obj_def, 2.0, 2.1, "inspect")
+
+		"frozen_lock":
+			_spawn_glb_fixture(root, SCENE_FROZEN_LOCK, "FrozenLockModel", Vector3(0.65, 1.35, 0.65), Vector3(0.0, 0.68, 0.0), obj_def, 1.9, 1.5, "inspect")
+			var ice_block := root.find_child("IceLockBlock", true, false) as Node3D
+			if ice_block != null:
+				extra_refs["frozen_lock_ice"] = ice_block
+
+		"security_camera":
+			var cam_mat := _make_mat(Color(0.18, 0.20, 0.24), 0.45, 0.7)
+			var lens_mat := _make_mat(Color(0.95, 0.22, 0.16), 0.2, 0.0, Color(0.95, 0.22, 0.16), 1.6)
+			_add_box_mesh(root, "CamMount", Vector3(0.16, 0.16, 0.24), Vector3(0.0, 2.25, 0.0), cam_mat)
+			var head := _add_box_mesh(root, "CamHead", Vector3(0.22, 0.18, 0.36), Vector3(0.0, 2.14, 0.14), cam_mat)
+			_add_box_mesh(head, "CamEye", Vector3(0.10, 0.10, 0.06), Vector3(0.0, 0.0, 0.19), lens_mat)
+			extra_refs[obj_id] = head
+			_attach_interactable(root, obj_def, 2.1, 2.3, "inspect")
+
+		"steam_pipe":
+			var pipe_mat := _make_mat(Color(0.76, 0.42, 0.24), 0.36, 0.78)
+			var steam_mat := _make_mat(Color(0.92, 0.95, 0.98, 0.52), 0.9, 0.0, Color(0.85, 0.92, 0.98), 0.35, 0.52)
+			_add_box_mesh(root, "PipeRun", Vector3(0.95, 0.14, 0.14), Vector3(0.0, 1.15, 0.0), pipe_mat)
+			var plume := _add_box_mesh(root, "SteamPlume", Vector3(0.28, 0.65, 0.28), Vector3(0.0, 1.52, 0.0), steam_mat)
+			extra_refs["steam_" + obj_id] = plume
+			_attach_interactable(root, obj_def, 1.95, 1.55, "hand")
+
 		_:
+			root.queue_free()
 			return null
 
+	parent.add_child(root)
 	return root
 
 
@@ -516,7 +868,6 @@ static func _attach_interactable(root: Node3D, obj_def: Dictionary, default_rad:
 	io.badge_height = float(obj_def.get("badge_height", default_badge_h))
 	io.default_action_kind = str(obj_def.get("action_kind", default_action))
 	root.add_child(io)
-	# Add a tap-only raycast collider on layer 2 if root has no StaticBody3D yet
 	if root.find_child("SolidBody", false, false) == null:
 		var has_body: bool = false
 		for ch: Node in root.get_children():

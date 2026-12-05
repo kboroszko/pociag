@@ -1,6 +1,6 @@
 class_name InventoryBar
 extends Control
-## Horizontal 5-slot vintage inventory bar with single active golden selection.
+## Horizontal 6-slot vintage inventory bar with single active golden selection.
 
 signal slot_selected(item_id: String)
 

@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_6x8l0"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_gaqxk"]
+
+[sub_resource type="Resource" id="Resource_hpscq"]
+script = ExtResource("1_6x8l0")
+puzzle_id = "puzzle_carriage_17"
+objective_text = "Redirect cameras, bypass sensor wires, get the keycard, and disable the alarm."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "guard_desk",
+"interacted": false,
+"is_container": true,
+"pickup_item": "screwdriver",
+"pickup_name": "Screwdriver"
+}, {
+"id": "vent_panel",
+"unlocked": false
+}, {
+"id": "alarm_console",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Aim both cameras to Ceiling at the Camera Gimbal Console.", "Use the Guard Case Screwdriver on the Ventilation Panel to grab the Keycard.", "Wire Sensor Box (CamFeed->BYPASS, Motion->OFF, DoorMag->OPEN), then swipe Keycard at Control Room Console."])
+
+[resource]
+script = ExtResource("2_gaqxk")
+level_id = "carriage_17"
+level_name = "Carriage 17 — The Security Car"
+carriage_theme = "security"
+lighting_mood = "security_alert"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "fuse_box",
+"description": "Sweeping brass lens monitoring the junction box.",
+"display_name": "West Corridor Camera",
+"id": "cam_1",
+"position": Vector3(-3.6, 0, -2.9),
+"rotation_y_deg": 0.0,
+"type": "security_camera"
+}, {
+"art_id": "fuse_box",
+"description": "Watches the control room entrance.",
+"display_name": "East Corridor Camera",
+"id": "cam_2",
+"position": Vector3(4.8, 0, -2.9),
+"rotation_y_deg": 0.0,
+"type": "security_camera"
+}, {
+"art_id": "fuse_box",
+"description": "Redirects corridor security cameras.",
+"display_name": "Camera Gimbal Console",
+"id": "camera_panel",
+"position": Vector3(-3.8, 0, -1.95),
+"rotation_y_deg": 0.0,
+"type": "control_panel"
+}, {
+"art_id": "wires",
+"description": "Disconnect and bridge the corridor sensor overrides.",
+"display_name": "Sensor Junction Box",
+"id": "sensor_box",
+"position": Vector3(0, 1.05, -3.1),
+"rotation_y_deg": 0.0,
+"type": "fuse_box"
+}, {
+"art_id": "wall_panel",
+"description": "Fastened with brass screws. Unscrew with a Screwdriver.",
+"display_name": "Ventilation Duct Panel",
+"id": "vent_panel",
+"position": Vector3(2.4, 0.45, -3.1),
+"rotation_y_deg": 0.0,
+"type": "wall_panel"
+}, {
+"art_id": "keycard",
+"description": "Swipe the Security Keycard after disabling cameras and sensors.",
+"display_name": "Control Room Alarm Console",
+"id": "alarm_console",
+"position": Vector3(5.2, 0, -1.95),
+"rotation_y_deg": 0.0,
+"type": "control_panel"
+}, {
+"art_id": "screwdriver",
+"description": "Standard maintenance gear.",
+"display_name": "Guard Tool Case",
+"id": "guard_desk",
+"position": Vector3(-3.6, 0, 2),
+"rotation_y_deg": 10.0,
+"type": "suitcase"
+}, {
+"position": Vector3(1.2, 0, 1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "blueprint",
+"description": "Sensor Override Pairs:
+CamFeed -> BYPASS
+Motion -> OFF
+DoorMag -> OPEN",
+"display_name": "Security Override Log",
+"id": "sec_log",
+"position": Vector3(1.2, 0.59, 1.9),
+"prop_model": "blueprint",
+"rotation_y_deg": 0.0,
+"type": "story_prop"
+}])
+puzzle_definition = SubResource("Resource_hpscq")

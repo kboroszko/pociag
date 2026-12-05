@@ -1,6 +1,6 @@
 class_name EnvironmentController
 extends Node3D
-## Manages stylized Orient Express lighting moods (warm luxury, dark suspense, industrial)
+## Manages stylized Orient Express lighting moods across all 6 Acts
 ## and sky atmosphere outside the train windows.
 
 @export var sun_light: DirectionalLight3D
@@ -9,6 +9,93 @@ extends Node3D
 @export var island_container: Node3D
 @export var hover_amplitude: float = 0.0
 @export var hover_speed: float = 0.9
+
+const MOOD_PRESETS: Dictionary = {
+	"luxury_warm": {
+		"amb_col": Color(0.38, 0.28, 0.18), "amb_e": 0.58, "exp": 1.06,
+		"sun_col": Color(1.0, 0.92, 0.76), "sun_e": 0.68,
+		"fill_col": Color(0.66, 0.78, 0.95), "fill_e": 0.22,
+		"sky_top": Color(0.05, 0.08, 0.16), "sky_hor": Color(0.14, 0.19, 0.30),
+	},
+	"dark_suspense": {
+		"amb_col": Color(0.05, 0.07, 0.13), "amb_e": 0.18, "exp": 0.92,
+		"sun_col": Color(0.45, 0.58, 0.88), "sun_e": 0.14,
+		"fill_col": Color(0.28, 0.36, 0.62), "fill_e": 0.08,
+		"sky_top": Color(0.02, 0.03, 0.08), "sky_hor": Color(0.06, 0.09, 0.18),
+	},
+	"baggage_industrial": {
+		"amb_col": Color(0.28, 0.24, 0.20), "amb_e": 0.52, "exp": 1.02,
+		"sun_col": Color(1.0, 0.88, 0.70), "sun_e": 0.62,
+		"fill_col": Color(0.62, 0.72, 0.86), "fill_e": 0.22,
+		"sky_top": Color(0.05, 0.07, 0.14), "sky_hor": Color(0.13, 0.17, 0.26),
+	},
+	"greenhouse_botanical": {
+		"amb_col": Color(0.22, 0.34, 0.24), "amb_e": 0.56, "exp": 1.05,
+		"sun_col": Color(0.84, 1.0, 0.84), "sun_e": 0.72,
+		"fill_col": Color(0.50, 0.78, 0.82), "fill_e": 0.26,
+		"sky_top": Color(0.04, 0.10, 0.16), "sky_hor": Color(0.12, 0.24, 0.28),
+	},
+	"workshop_brass": {
+		"amb_col": Color(0.36, 0.25, 0.16), "amb_e": 0.54, "exp": 1.04,
+		"sun_col": Color(1.0, 0.84, 0.58), "sun_e": 0.70,
+		"fill_col": Color(0.60, 0.70, 0.88), "fill_e": 0.22,
+		"sky_top": Color(0.06, 0.07, 0.14), "sky_hor": Color(0.16, 0.16, 0.24),
+	},
+	"aquatic_cyan": {
+		"amb_col": Color(0.14, 0.30, 0.38), "amb_e": 0.54, "exp": 1.04,
+		"sun_col": Color(0.72, 0.94, 1.0), "sun_e": 0.60,
+		"fill_col": Color(0.36, 0.78, 0.92), "fill_e": 0.32,
+		"sky_top": Color(0.02, 0.08, 0.18), "sky_hor": Color(0.08, 0.22, 0.34),
+	},
+	"observatory_starlight": {
+		"amb_col": Color(0.16, 0.16, 0.30), "amb_e": 0.46, "exp": 1.02,
+		"sun_col": Color(0.82, 0.86, 1.0), "sun_e": 0.52,
+		"fill_col": Color(0.58, 0.52, 0.90), "fill_e": 0.28,
+		"sky_top": Color(0.02, 0.03, 0.12), "sky_hor": Color(0.10, 0.10, 0.28),
+	},
+	"security_alert": {
+		"amb_col": Color(0.18, 0.22, 0.28), "amb_e": 0.48, "exp": 1.02,
+		"sun_col": Color(0.86, 0.92, 1.0), "sun_e": 0.56,
+		"fill_col": Color(0.92, 0.52, 0.38), "fill_e": 0.22,
+		"sky_top": Color(0.03, 0.05, 0.12), "sky_hor": Color(0.12, 0.14, 0.24),
+	},
+	"cold_frost": {
+		"amb_col": Color(0.24, 0.36, 0.46), "amb_e": 0.62, "exp": 1.04,
+		"sun_col": Color(0.84, 0.96, 1.0), "sun_e": 0.74,
+		"fill_col": Color(0.58, 0.84, 1.0), "fill_e": 0.32,
+		"sky_top": Color(0.05, 0.12, 0.24), "sky_hor": Color(0.18, 0.30, 0.44),
+	},
+	"lab_alchemical": {
+		"amb_col": Color(0.20, 0.28, 0.26), "amb_e": 0.52, "exp": 1.03,
+		"sun_col": Color(0.88, 0.98, 0.88), "sun_e": 0.60,
+		"fill_col": Color(0.62, 0.48, 0.88), "fill_e": 0.26,
+		"sky_top": Color(0.04, 0.06, 0.14), "sky_hor": Color(0.12, 0.18, 0.26),
+	},
+	"finale_royal": {
+		"amb_col": Color(0.36, 0.24, 0.20), "amb_e": 0.60, "exp": 1.08,
+		"sun_col": Color(1.0, 0.90, 0.68), "sun_e": 0.76,
+		"fill_col": Color(0.72, 0.64, 0.96), "fill_e": 0.28,
+		"sky_top": Color(0.04, 0.04, 0.14), "sky_hor": Color(0.18, 0.14, 0.30),
+	},
+	"library_amber": {
+		"amb_col": Color(0.34, 0.26, 0.16), "amb_e": 0.54, "exp": 1.04,
+		"sun_col": Color(1.0, 0.88, 0.66), "sun_e": 0.64,
+		"fill_col": Color(0.56, 0.74, 0.68), "fill_e": 0.24,
+		"sky_top": Color(0.04, 0.07, 0.14), "sky_hor": Color(0.12, 0.18, 0.24),
+	},
+	"gallery_warm": {
+		"amb_col": Color(0.40, 0.36, 0.30), "amb_e": 0.62, "exp": 1.06,
+		"sun_col": Color(1.0, 0.96, 0.88), "sun_e": 0.74,
+		"fill_col": Color(0.78, 0.84, 0.96), "fill_e": 0.26,
+		"sky_top": Color(0.06, 0.08, 0.16), "sky_hor": Color(0.16, 0.18, 0.28),
+	},
+	"boiler_ember": {
+		"amb_col": Color(0.34, 0.20, 0.12), "amb_e": 0.50, "exp": 1.03,
+		"sun_col": Color(1.0, 0.76, 0.48), "sun_e": 0.66,
+		"fill_col": Color(0.52, 0.62, 0.82), "fill_e": 0.22,
+		"sky_top": Color(0.05, 0.05, 0.10), "sky_hor": Color(0.18, 0.12, 0.16),
+	},
+}
 
 var _env: Environment
 var _sky_mat: ProceduralSkyMaterial
@@ -28,7 +115,6 @@ func _configure_environment() -> void:
 
 	var sky: Sky = Sky.new()
 	_sky_mat = ProceduralSkyMaterial.new()
-	# Deep twilight / night sky outside train windows
 	_sky_mat.sky_top_color = Color(0.05, 0.08, 0.16)
 	_sky_mat.sky_horizon_color = Color(0.14, 0.19, 0.30)
 	_sky_mat.ground_bottom_color = Color(0.04, 0.05, 0.08)
@@ -51,35 +137,16 @@ func apply_mood(mood: String) -> void:
 	if _env == null:
 		_configure_environment()
 
-	match mood:
-		"dark_suspense":
-			_env.ambient_light_color = Color(0.05, 0.07, 0.13)
-			_env.ambient_light_energy = 0.18
-			_env.tonemap_exposure = 0.92
-			if sun_light != null:
-				sun_light.light_color = Color(0.45, 0.58, 0.88)
-				sun_light.light_energy = 0.14
-			if fill_light != null:
-				fill_light.light_color = Color(0.28, 0.36, 0.62)
-				fill_light.light_energy = 0.08
-		"baggage_industrial":
-			_env.ambient_light_color = Color(0.28, 0.24, 0.20)
-			_env.ambient_light_energy = 0.50
-			_env.tonemap_exposure = 1.02
-			if sun_light != null:
-				sun_light.light_color = Color(1.0, 0.88, 0.70)
-				sun_light.light_energy = 0.62
-			if fill_light != null:
-				fill_light.light_color = Color(0.62, 0.72, 0.86)
-				fill_light.light_energy = 0.22
-		_:
-			# "luxury_warm"
-			_env.ambient_light_color = Color(0.38, 0.28, 0.18)
-			_env.ambient_light_energy = 0.58
-			_env.tonemap_exposure = 1.06
-			if sun_light != null:
-				sun_light.light_color = Color(1.0, 0.92, 0.76)
-				sun_light.light_energy = 0.68
-			if fill_light != null:
-				fill_light.light_color = Color(0.66, 0.78, 0.95)
-				fill_light.light_energy = 0.22
+	var preset: Dictionary = MOOD_PRESETS.get(mood, MOOD_PRESETS["luxury_warm"]) as Dictionary
+	_env.ambient_light_color = preset["amb_col"]
+	_env.ambient_light_energy = float(preset["amb_e"])
+	_env.tonemap_exposure = float(preset["exp"])
+	if _sky_mat != null:
+		_sky_mat.sky_top_color = preset["sky_top"]
+		_sky_mat.sky_horizon_color = preset["sky_hor"]
+	if sun_light != null:
+		sun_light.light_color = preset["sun_col"]
+		sun_light.light_energy = float(preset["sun_e"])
+	if fill_light != null:
+		fill_light.light_color = preset["fill_col"]
+		fill_light.light_energy = float(preset["fill_e"])

@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_jtmjl"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_i32as"]
+
+[sub_resource type="Resource" id="Resource_lun8b"]
+script = ExtResource("1_jtmjl")
+puzzle_id = "puzzle_carriage_27"
+objective_text = "Install missing parts and trigger the chain reaction in order."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "chest_weight",
+"interacted": false,
+"is_container": true,
+"pickup_item": "heavy_weight",
+"pickup_name": "Heavy Weight"
+}, {
+"id": "chest_gear",
+"interacted": false,
+"is_container": true,
+"pickup_item": "drive_gear",
+"pickup_name": "Drive Gear"
+}, {
+"id": "stage_2",
+"unlocked": false
+}, {
+"id": "stage_3",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Find the Heavy Weight and Drive Gear in the two chests.", "Load the Weight at Stage 2 and Drive Gear at Stage 3.", "Activate Stage 1 -> Stage 2 -> Stage 3 -> Stage 4 in strict order (use Reset Lever if jammed)."])
+
+[resource]
+script = ExtResource("2_i32as")
+level_id = "carriage_27"
+level_name = "Carriage 27 — The Mechanical Carriage"
+carriage_theme = "workshop"
+lighting_mood = "workshop_brass"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "lever",
+"description": "Chain mechanism 1: shifts the overhead platform.",
+"display_name": "Track Switch Lever",
+"id": "stage_1",
+"position": Vector3(-4.2, 0, -2.2),
+"type": "lever"
+}, {
+"art_id": "heavy_weight",
+"description": "Chain mechanism 2: drops a Heavy Weight onto the gear trigger.",
+"display_name": "Weight Release Latch",
+"id": "stage_2",
+"position": Vector3(-1.4, 0, -2),
+"type": "table"
+}, {
+"art_id": "gear",
+"description": "Chain mechanism 3: requires the Drive Gear and spins the winding cam.",
+"display_name": "Gear Drive Station",
+"id": "stage_3",
+"position": Vector3(1.8, 0, -2),
+"type": "machine"
+}, {
+"art_id": "lever",
+"description": "Chain mechanism 4: retracts the final carriage exit bolt.",
+"display_name": "Winding Cam Bolt",
+"id": "stage_4",
+"position": Vector3(5, 0, -2.2),
+"type": "lever"
+}, {
+"art_id": "lever",
+"description": "Rewinds the entire chain reaction if triggered out of order.",
+"display_name": "System Reset Lever",
+"id": "reset_lever",
+"position": Vector3(-4.6, 0, 2),
+"type": "lever"
+}, {
+"art_id": "heavy_weight",
+"description": "Contains the Heavy Weight.",
+"display_name": "Ballast Chest",
+"id": "chest_weight",
+"position": Vector3(-1.2, 0, 2),
+"type": "crate_wood"
+}, {
+"art_id": "gear",
+"description": "Contains the missing Drive Gear.",
+"display_name": "Clockwork Chest",
+"id": "chest_gear",
+"position": Vector3(2.4, 0, 2),
+"type": "suitcase"
+}, {
+"position": Vector3(5, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}])
+puzzle_definition = SubResource("Resource_lun8b")

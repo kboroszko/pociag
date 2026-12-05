@@ -1,0 +1,133 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_0vnks"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_q8qes"]
+
+[sub_resource type="Resource" id="Resource_1e0y0"]
+script = ExtResource("1_0vnks")
+puzzle_id = "puzzle_carriage_24"
+objective_text = "Recover 6 painting fragments, restore all 3 paintings, and open the display."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "pfrag_1",
+"interacted": false
+}, {
+"id": "pfrag_2",
+"interacted": false
+}, {
+"id": "pfrag_3",
+"interacted": false
+}, {
+"id": "pfrag_4",
+"interacted": false
+}, {
+"id": "pfrag_5",
+"interacted": false
+}, {
+"id": "pfrag_6",
+"interacted": false
+}, {
+"id": "gallery_vault",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Collect all 6 canvas fragments hidden around the gallery.", "Interact with all 3 Easels to restore them (CRWN=Dawn, CHAL=Noon, FETH=Midnight).", "Enter CRWN - CHAL - FETH on the Hidden Gallery Display."])
+
+[resource]
+script = ExtResource("2_q8qes")
+level_id = "carriage_24"
+level_name = "Carriage 24 — The Art Gallery"
+carriage_theme = "gallery"
+lighting_mood = "gallery_warm"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "photo_frame",
+"description": "Missing canvas fragments.",
+"display_name": "Painting I (Noon)",
+"id": "easel_1",
+"position": Vector3(-3.4, 0, -2.1),
+"type": "easel"
+}, {
+"art_id": "photo_frame",
+"description": "Missing canvas fragments.",
+"display_name": "Painting II (Midnight)",
+"id": "easel_2",
+"position": Vector3(-0.2, 0, -2.1),
+"type": "easel"
+}, {
+"art_id": "photo_frame",
+"description": "Missing canvas fragments.",
+"display_name": "Painting III (Dawn)",
+"id": "easel_3",
+"position": Vector3(3, 0, -2.1),
+"type": "easel"
+}, {
+"art_id": "cabinet",
+"description": "Requires 3 symbols ordered Dawn -> Noon -> Midnight.",
+"display_name": "Hidden Gallery Display",
+"id": "gallery_vault",
+"position": Vector3(5.6, 0, -2.5),
+"type": "cabinet"
+}, {
+"position": Vector3(-4.6, 0, 1.9),
+"type": "table"
+}, {
+"art_id": "note_clue",
+"description": "Order symbols Dawn -> Noon -> Midnight:
+Painting III (Dawn), Painting I (Noon), Painting II (Midnight).",
+"display_name": "Curator's Exhibition Plaque",
+"id": "curator_plaque",
+"position": Vector3(-4.6, 0.59, 1.9),
+"prop_model": "newspaper",
+"type": "story_prop"
+}, {
+"art_id": "photo_frame",
+"description": "Canvas shard 1.",
+"display_name": "Curator Case",
+"id": "pfrag_1",
+"position": Vector3(-5.2, 0, -2.1),
+"type": "suitcase"
+}, {
+"art_id": "photo_frame",
+"description": "Canvas shard 2.",
+"display_name": "Velvet Bench 1",
+"id": "pfrag_2",
+"position": Vector3(-1.8, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"art_id": "photo_frame",
+"description": "Canvas shard 3.",
+"display_name": "Velvet Bench 2",
+"id": "pfrag_3",
+"position": Vector3(1.6, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"art_id": "photo_frame",
+"description": "Canvas shard 4.",
+"display_name": "Art Crate A",
+"id": "pfrag_4",
+"position": Vector3(4.2, 0, 2),
+"type": "crate_wood"
+}, {
+"art_id": "photo_frame",
+"description": "Canvas shard 5.",
+"display_name": "Side Pedestal A",
+"id": "pfrag_5",
+"position": Vector3(-2.8, 0, 0.4),
+"type": "table"
+}, {
+"art_id": "photo_frame",
+"description": "Canvas shard 6.",
+"display_name": "Side Pedestal B",
+"id": "pfrag_6",
+"position": Vector3(2.2, 0, 0.4),
+"type": "table"
+}])
+puzzle_definition = SubResource("Resource_1e0y0")

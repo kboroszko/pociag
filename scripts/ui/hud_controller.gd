@@ -1,6 +1,6 @@
 class_name HUDController
 extends CanvasLayer
-## Manages the vintage Orient Express mobile HUD: objective card, 5-slot inventory,
+## Manages the vintage Orient Express mobile HUD: objective card, 6-slot inventory,
 ## virtual joystick, contextual interaction button, inspect modal, settings, and completion.
 
 signal virtual_move_changed(dir: Vector2)
@@ -13,6 +13,8 @@ signal hint_requested
 signal interact_requested
 signal inventory_selected(item_id: String)
 signal inspect_closed
+signal puzzle_modal_action(action_id: String, payload: Dictionary)
+signal puzzle_modal_closed
 
 @onready var safe_root: MarginContainer = $SafeRoot
 @onready var object_badge: HUDBadge = %ObjectBadge
@@ -52,6 +54,7 @@ signal inspect_closed
 @onready var complete_menu_btn: Button = %CompleteMenuButton
 
 var _toast_tween: Tween
+var puzzle_modal: PuzzleModal
 
 
 func _ready() -> void:
@@ -68,6 +71,20 @@ func _ready() -> void:
 	SaveManager.settings_changed.connect(_on_setting_changed)
 	_apply_safe_area_margins()
 	get_viewport().size_changed.connect(_apply_safe_area_margins)
+
+	puzzle_modal = PuzzleModal.new()
+	add_child(puzzle_modal)
+	puzzle_modal.action_triggered.connect(func(aid: String, payload: Dictionary) -> void: puzzle_modal_action.emit(aid, payload))
+	puzzle_modal.modal_closed.connect(func() -> void:
+		joystick.visible = bool(SaveManager.get_setting("virtual_joystick_enabled", true)) and not pause_overlay.visible and not complete_overlay.visible and not inspect_overlay.visible
+		puzzle_modal_closed.emit()
+	)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") and pause_overlay.visible and GameManager.current_state == GameManager.GameState.PAUSED:
+		get_viewport().set_input_as_handled()
+		resume_requested.emit()
 
 
 func _apply_safe_area_margins() -> void:
@@ -199,9 +216,35 @@ func set_inventory(items: Array[String], selected_item: String) -> void:
 
 
 func set_interact_prompt(show_prompt: bool, icon_kind: String = "hand", badge_screen_pos: Vector2 = Vector2.ZERO, show_badge: bool = false) -> void:
-	var allow: bool = show_prompt and not inspect_overlay.visible and not pause_overlay.visible and not complete_overlay.visible
+	var modal_open: bool = puzzle_modal != null and puzzle_modal.visible
+	var allow: bool = show_prompt and not inspect_overlay.visible and not pause_overlay.visible and not complete_overlay.visible and not modal_open
 	interact_button.set_context(allow, icon_kind)
 	object_badge.set_badge(allow and show_badge, icon_kind, badge_screen_pos)
+
+
+func show_puzzle_modal(cfg: Dictionary) -> void:
+	if _toast_tween != null and _toast_tween.is_valid():
+		_toast_tween.kill()
+	toast_panel.visible = false
+	interact_button.set_context(false)
+	object_badge.set_badge(false, "inspect", Vector2.ZERO)
+	joystick.visible = false
+	if puzzle_modal != null:
+		puzzle_modal.open_with_config(cfg)
+
+
+func update_puzzle_modal(cfg: Dictionary) -> void:
+	if puzzle_modal != null and puzzle_modal.visible:
+		puzzle_modal.update_config(cfg)
+
+
+func hide_puzzle_modal() -> void:
+	if puzzle_modal != null and puzzle_modal.visible:
+		puzzle_modal.close_modal()
+
+
+func is_puzzle_modal_open() -> bool:
+	return puzzle_modal != null and puzzle_modal.visible
 
 
 func show_inspect(title: String, description: String, art_id: String) -> void:
@@ -245,11 +288,12 @@ func show_level_complete(level_name: String, has_next: bool) -> void:
 		next_level_btn.disabled = false
 		next_level_btn.text = "Enter Next Carriage"
 	else:
-		complete_title.text = "End of the Line... For Now"
-		complete_subtitle.text = "You unlocked the Baggage Car and uncovered the train's first secrets."
+		complete_title.text = "End of the Line — Train Cleared!"
+		complete_subtitle.text = "You solved the Master Mechanism of %s and conquered the Nocturne Express!" % level_name
 		next_level_btn.visible = false
 	pause_overlay.visible = false
 	inspect_overlay.visible = false
+	hide_puzzle_modal()
 	joystick.visible = false
 	interact_button.set_context(false)
 	object_badge.set_badge(false, "inspect", Vector2.ZERO)

@@ -21,6 +21,7 @@ func _run_all() -> void:
 	_run_suite("PlayerMovement", TestPlayerMovement.run, t)
 	_run_suite("SaveSystem", TestSaveSystem.run, t)
 	await _run_carriage_progression_tests(t)
+	await _run_all_30_carriages_suite(t)
 
 	if FileAccess.file_exists("user://test_runner_save.json"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_runner_save.json"))
@@ -176,6 +177,13 @@ func _run_carriage_progression_tests(t: TestAssert) -> void:
 
 	var added: int = t.failures.size() - before
 	print("  [%s] CarriageProgression" % ["PASS" if added == 0 else "FAIL"])
+
+
+func _run_all_30_carriages_suite(t: TestAssert) -> void:
+	var before: int = t.failures.size()
+	await TestAllCarriages.run(get_tree(), t)
+	var added: int = t.failures.size() - before
+	print("  [%s] All30Carriages" % ["PASS" if added == 0 else "FAIL"])
 
 
 func _trigger_obj(world: GameWorld, obj_id: String) -> void:

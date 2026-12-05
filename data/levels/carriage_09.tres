@@ -1,0 +1,116 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_qqx6h"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_fhmyy"]
+
+[sub_resource type="Resource" id="Resource_xkxq6"]
+script = ExtResource("1_qqx6h")
+puzzle_id = "puzzle_carriage_09"
+objective_text = "Sort all 4 cargo crates onto their matching platforms."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Read the Cargo Manifest on the table to see which crate belongs on Platforms A-D.", "Grab each crate to read its Symbol, Number, and Weight, then push it onto the right platform.", "A=Star (10kg), B=Moon (#1), C=Sun, D=Anchor (25kg)."])
+
+[resource]
+script = ExtResource("2_fhmyy")
+level_id = "carriage_09"
+level_name = "Carriage 9 — The Storage Room"
+carriage_theme = "baggage"
+lighting_mood = "baggage_industrial"
+placed_objects = Array[Dictionary]([{
+"position": Vector3(-5, 0, -2.2),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "manifest",
+"description": "Platform Sorting Rules:
+• Platform A: Lightest Crate (10 kg)
+• Platform B: Crate Number 1
+• Platform C: Sun Symbol Crate
+• Platform D: Heaviest Crate (25 kg)",
+"display_name": "Cargo Manifest",
+"id": "cargo_manifest",
+"position": Vector3(-5, 0.59, -2.2),
+"prop_model": "newspaper",
+"rotation_y_deg": 8.0,
+"type": "story_prop"
+}, {
+"art_id": "crate",
+"badge_color": Color(0.95, 0.8, 0.25, 1),
+"description": "Symbol: STAR  |  Number: 2  |  Weight: 10 kg",
+"display_name": "Crate [STAR]",
+"id": "crate_star",
+"movable": true,
+"position": Vector3(-3.4, 0, -1.6),
+"scale": 0.84,
+"type": "crate_wood"
+}, {
+"art_id": "crate",
+"badge_color": Color(0.42, 0.72, 0.96, 1),
+"description": "Symbol: MOON  |  Number: 1  |  Weight: 15 kg",
+"display_name": "Crate [MOON]",
+"id": "crate_moon",
+"movable": true,
+"position": Vector3(-3.4, 0, 1.6),
+"scale": 0.88,
+"type": "crate_wood"
+}, {
+"art_id": "crate",
+"badge_color": Color(0.96, 0.45, 0.22, 1),
+"description": "Symbol: SUN   |  Number: 3  |  Weight: 20 kg",
+"display_name": "Crate [SUN]",
+"id": "crate_sun",
+"movable": true,
+"position": Vector3(-1, 0, -1.6),
+"scale": 0.92,
+"type": "crate_wood"
+}, {
+"art_id": "crate",
+"badge_color": Color(0.32, 0.78, 0.48, 1),
+"description": "Symbol: ANCHOR|  Number: 4  |  Weight: 25 kg",
+"display_name": "Crate [ANCHOR]",
+"id": "crate_anchor",
+"movable": true,
+"position": Vector3(-1, 0, 1.6),
+"scale": 0.98,
+"type": "crate_wood"
+}, {
+"art_id": "pressure_plate",
+"description": "Manifest Slot A: Lightest Crate (10 kg).",
+"display_name": "Platform A",
+"id": "plat_a",
+"pad_color": Color(0.95, 0.8, 0.25, 1),
+"position": Vector3(2.2, 0, -1.6),
+"type": "pressure_plate"
+}, {
+"art_id": "pressure_plate",
+"description": "Manifest Slot B: Number 1 Crate.",
+"display_name": "Platform B",
+"id": "plat_b",
+"pad_color": Color(0.42, 0.72, 0.96, 1),
+"position": Vector3(2.2, 0, 1.6),
+"type": "pressure_plate"
+}, {
+"art_id": "pressure_plate",
+"description": "Manifest Slot C: Sun Symbol Crate.",
+"display_name": "Platform C",
+"id": "plat_c",
+"pad_color": Color(0.96, 0.45, 0.22, 1),
+"position": Vector3(5, 0, -1.6),
+"type": "pressure_plate"
+}, {
+"art_id": "pressure_plate",
+"description": "Manifest Slot D: Heaviest Crate (25 kg).",
+"display_name": "Platform D",
+"id": "plat_d",
+"pad_color": Color(0.32, 0.78, 0.48, 1),
+"position": Vector3(5, 0, 1.6),
+"type": "pressure_plate"
+}])
+puzzle_definition = SubResource("Resource_xkxq6")

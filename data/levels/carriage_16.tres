@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_umuko"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_6uxjb"]
+
+[sub_resource type="Resource" id="Resource_y4jty"]
+script = ExtResource("1_umuko")
+puzzle_id = "puzzle_carriage_16"
+objective_text = "Sort laundry bundles, configure all 3 washers, and run them in order."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "basket_delicate",
+"interacted": false,
+"is_container": true,
+"pickup_item": "laundry_delicate",
+"pickup_name": "Silk Bundle"
+}, {
+"id": "basket_linen",
+"interacted": false,
+"is_container": true,
+"pickup_item": "laundry_linen",
+"pickup_name": "Linen Bundle"
+}, {
+"id": "basket_wool",
+"interacted": false,
+"is_container": true,
+"pickup_item": "laundry_wool",
+"pickup_name": "Wool Bundle"
+}, {
+"id": "washer_1",
+"unlocked": false
+}, {
+"id": "washer_2",
+"unlocked": false
+}, {
+"id": "washer_3",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Collect Silk, Linen, and Wool bundles from the three baskets.", "Read the Instruction Cards: 1st Cold/Low, 2nd Hot/High, 3rd Warm/Med.", "Start Washer 1, then Washer 2, then Washer 3 to eject the Laundry Key."])
+
+[resource]
+script = ExtResource("2_6uxjb")
+level_id = "carriage_16"
+level_name = "Carriage 16 — The Laundry Car"
+carriage_theme = "laundry"
+lighting_mood = "baggage_industrial"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "washer",
+"description": "Brass drum washer.",
+"display_name": "Washer 1 (Delicates)",
+"id": "washer_1",
+"position": Vector3(-3.6, 0, -2.2),
+"rotation_y_deg": 0.0,
+"type": "washer"
+}, {
+"art_id": "washer",
+"description": "Industrial steam drum washer.",
+"display_name": "Washer 2 (Heavy Linen)",
+"id": "washer_2",
+"position": Vector3(-0.2, 0, -2.2),
+"rotation_y_deg": 0.0,
+"type": "washer"
+}, {
+"art_id": "washer",
+"description": "Wool-cycle drum washer.",
+"display_name": "Washer 3 (Travel Wool)",
+"id": "washer_3",
+"position": Vector3(3.2, 0, -2.2),
+"rotation_y_deg": 0.0,
+"type": "washer"
+}, {
+"art_id": "laundry_delicate",
+"description": "Bundled silk evening scarves.",
+"display_name": "Silk Basket",
+"id": "basket_delicate",
+"position": Vector3(-4.8, 0, 2),
+"rotation_y_deg": 10.0,
+"type": "suitcase"
+}, {
+"art_id": "laundry_linen",
+"description": "Heavy white dining-car tablecloths.",
+"display_name": "Linen Hamper",
+"id": "basket_linen",
+"position": Vector3(-1.4, 0, 2),
+"rotation_y_deg": 0.0,
+"type": "crate_wood"
+}, {
+"art_id": "laundry_wool",
+"description": "Thick passenger wool coats.",
+"display_name": "Wool Trunk",
+"id": "basket_wool",
+"position": Vector3(2.2, 0, 2),
+"rotation_y_deg": -15.0,
+"type": "suitcase"
+}, {
+"position": Vector3(5.2, 0, 1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "note_clue",
+"description": "Run strictly in sequence:
+1st: Washer 1 (Silk) -> Cold / Low
+2nd: Washer 2 (Linen) -> Hot / High
+3rd: Washer 3 (Wool) -> Warm / Med",
+"display_name": "Laundry Instruction Cards",
+"id": "laundry_cards",
+"position": Vector3(5.2, 0.59, 1.9),
+"prop_model": "newspaper",
+"rotation_y_deg": 0.0,
+"type": "story_prop"
+}])
+puzzle_definition = SubResource("Resource_y4jty")

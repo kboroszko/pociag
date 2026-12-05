@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_h3xc4"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_7ouxa"]
+
+[sub_resource type="Resource" id="Resource_k78xc"]
+script = ExtResource("1_h3xc4")
+puzzle_id = "puzzle_carriage_12"
+objective_text = "Find the etched utensil clues and heat the exact mixture."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "heating_stove",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Inspect the Recipe Book and all kitchen utensils on the prep tables.", "Quantities: Water=3, Mint=2, Sugar=1, Cinnamon=4.", "Enter [3, 2, 1, 4] at the Steam Heating Stove and heat the mixture."])
+
+[resource]
+script = ExtResource("2_7ouxa")
+level_id = "carriage_12"
+level_name = "Carriage 12 — The Kitchen"
+carriage_theme = "kitchen"
+lighting_mood = "workshop_brass"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"position": Vector3(-4.2, 0, -1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "recipe",
+"description": "Steam Kettle Tonic:
+Measure Water, Mint, Sugar, and Cinnamon. Check the etched kitchen utensils for exact quantities!",
+"display_name": "Chef's Incomplete Recipe",
+"id": "recipe_book",
+"position": Vector3(-4.2, 0.59, -1.9),
+"prop_model": "newspaper",
+"rotation_y_deg": 10.0,
+"type": "story_prop"
+}, {
+"position": Vector3(-1.4, 0, -1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "coffee_cups",
+"description": "Etched along the bowl: 'Water = 3 cups'.",
+"display_name": "Copper Water Ladle",
+"id": "copper_ladle",
+"position": Vector3(-1.4, 0.59, -1.9),
+"prop_model": "coffee_cups",
+"rotation_y_deg": 0.0,
+"type": "story_prop"
+}, {
+"position": Vector3(-2.6, 0, 1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "heavy_weight",
+"description": "Stamped inside the rim: 'Mint = 2 leaves'.",
+"display_name": "Brass Herb Mortar",
+"id": "brass_mortar",
+"position": Vector3(-2.6, 0.59, 1.9),
+"prop_model": "heavy_weight",
+"rotation_y_deg": 0.0,
+"type": "story_prop"
+}, {
+"position": Vector3(1.6, 0, 1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "recipe",
+"description": "Etched on the scoop & tin:
+'Sugar = 1 spoon'  •  'Cinnamon = 4 pinches'",
+"display_name": "Sugar & Spice Rack",
+"id": "sugar_scoop",
+"position": Vector3(1.4, 0.59, 1.9),
+"prop_model": "ticket",
+"rotation_y_deg": 0.0,
+"type": "story_prop"
+}, {
+"art_id": "boiler",
+"description": "Mix ingredients in exact proportions to build exit-latch steam pressure.",
+"display_name": "Steam Heating Stove",
+"id": "heating_stove",
+"position": Vector3(4.2, 0, -2),
+"rotation_y_deg": 0.0,
+"type": "boiler"
+}])
+puzzle_definition = SubResource("Resource_k78xc")

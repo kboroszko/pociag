@@ -13,6 +13,7 @@ enum ActionType {
 	SELECT_ITEM,
 	USE_ITEM,
 	SET_FLAG,
+	SET_OBJECT_PROP,
 }
 
 var action_type: ActionType = ActionType.MOVE_PLAYER
@@ -100,4 +101,13 @@ static func set_flag(flag_key: String, value: Variant) -> PuzzleAction:
 	act.target_id = flag_key
 	act.metadata = {"value": value}
 	act.count_as_move = false
+	return act
+
+
+static func set_object_prop(obj_id: String, prop_key: String, value: Variant, increment_move: bool = false) -> PuzzleAction:
+	var act: PuzzleAction = PuzzleAction.new()
+	act.action_type = ActionType.SET_OBJECT_PROP
+	act.target_id = obj_id
+	act.metadata = {"key": prop_key, "value": value}
+	act.count_as_move = increment_move
 	return act

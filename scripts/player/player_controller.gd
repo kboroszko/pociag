@@ -27,6 +27,7 @@ var _input_locked: bool = false
 var _held_item_id: String = ""
 var _held_mesh_node: Node3D
 var _lantern_light: OmniLight3D
+var _last_emitted_xz: Vector2 = Vector2(INF, INF)
 
 var _grabbing_object: Node3D = null
 var _grab_face_target_xz: Vector2 = Vector2.ZERO
@@ -121,6 +122,11 @@ func reset_for_spawn(spawn_pos: Vector3, yaw_rad: float = 0.0) -> void:
 
 
 func set_held_item(item_id: String, prop_scene: PackedScene = null) -> void:
+	if item_id == _held_item_id:
+		var has_mesh: bool = _held_mesh_node != null and is_instance_valid(_held_mesh_node)
+		var wants_mesh: bool = not item_id.is_empty() and prop_scene != null
+		if has_mesh == wants_mesh:
+			return
 	_held_item_id = item_id
 	if _held_mesh_node != null and is_instance_valid(_held_mesh_node):
 		_held_mesh_node.queue_free()
@@ -166,7 +172,7 @@ func set_grab_target(target: Node3D) -> void:
 	if _grabbing_object != null:
 		var solid: StaticBody3D = _grabbing_object.find_child("SolidBody", false, false) as StaticBody3D
 		if solid != null:
-			solid.collision_layer = 0
+			solid.collision_layer = 2
 	if anim_controller != null:
 		anim_controller.set_pushing(target != null)
 	if target != null and visual_root != null:
@@ -247,18 +253,6 @@ func _physics_process(delta: float) -> void:
 	var effective_speed: float = max_speed * 0.62 if is_grabbing() else max_speed
 
 	if is_grabbing():
-		# While pushing/pulling, drive movement via push_move_requested so GameWorld/Carriage
-		# validates coupled collision of player + grabbed crate/trolley cleanly!
-		var desired_vel: Vector2 = compute_next_horizontal_velocity(
-			Vector2.ZERO,
-			input_vec,
-			_forward_xz,
-			_right_xz,
-			effective_speed,
-			acceleration,
-			deceleration,
-			delta
-		)
 		if input_vec.length_squared() > 0.01:
 			var dir_3d: Vector3 = (_right_xz * input_vec.x) + (-_forward_xz * input_vec.y)
 			var delta_xz: Vector2 = Vector2(dir_3d.x, dir_3d.z).normalized() * effective_speed * delta
@@ -272,7 +266,7 @@ func _physics_process(delta: float) -> void:
 			var to_obj: Vector2 = Vector2(_grabbing_object.global_position.x - global_position.x, _grabbing_object.global_position.z - global_position.z)
 			if to_obj.length_squared() > 0.001:
 				visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(to_obj.x, to_obj.y), minf(1.0, turn_speed * delta))
-		position_updated.emit(Vector2(position.x, position.z))
+		_emit_pos_if_changed()
 		return
 
 	var current_xz: Vector2 = Vector2(velocity.x, velocity.z)
@@ -329,7 +323,14 @@ func _physics_process(delta: float) -> void:
 	if anim_controller != null:
 		anim_controller.update_animation(delta, horiz_speed / maxf(0.1, max_speed))
 
-	position_updated.emit(Vector2(position.x, position.z))
+	_emit_pos_if_changed()
+
+
+func _emit_pos_if_changed() -> void:
+	var cur_xz := Vector2(position.x, position.z)
+	if cur_xz.distance_squared_to(_last_emitted_xz) > 0.0001:
+		_last_emitted_xz = cur_xz
+		position_updated.emit(cur_xz)
 
 
 func _on_footstep() -> void:

@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_jbm0s"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_s0s4c"]
+
+[sub_resource type="Resource" id="Resource_rpfm0"]
+script = ExtResource("1_jbm0s")
+puzzle_id = "puzzle_carriage_30"
+objective_text = "Activate all 6 sections of the Central Master Mechanism."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "master_core",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Read the Master Plaque near the entrance for all 6 subsystem specifications.", "Solve each of the 6 stations around the Central Master Mechanism.", "Once all 6 conduits glow gold, step through the Final Door!"])
+
+[resource]
+script = ExtResource("2_s0s4c")
+level_id = "carriage_30"
+level_name = "Carriage 30 — The Final Carriage"
+carriage_theme = "finale"
+lighting_mood = "finale_royal"
+placed_objects = Array[Dictionary]([{
+"art_id": "orrery",
+"description": "Six interconnected subsystems power the final locomotive seal.",
+"display_name": "Central Master Mechanism",
+"id": "master_core",
+"position": Vector3(0, 0, 0.4),
+"type": "master_core"
+}, {
+"art_id": "gear",
+"description": "Align the Master Gear Train.",
+"display_name": "Section I: Master Gears",
+"id": "station_gears",
+"position": Vector3(-4.2, 0, -2.15),
+"type": "machine"
+}, {
+"art_id": "fuse_box",
+"description": "Route the Core Electrical Bus.",
+"display_name": "Section II: Core Circuit",
+"id": "station_circuit",
+"position": Vector3(0, 0, -2.35),
+"type": "generator"
+}, {
+"art_id": "fountain",
+"description": "Target pressure: 7 bar and 6 bar.",
+"display_name": "Section III: Hydraulic Valves",
+"id": "station_valves",
+"position": Vector3(4.2, 0, -2.15),
+"type": "valve"
+}, {
+"art_id": "clock",
+"description": "Synchronize Midnight & Dawn.",
+"display_name": "Section IV: Twin Chronometers",
+"id": "station_clocks",
+"position": Vector3(-4.6, 0, 2.05),
+"rotation_y_deg": 25.0,
+"type": "clock"
+}, {
+"art_id": "heavy_weight",
+"description": "Balance both pans at 35 kg.",
+"display_name": "Section V: Counterweight Scales",
+"id": "station_weights",
+"position": Vector3(3.4, 0, 1.95),
+"rotation_y_deg": -25.0,
+"type": "control_panel"
+}, {
+"art_id": "cabinet",
+"description": "Seal the Royal Express Crest.",
+"display_name": "Section VI: Express Crest",
+"id": "station_crest",
+"position": Vector3(5.6, 0, -2.35),
+"rotation_y_deg": 0.0,
+"type": "cabinet"
+}, {
+"position": Vector3(-6, 0, -2.1),
+"type": "table"
+}, {
+"art_id": "note_clue",
+"description": "Activate all 6 subsystems:
+I Gears [2,4,3] • II HV->CORE/GND->SHIELD/SIG->LOCK
+III Valves [2,2] • IV Clocks 12:00 & 06:00
+V Scales 35kg/35kg • VI Crest CRWN-STAR-KEY-SUN",
+"display_name": "Grand Express Master Plaque",
+"id": "master_plaque",
+"position": Vector3(-6, 0.59, -2.1),
+"prop_model": "blueprint",
+"type": "story_prop"
+}])
+puzzle_definition = SubResource("Resource_rpfm0")

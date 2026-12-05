@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_hilmf"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_b20c3"]
+
+[sub_resource type="Resource" id="Resource_q7pdy"]
+script = ExtResource("1_hilmf")
+puzzle_id = "puzzle_carriage_19"
+objective_text = "Collect all 6 shredded fragments, reconstruct the pages, and unlock the terminal."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"clue_bit": "Page 1 Top",
+"id": "frag_1",
+"interacted": false
+}, {
+"clue_bit": "Page 1 Digit 8",
+"id": "frag_2",
+"interacted": false
+}, {
+"clue_bit": "Page 2 Digit 4",
+"id": "frag_3",
+"interacted": false
+}, {
+"clue_bit": "Page 2 Digit 2",
+"id": "frag_4",
+"interacted": false
+}, {
+"clue_bit": "Page 3 Seal",
+"id": "frag_5",
+"interacted": false
+}, {
+"clue_bit": "Page 3 Digit 6",
+"id": "frag_6",
+"interacted": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Search all 6 filing racks, cabinets, satchel, sofa, and shredder bin for fragments.", "Reconstruct the 3 pages at the center Evidence Table to reveal code 8426.", "Enter 8426 into the Archive Security Terminal."])
+
+[resource]
+script = ExtResource("2_b20c3")
+level_id = "carriage_19"
+level_name = "Carriage 19 — The Archive"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "menu_clue",
+"description": "Page 1 Fragment.",
+"display_name": "Filing Rack A",
+"id": "frag_1",
+"position": Vector3(-4.8, 0, -2.6),
+"type": "bookshelf"
+}, {
+"art_id": "menu_clue",
+"description": "Page 1 Margin.",
+"display_name": "Filing Rack B",
+"id": "frag_2",
+"position": Vector3(-2, 0, -2.6),
+"type": "bookshelf"
+}, {
+"art_id": "menu_clue",
+"description": "Page 2 Fragment.",
+"display_name": "Ledger Cabinet",
+"id": "frag_3",
+"position": Vector3(1.4, 0, -2.5),
+"type": "cabinet"
+}, {
+"art_id": "menu_clue",
+"description": "Page 2 Strip.",
+"display_name": "Archive Satchel",
+"id": "frag_4",
+"position": Vector3(-4.6, 0, 2),
+"type": "suitcase"
+}, {
+"art_id": "menu_clue",
+"description": "Page 3 Seal Fragment.",
+"display_name": "Reading Sofa",
+"id": "frag_5",
+"position": Vector3(-1.2, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"art_id": "menu_clue",
+"description": "Page 3 Corner.",
+"display_name": "Shredder Bin",
+"id": "frag_6",
+"position": Vector3(2.2, 0, 2),
+"type": "crate_wood"
+}, {
+"art_id": "menu_clue",
+"description": "Assemble all 6 shredded document fragments here.",
+"display_name": "Evidence Reconstruction Table",
+"id": "evidence_table",
+"position": Vector3(0, 0, -0.3),
+"type": "table"
+}, {
+"art_id": "fuse_box",
+"description": "Enter the 4-digit override code from the reconstructed document.",
+"display_name": "Archive Security Terminal",
+"id": "archive_terminal",
+"position": Vector3(5, 0, -2),
+"type": "control_panel"
+}])
+puzzle_definition = SubResource("Resource_q7pdy")

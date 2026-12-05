@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_cdagd"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_na1im"]
+
+[sub_resource type="Resource" id="Resource_t8wxj"]
+script = ExtResource("1_cdagd")
+puzzle_id = "puzzle_carriage_08"
+objective_text = "Find missing clock hands, repair all 4 clocks, and synchronize them."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "clock_drawer",
+"interacted": false,
+"is_container": true,
+"pickup_item": "clock_hand",
+"pickup_name": "Brass Clock Hand"
+}, {
+"id": "clock_sofa",
+"interacted": false,
+"is_container": true,
+"pickup_item": "clock_hand_2",
+"pickup_name": "Second Clock Hand"
+}, {
+"id": "clock_1",
+"repaired": true
+}, {
+"id": "clock_2",
+"needs_hand": true,
+"repaired": false
+}, {
+"id": "clock_3",
+"repaired": true
+}, {
+"id": "clock_4",
+"needs_hand": true,
+"repaired": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Check the Watchmaker's Case and behind the velvet sofa for two missing Clock Hands.", "Select each Clock Hand to repair Clock II and Clock IV.", "Set the clocks to 03:00, 06:00, 09:00, and 12:00."])
+
+[resource]
+script = ExtResource("2_na1im")
+level_id = "carriage_08"
+level_name = "Carriage 8 — The Clockmaker"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "clock",
+"description": "A tall mahogany grandfather clock with intact hands.",
+"display_name": "Clock I",
+"id": "clock_1",
+"position": Vector3(-4, 0, -2.45),
+"rotation_y_deg": 0.0,
+"type": "clock"
+}, {
+"art_id": "clock",
+"description": "The hour hand is missing from the brass spindle.",
+"display_name": "Clock II (Broken)",
+"id": "clock_2",
+"position": Vector3(-1.3, 0, -2.45),
+"rotation_y_deg": 0.0,
+"type": "clock"
+}, {
+"art_id": "clock",
+"description": "A polished brass regulator clock.",
+"display_name": "Clock III",
+"id": "clock_3",
+"position": Vector3(1.5, 0, -2.45),
+"rotation_y_deg": 0.0,
+"type": "clock"
+}, {
+"art_id": "clock",
+"description": "Missing its brass clock hand; a small keyhole sits below its pendulum.",
+"display_name": "Clock IV (Broken)",
+"id": "clock_4",
+"position": Vector3(4.2, 0, -2.45),
+"rotation_y_deg": 0.0,
+"type": "clock"
+}, {
+"position": Vector3(-3.6, 0, 1.9),
+"rotation_y_deg": 0.0,
+"type": "table"
+}, {
+"art_id": "note_clue",
+"description": "Synchronize the Four Chronometers in Quarter-Day Harmony:
+• Clock I -> 03:00
+• Clock II -> 06:00
+• Clock III -> 09:00
+• Clock IV -> 12:00",
+"display_name": "Clockmaker's Note",
+"id": "clockmaker_note",
+"position": Vector3(-3.6, 0.59, 1.9),
+"prop_model": "newspaper",
+"rotation_y_deg": 12.0,
+"type": "story_prop"
+}, {
+"art_id": "clock_hand",
+"description": "Velvet tray holding spare brass hands.",
+"display_name": "Watchmaker's Case",
+"id": "clock_drawer",
+"position": Vector3(-0.2, 0, 2),
+"rotation_y_deg": -15.0,
+"type": "suitcase"
+}, {
+"art_id": "clock_hand",
+"description": "Tucked behind the velvet cushion was a spare brass Clock Hand.",
+"display_name": "Clockmaker's Sofa",
+"id": "clock_sofa",
+"position": Vector3(3.4, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}])
+puzzle_definition = SubResource("Resource_t8wxj")

@@ -83,10 +83,9 @@ func has_next_level(level_id: String) -> bool:
 
 
 func get_next_level_id(level_id: String) -> String:
-	var keys: Array = GameConstants.LEVEL_CATALOG.keys()
-	var idx: int = keys.find(level_id)
-	if idx >= 0 and idx + 1 < keys.size():
-		return str(keys[idx + 1])
+	var idx: int = GameConstants.CARRIAGE_ORDER.find(level_id)
+	if idx >= 0 and idx + 1 < GameConstants.CARRIAGE_ORDER.size():
+		return GameConstants.CARRIAGE_ORDER[idx + 1]
 	return ""
 
 

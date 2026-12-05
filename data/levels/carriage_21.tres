@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_8253p"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_q4onr"]
+
+[sub_resource type="Resource" id="Resource_rakju"]
+script = ExtResource("1_8253p")
+puzzle_id = "puzzle_carriage_21"
+objective_text = "Find all 5 letter blocks, print the ticket, and enter its code at the exit."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"id": "block_1",
+"interacted": false,
+"letter": "S"
+}, {
+"id": "block_2",
+"interacted": false,
+"letter": "T"
+}, {
+"id": "block_3",
+"interacted": false,
+"letter": "E"
+}, {
+"id": "block_4",
+"interacted": false,
+"letter": "A"
+}, {
+"id": "block_5",
+"interacted": false,
+"letter": "M"
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Collect all 5 letter blocks (S, T, E, A, M) around the printing room.", "Arrange S-T-E-A-M in the Printing Press to print the ticket (code 5821).", "Enter 5821 on the Exit Door keypad."])
+
+[resource]
+script = ExtResource("2_q4onr")
+level_id = "carriage_21"
+level_name = "Carriage 21 — The Printing Room"
+carriage_theme = "workshop"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "ticket",
+"description": "Arrange the 5 brass letter blocks in the chase to print the Express Ticket.",
+"display_name": "Express Printing Press",
+"id": "printing_press",
+"position": Vector3(0.2, 0, -1.8),
+"type": "printing_press"
+}, {
+"position": Vector3(-4.2, 0, -2),
+"type": "table"
+}, {
+"art_id": "newspaper",
+"description": "Headline missing 5-letter word:
+'POWERED BY _ _ _ _ _'
+Sketched beside the margin is a boiling locomotive kettle.",
+"display_name": "Printer's Proof Sheet",
+"id": "proof_sheet",
+"position": Vector3(-4.2, 0.59, -2),
+"prop_model": "newspaper",
+"type": "story_prop"
+}, {
+"art_id": "ticket",
+"description": "Found Block S.",
+"display_name": "Type Tray 1",
+"id": "block_1",
+"position": Vector3(-5, 0, 2),
+"type": "suitcase"
+}, {
+"art_id": "ticket",
+"description": "Found Block T.",
+"display_name": "Lead Type Cabinet",
+"id": "block_2",
+"position": Vector3(4.2, 0, -2.5),
+"type": "cabinet"
+}, {
+"art_id": "ticket",
+"description": "Found Block E.",
+"display_name": "Ink Crate",
+"id": "block_3",
+"position": Vector3(-2, 0, 2),
+"type": "crate_wood"
+}, {
+"art_id": "ticket",
+"description": "Found Block A.",
+"display_name": "Typesetter's Bench",
+"id": "block_4",
+"position": Vector3(1.2, 0, 2.2),
+"rotation_y_deg": 180.0,
+"type": "velvet_sofa"
+}, {
+"art_id": "ticket",
+"description": "Found Block M.",
+"display_name": "Binding Table",
+"id": "block_5",
+"position": Vector3(4.6, 0, 1.9),
+"type": "table"
+}])
+puzzle_definition = SubResource("Resource_rakju")

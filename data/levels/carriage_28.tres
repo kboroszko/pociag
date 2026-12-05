@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_thx0m"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_nr1h1"]
+
+[sub_resource type="Resource" id="Resource_la3mb"]
+script = ExtResource("1_thx0m")
+puzzle_id = "puzzle_carriage_28"
+objective_text = "Mount the Splitting Lens and align mirrors to hit both light sensors."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+initial_objects = Array[Dictionary]([{
+"collected": false,
+"direct_pickup": "splitting_lens",
+"id": "lens_pedestal",
+"pickup_name": "Splitting Lens"
+}, {
+"id": "mirror_console",
+"unlocked": false
+}, {
+"id": "exit_door",
+"unlocked": false
+}])
+hints = Array[String](["Pick up the Crystal Splitting Lens from the front-left table.", "Open the Optical Mirror Alignment Board and tap (1,1) to insert the Lens.", "Rotate mirrors so both GOAL sensors light up: Lens \\, (2,1) /, (2,0) /, (1,3) \\."])
+
+[resource]
+script = ExtResource("2_nr1h1")
+level_id = "carriage_28"
+level_name = "Carriage 28 — The Mirror Carriage"
+carriage_theme = "mirror_hall"
+lighting_mood = "observatory_starlight"
+player_spawn = Vector3(-6, 0, 0)
+placed_objects = Array[Dictionary]([{
+"art_id": "mirror_laser",
+"description": "Mount the Splitting Lens and aim mirrors so beams hit both exit sensors simultaneously.",
+"display_name": "Optical Mirror Alignment Board",
+"id": "mirror_console",
+"position": Vector3(-4.2, 0, -2),
+"type": "control_panel"
+}, {
+"art_id": "mirror",
+"description": "Polished silvered optical mirror.",
+"display_name": "Mirror Stand A",
+"id": "mir_1",
+"position": Vector3(-1.6, 0, -1.2),
+"type": "mirror_stand"
+}, {
+"art_id": "mirror",
+"description": "Polished upper-corridor mirror.",
+"display_name": "Mirror Stand B",
+"id": "mir_2",
+"position": Vector3(1.6, 0, -1.8),
+"type": "mirror_stand"
+}, {
+"art_id": "mirror",
+"description": "Polished lower-corridor mirror.",
+"display_name": "Mirror Stand C",
+"id": "mir_3",
+"position": Vector3(1.6, 0, 1.4),
+"type": "mirror_stand"
+}, {
+"position": Vector3(-4, 0, 2),
+"type": "table"
+}, {
+"art_id": "splitting_lens",
+"description": "Splits a beam straight forward and 90 degrees sideways.",
+"display_name": "Crystal Splitting Lens",
+"id": "lens_pedestal",
+"position": Vector3(-4, 0.59, 2),
+"prop_model": "splitting_lens",
+"type": "story_prop"
+}, {
+"art_id": "crate",
+"description": "Blocks direct straight beams — reflect around it!",
+"display_name": "Optical Pillar",
+"id": "pillar_obs",
+"position": Vector3(4.2, 0, -0.2),
+"type": "crate_heavy"
+}, {
+"position": Vector3(5.6, 0, 2),
+"type": "table"
+}, {
+"position": Vector3(5.6, 0.59, 2),
+"type": "lamp"
+}])
+puzzle_definition = SubResource("Resource_la3mb")
