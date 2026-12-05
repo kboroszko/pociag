@@ -49,6 +49,8 @@ var _track_pool: Array[Node3D] = []
 var _chunk_pool: Array[Dictionary] = []
 var _mg_pool: Array[Dictionary] = []
 var _bg_pool: Array[Node3D] = []
+var _prev_carriage: Node3D
+var _next_carriage: Node3D
 var _is_built: bool = false
 var _chunks_spawned: int = 0
 var _mg_spawned: int = 0
@@ -59,6 +61,7 @@ func _ready() -> void:
 	_rng.seed = 202612
 	if not _is_built:
 		build_world()
+	configure_for_level(GameManager.current_level_id)
 
 
 func build_world() -> void:
@@ -67,18 +70,38 @@ func build_world() -> void:
 	_is_built = true
 
 	_build_track_pool()
-	_build_next_carriage()
+	_build_coupled_carriages()
 	_build_chunk_pool()
 	_build_midground_hills()
 	_build_far_ridge_and_moon()
 
 
-func _build_next_carriage() -> void:
-	var next_car: Node3D = SCENE_NEXT_CARRIAGE.instantiate() as Node3D
-	next_car.name = "CoupledNextCarriage"
-	next_car.position = Vector3(8.15, 0.0, 0.0)
-	_prepare_exterior_node(next_car)
-	add_child(next_car)
+func configure_for_level(level_id: String) -> void:
+	if not _is_built:
+		build_world()
+	# Carriage 1 is the rear-most carriage (only next carriage ahead);
+	# Carriage 2 & 3 have coupled carriages both behind and ahead.
+	var has_prev: bool = (level_id != "carriage_01")
+	var has_next: bool = true
+	if _prev_carriage != null:
+		_prev_carriage.visible = has_prev
+	if _next_carriage != null:
+		_next_carriage.visible = has_next
+
+
+func _build_coupled_carriages() -> void:
+	_prev_carriage = SCENE_NEXT_CARRIAGE.instantiate() as Node3D
+	_prev_carriage.name = "CoupledPrevCarriage"
+	_prev_carriage.position = Vector3(-8.15, 0.0, 0.0)
+	_prev_carriage.rotation.y = PI
+	_prepare_exterior_node(_prev_carriage)
+	add_child(_prev_carriage)
+
+	_next_carriage = SCENE_NEXT_CARRIAGE.instantiate() as Node3D
+	_next_carriage.name = "CoupledNextCarriage"
+	_next_carriage.position = Vector3(8.15, 0.0, 0.0)
+	_prepare_exterior_node(_next_carriage)
+	add_child(_next_carriage)
 
 
 func _process(delta: float) -> void:

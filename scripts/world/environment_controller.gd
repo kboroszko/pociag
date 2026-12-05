@@ -123,3 +123,8 @@ func apply_mood(mood: String) -> void:
 				fill_light.light_energy = 0.22
 			_exterior_moon.light_energy = 0.44
 			_exterior_fill.light_energy = 0.20
+
+
+func configure_for_level(level_id: String) -> void:
+	if countryside != null:
+		countryside.configure_for_level(level_id)

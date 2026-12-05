@@ -89,6 +89,7 @@ func _load_active_level() -> void:
 				trunk_root.add_child(uni)
 
 	environment_controller.apply_mood(_level_def.lighting_mood)
+	environment_controller.configure_for_level(_level_def.level_id)
 
 	if _level_def.carriage_theme in ["luxury", "dark_luxury", "baggage"]:
 		player.set_walk_bounds(_level_def.walk_bounds)
