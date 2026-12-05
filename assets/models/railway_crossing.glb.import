@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cxe2k8rt5pjwa"
-path="res://.godot/imported/cloud_cluster.glb-094f61f889e4686169c7a310e94b72c9.scn"
+uid="uid://dabxunpxt77y2"
+path="res://.godot/imported/railway_crossing.glb-39c56074f14bcae6b6137fc01e7434a5.scn"
 
 [deps]
 
-source_file="res://assets/models/cloud_cluster.glb"
-dest_files=["res://.godot/imported/cloud_cluster.glb-094f61f889e4686169c7a310e94b72c9.scn"]
+source_file="res://assets/models/railway_crossing.glb"
+dest_files=["res://.godot/imported/railway_crossing.glb-39c56074f14bcae6b6137fc01e7434a5.scn"]
 
 [params]
 

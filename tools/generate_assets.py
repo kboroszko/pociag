@@ -47,13 +47,8 @@ EXPECTED_MODELS = [
     "prop_conductor_uniform.glb",
     "rail_track_segment.glb",
     "terrain_fg_chunk.glb",
-    "telegraph_pole.glb",
     "bush_cluster.glb",
-    "midground_hills.glb",
-    "farm_field_patch.glb",
-    "barn.glb",
-    "mountain_range.glb",
-    "cloud_cluster.glb",
+    "railway_crossing.glb",
 ]
 
 
