@@ -59,14 +59,14 @@ static func _c04() -> void:
 
 static func _c05() -> void:
 	make_level("carriage_05", "Carriage 5 — The Dining Car", "dining", "luxury_warm", Vector3(-6.0, 0.0, 0.0), [
-		{"type": "dining_table", "id": "table_1", "position": Vector3(-3.8, 0, -1.75), "rotation_y_deg": 0.0, "display_name": "Window Bistro Table", "description": "Porcelain Soup Tureen — neatly engraved under the rim is the digit: 3.", "art_id": "coffee_cups"},
-		{"type": "dining_table", "id": "table_2", "position": Vector3(-0.6, 0, -1.75), "rotation_y_deg": 0.0, "display_name": "Chandelier Table", "description": "Crystal Wine Carafe — crimson neck tag reads: Reserve No. 7.", "art_id": "ticket"},
-		{"type": "dining_table", "id": "table_3", "position": Vector3(-2.8, 0, 1.8), "rotation_y_deg": 0.0, "display_name": "Aisle Dining Table", "description": "Silver Bread Basket — stamped into the silver base is the digit: 9.", "art_id": "coffee_cups"},
-		{"type": "dining_table", "id": "table_4", "position": Vector3(1.6, 0, 1.8), "rotation_y_deg": 0.0, "display_name": "Corner Brass Table", "description": "Gilt Tart Plate — painted beneath the sugar glaze is the digit: 1.", "art_id": "coffee_cups"},
-		{"type": "table", "position": Vector3(3.0, 0, -1.9), "rotation_y_deg": 0.0},
-		{"type": "story_prop", "id": "dinner_menu", "prop_model": "newspaper", "position": Vector3(3.0, 0.59, -1.9), "rotation_y_deg": 10.0, "display_name": "Grand Express Dinner Menu", "description": "Tonight's Four-Course Order:\nI. Soup Tureen\nII. Vintage Wine\nIII. Silver Bread\nIV. Porcelain Tart", "art_id": "menu_clue"},
-		{"type": "cabinet", "id": "locked_cabinet", "position": Vector3(5.6, 0, -2.5), "rotation_y_deg": 0.0, "display_name": "Combination Brass Cabinet", "description": "A 4-digit brass dial lock secures the conductor's key inside.", "art_id": "cabinet"},
-		{"type": "velvet_sofa", "position": Vector3(5.0, 0, 2.2), "rotation_y_deg": 180.0},
+		{"type": "cabinet", "id": "locked_cabinet", "position": Vector3(-5.5, 0, -2.35), "rotation_y_deg": 18.0, "display_name": "Combination Brass Cabinet", "description": "A 4-digit brass dial lock secures the conductor's key inside.", "art_id": "cabinet"},
+		{"type": "dining_table", "id": "table_1", "position": Vector3(-3.0, 0, -1.55), "rotation_y_deg": 0.0, "display_name": "Window Bistro Table", "description": "Porcelain Soup Tureen — neatly engraved under the rim is the digit: 3.", "art_id": "coffee_cups"},
+		{"type": "dining_table", "id": "table_2", "position": Vector3(0.6, 0, -1.75), "rotation_y_deg": 0.0, "display_name": "Chandelier Table", "description": "Crystal Wine Carafe — crimson neck tag reads: Reserve No. 7.", "art_id": "ticket"},
+		{"type": "dining_table", "id": "table_3", "position": Vector3(-2.6, 0, 1.8), "rotation_y_deg": 0.0, "display_name": "Aisle Dining Table", "description": "Silver Bread Basket — stamped into the silver base is the digit: 9.", "art_id": "coffee_cups"},
+		{"type": "dining_table", "id": "table_4", "position": Vector3(2.2, 0, 1.8), "rotation_y_deg": 0.0, "display_name": "Corner Brass Table", "description": "Gilt Tart Plate — painted beneath the sugar glaze is the digit: 1.", "art_id": "coffee_cups"},
+		{"type": "velvet_sofa", "position": Vector3(4.6, 0, -2.35), "rotation_y_deg": 0.0},
+		{"type": "table", "position": Vector3(5.2, 0, 1.9), "rotation_y_deg": 0.0},
+		{"type": "story_prop", "id": "dinner_menu", "prop_model": "newspaper", "position": Vector3(5.2, 0.59, 1.9), "rotation_y_deg": -10.0, "display_name": "Grand Express Dinner Menu", "description": "Tonight's Four-Course Order:\nI. Soup Tureen\nII. Vintage Wine\nIII. Silver Bread\nIV. Porcelain Tart", "art_id": "menu_clue"},
 	], [
 		{"id": "locked_cabinet", "unlocked": false},
 		{"id": "exit_door", "unlocked": false},
@@ -103,11 +103,11 @@ static func _c07() -> void:
 	make_level("carriage_07", "Carriage 7 — The Workshop", "workshop", "workshop_brass", Vector3(-6.0, 0.0, 0.0), [
 		{"type": "suitcase", "id": "drawer_small", "position": Vector3(-4.8, 0, -2.1), "rotation_y_deg": 10.0, "display_name": "Precision Drawer", "description": "Padded velvet slots. You took the Small Gear.", "art_id": "gear_small"},
 		{"type": "crate_wood", "id": "toolbox_med", "position": Vector3(-1.4, 0, 2.0), "rotation_y_deg": 0.0, "display_name": "Machinist's Chest", "description": "Oily rags and calipers. You took the Medium Gear.", "art_id": "gear_medium"},
-		{"type": "cabinet", "id": "cabinet_large", "position": Vector3(2.8, 0, -2.5), "rotation_y_deg": 0.0, "display_name": "Workshop Tool Cabinet", "description": "Heavy iron shelves. You took the Large Gear.", "art_id": "gear_large"},
+		{"type": "cabinet", "id": "cabinet_large", "position": Vector3(-6.35, 0, 1.80), "rotation_y_deg": 90.0, "display_name": "Workshop Tool Cabinet", "description": "Heavy iron shelves. You took the Large Gear.", "art_id": "gear_large"},
 		{"type": "machine", "id": "workshop_machine", "position": Vector3(-0.6, 0, -2.0), "rotation_y_deg": 0.0, "display_name": "Broken Hoist Machine", "description": "Three exposed gear shafts (Small, Medium, Large) power the overhead crane.", "art_id": "gear"},
 		{"type": "crate_heavy", "id": "blocking_cargo", "position": Vector3(6.85, 0, 0.0), "rotation_y_deg": 0.0, "display_name": "Jammed Iron Freight", "description": "Too heavy to push by hand — only the workshop crane can haul it aside.", "art_id": "crate"},
-		{"type": "table", "position": Vector3(-4.2, 0, 1.9), "rotation_y_deg": 0.0},
-		{"type": "lamp", "position": Vector3(-4.2, 0.59, 1.9), "rotation_y_deg": 0.0},
+		{"type": "table", "position": Vector3(3.4, 0, -2.0), "rotation_y_deg": 0.0},
+		{"type": "lamp", "position": Vector3(3.4, 0.59, -2.0), "rotation_y_deg": 0.0},
 		{"type": "velvet_sofa", "position": Vector3(3.4, 0, 2.2), "rotation_y_deg": 180.0},
 	], [
 		{"id": "drawer_small", "interacted": false, "is_container": true, "pickup_item": "gear_small", "pickup_name": "Small Gear"},
@@ -193,14 +193,14 @@ static func _c10() -> void:
 
 static func _c11() -> void:
 	make_level("carriage_11", "Carriage 11 — The Library", "library", "library_amber", Vector3(-6.0, 0.0, 0.0), [
-		{"type": "bookshelf", "id": "shelf_1", "position": Vector3(-4.6, 0, -2.65), "rotation_y_deg": 0.0, "display_name": "Oak Folio Shelf", "description": "Gilt Spine Symbol: CRWN (1899 — Royal Atlas).", "art_id": "bookshelf"},
-		{"type": "bookshelf", "id": "shelf_2", "position": Vector3(-2.0, 0, -2.65), "rotation_y_deg": 0.0, "display_name": "Brass Archive Shelf", "description": "Gilt Spine Symbol: COMP (1883 — Maiden Express Log).", "art_id": "bookshelf"},
-		{"type": "bookshelf", "id": "shelf_3", "position": Vector3(0.6, 0, -2.65), "rotation_y_deg": 0.0, "display_name": "Velvet Alcove Shelf", "description": "Gilt Spine Symbol: LANT (1904 — Midnight Signals).", "art_id": "bookshelf"},
+		{"type": "bookshelf", "id": "shelf_1", "position": Vector3(-5.2, 0, -2.65), "rotation_y_deg": 0.0, "display_name": "Oak Folio Shelf", "description": "Gilt Spine Symbol: CRWN (1899 — Royal Atlas).", "art_id": "bookshelf"},
+		{"type": "bookshelf", "id": "shelf_2", "position": Vector3(-2.6, 0, -2.65), "rotation_y_deg": 0.0, "display_name": "Brass Archive Shelf", "description": "Gilt Spine Symbol: COMP (1883 — Maiden Express Log).", "art_id": "bookshelf"},
+		{"type": "cabinet", "id": "library_cabinet", "position": Vector3(0.0, 0, -2.60), "rotation_y_deg": 0.0, "display_name": "Five-Symbol Rare Cabinet", "description": "Requires a 5-symbol sequence from the bookshelves.", "art_id": "cabinet"},
+		{"type": "bookshelf", "id": "shelf_3", "position": Vector3(4.6, 0, -2.65), "rotation_y_deg": 0.0, "display_name": "Velvet Alcove Shelf", "description": "Gilt Spine Symbol: LANT (1904 — Midnight Signals).", "art_id": "bookshelf"},
 		{"type": "bookshelf", "id": "shelf_4", "position": Vector3(-3.6, 0, 2.35), "rotation_y_deg": 180.0, "display_name": "Aisle Reading Shelf", "description": "Gilt Spine Symbol: OWL (1891 — Winter Studies).", "art_id": "bookshelf"},
 		{"type": "bookshelf", "id": "shelf_5", "position": Vector3(0.8, 0, 2.35), "rotation_y_deg": 180.0, "display_name": "Corner Study Shelf", "description": "Gilt Spine Symbol: ROSE (1912 — Final Memoir).", "art_id": "bookshelf"},
-		{"type": "table", "position": Vector3(3.4, 0, 1.9), "rotation_y_deg": 0.0},
-		{"type": "story_prop", "id": "librarian_note", "prop_model": "newspaper", "position": Vector3(3.4, 0.59, 1.9), "rotation_y_deg": -10.0, "display_name": "Librarian's Ledger", "description": "Arrange the 5 gilt spine symbols strictly by Publication Year (Oldest -> Newest):\n1883 -> 1891 -> 1899 -> 1904 -> 1912", "art_id": "note_clue"},
-		{"type": "cabinet", "id": "library_cabinet", "position": Vector3(5.4, 0, -2.55), "rotation_y_deg": 0.0, "display_name": "Five-Symbol Rare Cabinet", "description": "Requires a 5-symbol sequence from the bookshelves.", "art_id": "cabinet"},
+		{"type": "table", "position": Vector3(3.6, 0, 1.9), "rotation_y_deg": 0.0},
+		{"type": "story_prop", "id": "librarian_note", "prop_model": "newspaper", "position": Vector3(3.6, 0.59, 1.9), "rotation_y_deg": -10.0, "display_name": "Librarian's Ledger", "description": "Arrange the 5 gilt spine symbols strictly by Publication Year (Oldest -> Newest):\n1883 -> 1891 -> 1899 -> 1904 -> 1912", "art_id": "note_clue"},
 	], [
 		{"id": "library_cabinet", "unlocked": false},
 		{"id": "exit_door", "unlocked": false},
@@ -255,10 +255,10 @@ static func _c13() -> void:
 
 static func _c14() -> void:
 	make_level("carriage_14", "Carriage 14 — The Music Room", "music", "luxury_warm", Vector3(-6.0, 0.0, 0.0), [
-		{"type": "piano", "id": "piano", "position": Vector3(0.0, 0, -2.1), "rotation_y_deg": 0.0, "display_name": "Grand Parlor Piano", "description": "Plays 7 crisp notes. A hidden lock sits behind the music desk.", "art_id": "piano"},
-		{"type": "table", "position": Vector3(-4.2, 0, -1.9), "rotation_y_deg": 0.0},
-		{"type": "story_prop", "id": "music_sheet", "prop_model": "newspaper", "position": Vector3(-4.2, 0.59, -1.9), "rotation_y_deg": 8.0, "display_name": "Incomplete Music Sheet", "description": "5-Note Motif Symbols:\n[STAR] - [CRESCENT] - [SUN] - [LYRE] - [CRESCENT]\nFind each symbol's note on the instruments around the parlor.", "art_id": "music_sheet"},
-		{"type": "cabinet", "id": "violin_case", "position": Vector3(4.6, 0, -2.5), "rotation_y_deg": 0.0, "display_name": "Violin Display", "description": "Inlaid ivory tag: [STAR] = Note C.", "art_id": "piano"},
+		{"type": "piano", "id": "piano", "position": Vector3(0.2, 0, -2.1), "rotation_y_deg": 0.0, "display_name": "Grand Parlor Piano", "description": "Plays 7 crisp notes. A hidden lock sits behind the music desk.", "art_id": "piano"},
+		{"type": "cabinet", "id": "violin_case", "position": Vector3(-6.25, 0, -2.0), "rotation_y_deg": 90.0, "display_name": "Violin Display", "description": "Inlaid ivory tag: [STAR] = Note C.", "art_id": "piano"},
+		{"type": "table", "position": Vector3(4.4, 0, -2.0), "rotation_y_deg": 0.0},
+		{"type": "story_prop", "id": "music_sheet", "prop_model": "newspaper", "position": Vector3(4.4, 0.59, -2.0), "rotation_y_deg": -8.0, "display_name": "Incomplete Music Sheet", "description": "5-Note Motif Symbols:\n[STAR] - [CRESCENT] - [SUN] - [LYRE] - [CRESCENT]\nFind each symbol's note on the instruments around the parlor.", "art_id": "music_sheet"},
 		{"type": "table", "position": Vector3(-3.8, 0, 1.9), "rotation_y_deg": 0.0},
 		{"type": "story_prop", "id": "metronome", "prop_model": "wristwatch", "position": Vector3(-3.8, 0.59, 1.9), "rotation_y_deg": 0.0, "display_name": "Brass Metronome", "description": "Engraved pendulum weight: [CRESCENT] = Note E.", "art_id": "piano"},
 		{"type": "velvet_sofa", "id": "trumpet_sofa", "position": Vector3(0.4, 0, 2.2), "rotation_y_deg": 180.0, "display_name": "Horn Stand", "description": "Brass plaque: [SUN] = Note G.", "art_id": "piano"},

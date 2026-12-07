@@ -495,3 +495,78 @@ static func _test_regressions(tree: SceneTree, ws: PackedScene, t: TestAssert) -
 	t.check(absf(w3.player.position.x - heavy2.position.x) >= 0.70, "Reg: Push/pull prevents player from walking inside heavy crate")
 	w3.player.clear_grab_target()
 	await _cleanup(tree, w3)
+
+	# 3. No completion modal when advancing to next carriage; loading bar exists
+	t.check(SceneManager.get_loading_bar() != null, "Nav: SceneManager provides ProgressBar loading bar")
+	GameManager.clear_all_snapshots()
+	SaveManager.reset_save()
+	var w1: GameWorld = await _spawn(tree, ws, "carriage_01")
+	_trig(w1, "suitcase_3")
+	_trig(w1, "loose_panel")
+	_trig(w1, "exit_door")
+	t.eq(w1.hud.complete_overlay.visible, false, "Nav: No modal with buttons shown when moving to next carriage")
+	w1._save_current_snapshot()
+	await _cleanup(tree, w1)
+
+	# 4. Back-and-forth traversal & state preservation between visited carriages
+	SaveManager.mark_level_visited("carriage_02")
+	var w2: GameWorld = await _spawn(tree, ws, "carriage_02")
+	t.check(GameManager.can_enter_previous_level("carriage_02"), "Nav: Can return from Carriage 2 to visited Carriage 1")
+	t.eq(CarriageLogic.get_context_icon("carriage_02", w2._objects_by_id["entrance_door"] as InteractableObject, w2.puzzle_controller.state, w2._extra_refs), "hand", "Nav: Entrance door shows hand icon for visited previous carriage")
+	t.eq(w2.hud.prev_carriage_btn.visible, true, "Nav: HUD < button visible for visited previous carriage")
+	t.eq(w2.hud.next_carriage_btn.visible, false, "Nav: HUD > button hidden when next carriage not yet visited")
+	_trig(w2, "suitcase_c2_2")
+	t.check(w2.puzzle_controller.state.has_item("fuse"), "Nav: Carriage 2 state updated before going back")
+	w2._save_current_snapshot()
+	await _cleanup(tree, w2)
+
+	# Simulate returning to Carriage 1 from Exit side
+	GameManager._spawn_from_exit = true
+	GameManager._entered_via_traversal = true
+	var w1_back: GameWorld = await _spawn(tree, ws, "carriage_01")
+	t.check(w1_back.player.position.x > 5.0, "Nav: Returning backwards spawns player near East exit door")
+	t.check(bool(w1_back.puzzle_controller.state.get_object("exit_door").get("unlocked", false)), "Nav: Carriage 1 exit door stays unlocked on return")
+	t.eq(w1_back.hud.next_carriage_btn.visible, true, "Nav: HUD > button visible when Carriage 2 was already visited")
+	await _cleanup(tree, w1_back)
+
+	# Return forward to Carriage 2 and confirm progress preserved
+	GameManager._spawn_from_exit = false
+	GameManager._entered_via_traversal = true
+	var w2_back: GameWorld = await _spawn(tree, ws, "carriage_02")
+	t.check(w2_back.puzzle_controller.state.has_item("fuse"), "Nav: Carriage 2 preserves picked-up fuse after round-trip")
+	await _cleanup(tree, w2_back)
+
+	# 4b. Edge cases: returning to completed c07 without snapshot & c23 thaw visual
+	GameManager.clear_carriage_snapshot("carriage_07")
+	SaveManager.mark_level_completed("carriage_07")
+	GameManager._spawn_from_exit = true
+	GameManager._entered_via_traversal = true
+	var w7_back: GameWorld = await _spawn(tree, ws, "carriage_07")
+	var bc_node: Node3D = (w7_back._objects_by_id["blocking_cargo"] as InteractableObject).get_parent() as Node3D
+	t.check(bc_node.position.z < -1.0, "Nav: Completed C7 without snapshot moves blocking_cargo clear of East spawn")
+	t.check(Vector2(w7_back.player.position.x, w7_back.player.position.z).distance_to(Vector2(bc_node.position.x, bc_node.position.z)) > 1.2, "Nav: C7 East return spawn clear of blocking_cargo")
+	await _cleanup(tree, w7_back)
+
+	GameManager.clear_carriage_snapshot("carriage_23")
+	SaveManager.mark_level_completed("carriage_23")
+	GameManager._spawn_from_exit = true
+	GameManager._entered_via_traversal = true
+	var w23_back: GameWorld = await _spawn(tree, ws, "carriage_23")
+	var ice_node: Node3D = w23_back._extra_refs.get("frozen_lock_ice") as Node3D
+	t.check(ice_node != null and not ice_node.visible, "Nav: Completed C23 keeps frozen_lock_ice hidden on return")
+	await _cleanup(tree, w23_back)
+
+	# 5. Variation checks: cupboards not all in the same spot & profiles vary
+	var cab_positions: Dictionary = {}
+	var layout_signatures: Dictionary = {}
+	for cid: String in GameConstants.CARRIAGE_ORDER:
+		var ldef: LevelDefinition = LevelLoader.load_level_resource(cid)
+		var c_num: int = CarriageVariations.parse_carriage_number(cid)
+		var prof: Dictionary = CarriageVariations.get_profile(c_num, ldef.carriage_theme)
+		layout_signatures["%s|%s|%s" % [prof["floor_style"], prof["carpet_style"], prof["window_layout"]]] = true
+		for obj_d: Dictionary in ldef.placed_objects:
+			if str(obj_d.get("type", "")) == "cabinet":
+				var p: Vector3 = obj_d.get("position", Vector3.ZERO)
+				cab_positions["%.1f,%.1f,%.0f" % [p.x, p.z, float(obj_d.get("rotation_y_deg", 0.0))]] = true
+	t.check(cab_positions.size() >= 10, "Variations: Cupboards placed in >=10 distinct positions/orientations (got %d)" % cab_positions.size())
+	t.check(layout_signatures.size() >= 12, "Variations: Carriages use >=12 distinct architectural floor/carpet/window combinations (got %d)" % layout_signatures.size())

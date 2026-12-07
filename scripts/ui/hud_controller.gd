@@ -15,11 +15,15 @@ signal inventory_selected(item_id: String)
 signal inspect_closed
 signal puzzle_modal_action(action_id: String, payload: Dictionary)
 signal puzzle_modal_closed
+signal prev_carriage_requested
+signal next_carriage_requested
 
 @onready var safe_root: MarginContainer = $SafeRoot
 @onready var object_badge: HUDBadge = %ObjectBadge
 @onready var top_card: PanelContainer = %TopCard
 @onready var level_name_label: Label = %LevelNameLabel
+@onready var prev_carriage_btn: Button = %PrevCarriageButton
+@onready var next_carriage_btn: Button = %NextCarriageButton
 @onready var objective_label: Label = %ObjectiveLabel
 @onready var hint_button: Button = %HintButton
 @onready var pause_button: Button = %PauseButton
@@ -133,6 +137,8 @@ func _apply_styles() -> void:
 	UIThemeHelper.style_button(next_level_btn, "primary")
 	UIThemeHelper.style_button(replay_btn, "secondary")
 	UIThemeHelper.style_button(complete_menu_btn, "neutral")
+	UIThemeHelper.style_button(prev_carriage_btn, "neutral", 6)
+	UIThemeHelper.style_button(next_carriage_btn, "neutral", 6)
 
 
 func _connect_signals() -> void:
@@ -150,6 +156,14 @@ func _connect_signals() -> void:
 	hint_button.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
 		hint_requested.emit()
+	)
+	prev_carriage_btn.pressed.connect(func() -> void:
+		AudioManager.play_ui_click()
+		prev_carriage_requested.emit()
+	)
+	next_carriage_btn.pressed.connect(func() -> void:
+		AudioManager.play_ui_click()
+		next_carriage_requested.emit()
 	)
 	inspect_close_btn.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
@@ -205,6 +219,15 @@ func _on_setting_changed(key: String, value: Variant) -> void:
 func set_level_info(level_name: String, objective_text: String) -> void:
 	level_name_label.text = level_name
 	objective_label.text = objective_text
+
+
+func set_carriage_nav(can_prev: bool, can_next: bool) -> void:
+	if prev_carriage_btn != null:
+		prev_carriage_btn.visible = can_prev
+		prev_carriage_btn.disabled = not can_prev
+	if next_carriage_btn != null:
+		next_carriage_btn.visible = can_next
+		next_carriage_btn.disabled = not can_next
 
 
 func set_objective(objective_text: String) -> void:

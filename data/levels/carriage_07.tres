@@ -66,8 +66,8 @@ placed_objects = Array[Dictionary]([{
 "description": "Heavy iron shelves. You took the Large Gear.",
 "display_name": "Workshop Tool Cabinet",
 "id": "cabinet_large",
-"position": Vector3(2.8, 0, -2.5),
-"rotation_y_deg": 0.0,
+"position": Vector3(-6.35, 0, 1.8),
+"rotation_y_deg": 90.0,
 "type": "cabinet"
 }, {
 "art_id": "gear",
@@ -86,11 +86,11 @@ placed_objects = Array[Dictionary]([{
 "rotation_y_deg": 0.0,
 "type": "crate_heavy"
 }, {
-"position": Vector3(-4.2, 0, 1.9),
+"position": Vector3(3.4, 0, -2),
 "rotation_y_deg": 0.0,
 "type": "table"
 }, {
-"position": Vector3(-4.2, 0.59, 1.9),
+"position": Vector3(3.4, 0.59, -2),
 "rotation_y_deg": 0.0,
 "type": "lamp"
 }, {

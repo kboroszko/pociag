@@ -71,10 +71,11 @@ placed_objects = Array[Dictionary]([{
 "description": "Requires 3 symbols ordered Dawn -> Noon -> Midnight.",
 "display_name": "Hidden Gallery Display",
 "id": "gallery_vault",
-"position": Vector3(5.6, 0, -2.5),
+"position": Vector3(-6.25, 0, 1.85),
+"rotation_y_deg": 90.0,
 "type": "cabinet"
 }, {
-"position": Vector3(-4.6, 0, 1.9),
+"position": Vector3(-4.2, 0, 1.9),
 "type": "table"
 }, {
 "art_id": "note_clue",
@@ -82,7 +83,7 @@ placed_objects = Array[Dictionary]([{
 Painting III (Dawn), Painting I (Noon), Painting II (Midnight).",
 "display_name": "Curator's Exhibition Plaque",
 "id": "curator_plaque",
-"position": Vector3(-4.6, 0.59, 1.9),
+"position": Vector3(-4.2, 0.59, 1.9),
 "prop_model": "newspaper",
 "type": "story_prop"
 }, {
@@ -90,14 +91,14 @@ Painting III (Dawn), Painting I (Noon), Painting II (Midnight).",
 "description": "Canvas shard 1.",
 "display_name": "Curator Case",
 "id": "pfrag_1",
-"position": Vector3(-5.2, 0, -2.1),
+"position": Vector3(-5.4, 0, -2.1),
 "type": "suitcase"
 }, {
 "art_id": "photo_frame",
 "description": "Canvas shard 2.",
 "display_name": "Velvet Bench 1",
 "id": "pfrag_2",
-"position": Vector3(-1.8, 0, 2.2),
+"position": Vector3(-1.4, 0, 2.2),
 "rotation_y_deg": 180.0,
 "type": "velvet_sofa"
 }, {
@@ -105,7 +106,7 @@ Painting III (Dawn), Painting I (Noon), Painting II (Midnight).",
 "description": "Canvas shard 3.",
 "display_name": "Velvet Bench 2",
 "id": "pfrag_3",
-"position": Vector3(1.6, 0, 2.2),
+"position": Vector3(2, 0, 2.2),
 "rotation_y_deg": 180.0,
 "type": "velvet_sofa"
 }, {
@@ -113,7 +114,7 @@ Painting III (Dawn), Painting I (Noon), Painting II (Midnight).",
 "description": "Canvas shard 4.",
 "display_name": "Art Crate A",
 "id": "pfrag_4",
-"position": Vector3(4.2, 0, 2),
+"position": Vector3(5.2, 0, -2.1),
 "type": "crate_wood"
 }, {
 "art_id": "photo_frame",

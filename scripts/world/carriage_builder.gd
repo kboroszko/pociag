@@ -263,10 +263,11 @@ static func _add_static_box_collider(parent: Node3D, size: Vector3, pos: Vector3
 
 static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Dictionary:
 	var theme: String = level_def.carriage_theme
+	var c_num: int = CarriageVariations.parse_carriage_number(level_def.level_id)
+	var profile: Dictionary = CarriageVariations.get_profile(c_num, theme)
 	var pal: Dictionary = THEME_PALETTES.get(theme, THEME_PALETTES["luxury"]) as Dictionary
 	var is_dark: bool = bool(pal.get("dark", false))
 	var win_style: String = str(pal.get("win", "curtains"))
-	var is_industrial: bool = (win_style == "bars" or win_style == "frosted")
 
 	var shell := Node3D.new()
 	shell.name = "CarriageShell"
@@ -276,27 +277,15 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 	var mat_wall: StandardMaterial3D = _make_mat(pal["wall"], 0.72)
 	var mat_wall_dark: StandardMaterial3D = _make_mat(pal["wall_dark"], 0.65, float(pal.get("metal", 0.0)))
 	var mat_trim: StandardMaterial3D = _make_mat(pal["trim"], 0.50, 0.65)
-	var mat_carpet: StandardMaterial3D = _make_mat(pal["carpet"], 0.90)
 	var mat_accent: StandardMaterial3D = _make_mat(pal["accent"], 0.84)
 	var mat_curtain: StandardMaterial3D = _make_mat(pal["curtain"], 0.88)
 	var win_tint: Color = Color(0.54, 0.78, 0.94, 0.58) if win_style == "frosted" else Color(0.12, 0.20, 0.36, 0.45)
 	var mat_win_glass: StandardMaterial3D = _make_mat(win_tint, 0.12, 0.0, Color(0.08, 0.14, 0.28), 0.35, 0.48)
 	var mat_iron: StandardMaterial3D = _make_mat(Color(0.14, 0.15, 0.18), 0.55, 0.7)
 
-	# 1. Floor + Floor Collider
+	# 1. Floor + Floor Collider + Per-Carriage Floor/Carpet Pattern
 	_add_box_mesh(shell, "Floor", Vector3(CARRIAGE_LENGTH, 0.24, CARRIAGE_WIDTH), Vector3(0.0, -0.12, 0.0), mat_floor, true)
-
-	# Runner / Carpet styled per carriage theme
-	if not is_industrial:
-		_add_box_mesh(shell, "CarpetMain", Vector3(13.8, 0.02, 2.55), Vector3(0.0, 0.012, 0.0), mat_carpet)
-		_add_box_mesh(shell, "CarpetBorderN", Vector3(14.0, 0.018, 2.75), Vector3(0.0, 0.008, 0.0), mat_accent)
-		for idx: int in range(-5, 6, 2):
-			var motif := _add_box_mesh(shell, "CarpetMotif_%d" % idx, Vector3(0.42, 0.022, 0.42), Vector3(float(idx) * 1.1, 0.015, 0.0), mat_accent)
-			motif.rotation.y = PI * 0.25
-	else:
-		_add_box_mesh(shell, "IndustrialRunner", Vector3(14.6, 0.018, 1.95), Vector3(0.0, 0.010, 0.0), mat_carpet)
-		for rx: float in [-5.5, -2.0, 1.5, 5.0]:
-			_add_box_mesh(shell, "DeckRib_%d" % int(rx * 10), Vector3(0.14, 0.014, CARRIAGE_WIDTH - 0.5), Vector3(rx, 0.006, 0.0), mat_wall_dark)
+	CarriageVariations.build_floor_pattern(shell, profile, pal)
 
 	# 2. Underframe, Exterior Rail Sleepers & Track Rails
 	_add_box_mesh(shell, "ChassisBeam", Vector3(CARRIAGE_LENGTH + 0.6, 0.34, CARRIAGE_WIDTH + 0.3), Vector3(0.0, -0.42, 0.0), mat_iron)
@@ -305,53 +294,13 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 	for rz: float in [-1.9, 1.9]:
 		_add_box_mesh(shell, "TrackRail_%d" % int(rz * 10), Vector3(24.0, 0.08, 0.14), Vector3(0.0, -0.90, rz), mat_iron)
 
-	# 3. Back Wall (z = -3.28) with 4 panoramic window bays + ceiling cornice ribs
-	var back_z: float = -3.28
-	_add_box_mesh(shell, "BackWallLower", Vector3(CARRIAGE_LENGTH, 1.02, 0.18), Vector3(0.0, 0.51, back_z), mat_wall, true)
-	_add_box_mesh(shell, "BackWallDado", Vector3(CARRIAGE_LENGTH, 0.08, 0.22), Vector3(0.0, 1.04, back_z), mat_trim)
-	_add_box_mesh(shell, "BackWallHeader", Vector3(CARRIAGE_LENGTH, 0.48, 0.20), Vector3(0.0, 2.61, back_z), mat_wall_dark)
-	_add_box_mesh(shell, "CeilingCornice", Vector3(CARRIAGE_LENGTH, 0.14, 0.42), Vector3(0.0, 2.86, back_z + 0.14), mat_trim)
-
-	var pillar_xs: Array[float] = [-7.65, -3.6, 0.0, 3.6, 7.65]
-	var pillar_ws: Array[float] = [0.95, 1.4, 1.4, 1.4, 0.95]
-	for i: int in range(pillar_xs.size()):
-		_add_box_mesh(shell, "BackPillar_%d" % i, Vector3(pillar_ws[i], 1.35, 0.20), Vector3(pillar_xs[i], 1.72, back_z), mat_wall)
-		_add_box_mesh(shell, "BackPillarTrim_%d" % i, Vector3(pillar_ws[i] * 0.8, 1.15, 0.23), Vector3(pillar_xs[i], 1.72, back_z + 0.01), mat_wall_dark)
-	for rx_i: int in range(4):
-		var rx_pos: float = [-7.65, -1.8, 1.8, 7.65][rx_i]
-		_add_box_mesh(shell, "RoofArchRib_%d" % rx_i, Vector3(0.18, 0.12, 0.36), Vector3(rx_pos, 2.82, back_z + 0.20), mat_trim)
-
-	var window_centers: Array[float] = [-5.4, -1.8, 1.8, 5.4]
-	var window_nodes: Array[Node3D] = []
-	for w_idx: int in range(window_centers.size()):
-		var wx: float = window_centers[w_idx]
-		var win_group := Node3D.new()
-		win_group.name = "WindowBay_%d" % w_idx
-		win_group.position = Vector3(wx, 1.72, back_z)
-		shell.add_child(win_group)
-		window_nodes.append(win_group)
-
-		_add_box_mesh(win_group, "WindowGlass", Vector3(2.18, 1.24, 0.05), Vector3.ZERO, mat_win_glass)
-		_add_box_mesh(win_group, "WindowSill", Vector3(2.30, 0.08, 0.26), Vector3(0.0, -0.65, 0.04), mat_trim)
-		match win_style:
-			"bars":
-				for bx: float in [-0.65, 0.0, 0.65]:
-					_add_box_mesh(win_group, "Bar_%d" % int(bx * 10), Vector3(0.06, 1.24, 0.06), Vector3(bx, 0.0, 0.06), mat_iron)
-			"frosted":
-				_add_box_mesh(win_group, "FrostCrossH", Vector3(2.16, 0.06, 0.06), Vector3(0.0, 0.0, 0.04), mat_trim)
-				_add_box_mesh(win_group, "FrostCrossV", Vector3(0.06, 1.22, 0.06), Vector3(0.0, 0.0, 0.04), mat_trim)
-			"botanical":
-				_add_box_mesh(win_group, "BotLattice1", Vector3(2.16, 0.05, 0.05), Vector3(0.0, 0.25, 0.04), mat_trim)
-				_add_box_mesh(win_group, "BotLattice2", Vector3(0.05, 1.22, 0.05), Vector3(-0.55, 0.0, 0.04), mat_trim)
-				_add_box_mesh(win_group, "BotLattice3", Vector3(0.05, 1.22, 0.05), Vector3(0.55, 0.0, 0.04), mat_trim)
-			"starry":
-				_add_box_mesh(win_group, "CurtainL", Vector3(0.32, 1.34, 0.14), Vector3(-0.95, -0.02, 0.10), mat_curtain)
-				_add_box_mesh(win_group, "CurtainR", Vector3(0.32, 1.34, 0.14), Vector3(0.95, -0.02, 0.10), mat_curtain)
-				_add_box_mesh(win_group, "CurtainPelmet", Vector3(2.32, 0.14, 0.16), Vector3(0.0, 0.64, 0.10), mat_trim)
-			_:
-				_add_box_mesh(win_group, "CurtainL", Vector3(0.36, 1.34, 0.14), Vector3(-0.95, -0.02, 0.10), mat_curtain)
-				_add_box_mesh(win_group, "CurtainR", Vector3(0.36, 1.34, 0.14), Vector3(0.95, -0.02, 0.10), mat_curtain)
-				_add_box_mesh(win_group, "CurtainPelmet", Vector3(2.32, 0.14, 0.16), Vector3(0.0, 0.64, 0.10), mat_curtain)
+	# 3. Back Wall, Wainscoting, Windows & Overhead Structure (varied per carriage)
+	var wall_res: Dictionary = CarriageVariations.build_back_wall_and_windows(
+		shell, profile, pal, win_style, mat_wall, mat_wall_dark, mat_trim, mat_curtain, mat_win_glass, mat_iron
+	)
+	var window_nodes: Array[Node3D] = wall_res["window_nodes"] as Array[Node3D]
+	var sconce_xs: Array = wall_res["sconce_xs"] as Array
+	var pillars: Array = wall_res["pillars"] as Array
 
 	# 4. End Walls (Left x=-8.1, Right x=+8.1) with door cutaways (shadow-free so SunLight illuminates Exit Door)
 	for side: int in [-1, 1]:
@@ -368,31 +317,11 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 	_add_box_mesh(shell, "FrontCutawayWall", Vector3(CARRIAGE_LENGTH, 0.36, 0.18), Vector3(0.0, 0.18, 3.24), mat_wall_dark, true)
 	_add_box_mesh(shell, "FrontCutawayBrass", Vector3(CARRIAGE_LENGTH, 0.06, 0.22), Vector3(0.0, 0.37, 3.24), mat_trim)
 
-	# 6. Wall Sconce Lamps & Lights
+	# 6. Wall Sconce Lamps & Lights + Small Architectural Features
 	var carriage_lights: Array[Light3D] = []
 	var lamp_bulbs: Array[MeshInstance3D] = []
-	var lamp_col: Color = pal.get("lamp_col", Color(1.0, 0.84, 0.52))
-	var sconce_xs: Array[float] = [-3.6, 0.0, 3.6]
-	for idx: int in range(sconce_xs.size()):
-		var sx: float = sconce_xs[idx]
-		if idx == 1 and level_def.level_id == "carriage_01":
-			continue
-		var sconce_pos := Vector3(sx, 1.98, -3.12)
-		_add_box_mesh(shell, "SconceMount_%d" % idx, Vector3(0.14, 0.24, 0.10), sconce_pos, mat_trim)
-		var bulb_mat := _make_mat(lamp_col, 0.3, 0.0, lamp_col, 0.0 if is_dark else 1.5)
-		var bulb := _add_box_mesh(shell, "SconceBulb_%d" % idx, Vector3(0.18, 0.20, 0.16), sconce_pos + Vector3(0.0, 0.12, 0.08), bulb_mat)
-		lamp_bulbs.append(bulb)
-
-		var omni := OmniLight3D.new()
-		omni.name = "SconceLight_%d" % idx
-		omni.position = sconce_pos + Vector3(0.0, 0.05, 1.35)
-		omni.light_color = lamp_col
-		omni.light_energy = 0.0 if is_dark else 1.35
-		omni.omni_range = 7.2
-		omni.omni_attenuation = 1.25
-		omni.shadow_enabled = false
-		shell.add_child(omni)
-		carriage_lights.append(omni)
+	CarriageVariations.build_sconces(shell, level_def, profile, pal, is_dark, mat_trim, mat_iron, sconce_xs, carriage_lights, lamp_bulbs)
+	CarriageVariations.build_small_features(shell, level_def, profile, pal, pillars, sconce_xs, mat_wall_dark, mat_trim, mat_iron, mat_accent)
 
 	if is_dark:
 		for ex: float in [-7.2, 7.2]:
@@ -415,12 +344,19 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 	shell.add_child(entrance_door)
 	var ent_inter := InteractableObject.new()
 	ent_inter.object_id = "entrance_door"
-	ent_inter.display_name = "Entrance Door"
-	ent_inter.description = "The heavy mahogany door behind you is bolted shut. The only way is forward."
+	var prev_id: String = GameManager.get_previous_level_id(level_def.level_id)
+	if GameManager.can_enter_previous_level(level_def.level_id) and not prev_id.is_empty():
+		var prev_title: String = str(GameConstants.CARRIAGE_TITLES.get(prev_id, prev_id))
+		ent_inter.display_name = "Previous Carriage"
+		ent_inter.description = "Step back into %s." % prev_title
+		ent_inter.default_action_kind = "hand"
+	else:
+		ent_inter.display_name = "Entrance Door"
+		ent_inter.description = "The heavy mahogany door behind you is bolted shut. The only way is forward."
+		ent_inter.default_action_kind = "inspect"
 	ent_inter.art_id = "door"
 	ent_inter.interaction_radius = 1.8
 	ent_inter.badge_height = 1.6
-	ent_inter.default_action_kind = "inspect"
 	entrance_door.add_child(ent_inter)
 	_add_static_box_collider(entrance_door, Vector3(1.3, 2.3, 0.45), Vector3(0.0, 1.15, 0.0))
 
@@ -455,7 +391,7 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 	# 9. Spawn Carriage-Specific Objects
 	var static_obstacles: Array[Dictionary] = []
 	for obj_def: Dictionary in level_def.placed_objects:
-		var built_node: Node3D = _spawn_placed_object(obj_def, shell, is_dark, carriage_lights, lamp_bulbs, extra_refs)
+		var built_node: Node3D = _spawn_placed_object(obj_def, shell, is_dark, carriage_lights, lamp_bulbs, extra_refs, c_num, theme, pal)
 		if built_node != null:
 			for child: Node in built_node.get_children():
 				if child is InteractableObject:
@@ -514,7 +450,10 @@ static func _spawn_placed_object(
 	is_dark: bool,
 	carriage_lights: Array[Light3D],
 	_lamp_bulbs: Array[MeshInstance3D],
-	extra_refs: Dictionary
+	extra_refs: Dictionary,
+	c_num: int = 1,
+	theme: String = "luxury",
+	pal: Dictionary = {}
 ) -> Node3D:
 	var kind: String = str(obj_def.get("type", ""))
 	var obj_id: String = str(obj_def.get("id", ""))
@@ -546,6 +485,8 @@ static func _spawn_placed_object(
 
 		"cabinet":
 			_spawn_glb_fixture(root, SCENE_CABINET, "CabinetModel", Vector3(1.26, 1.9, 0.64), Vector3(0.0, 0.95, 0.0), obj_def, 2.0, 1.95, "inspect")
+			if not pal.is_empty():
+				CarriageVariations.decorate_cabinet(root, c_num, theme, pal)
 
 		"suitcase":
 			_spawn_glb_fixture(root, SCENE_SUITCASE, "SuitcaseModel", Vector3(0.75, 0.45, 0.48), Vector3(0.0, 0.22, 0.0), obj_def, 1.75, 0.9, "hand")

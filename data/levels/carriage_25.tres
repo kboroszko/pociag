@@ -35,7 +35,7 @@ placed_objects = Array[Dictionary]([{
 "position": Vector3(0.4, 0, -2),
 "type": "lab_bench"
 }, {
-"position": Vector3(-4.2, 0, -2),
+"position": Vector3(4.6, 0, -2),
 "type": "table"
 }, {
 "art_id": "notebook",
@@ -46,7 +46,7 @@ placed_objects = Array[Dictionary]([{
 Never add Crimson Salt!",
 "display_name": "Chemist's Lab Notebook",
 "id": "lab_notebook",
-"position": Vector3(-4.2, 0.59, -2),
+"position": Vector3(4.6, 0.59, -2),
 "prop_model": "blueprint",
 "type": "story_prop"
 }, {
@@ -87,7 +87,8 @@ Never add Crimson Salt!",
 "description": "Sealed glass vials of Crimson Salt sit labeled 'VOLATILE'.",
 "display_name": "Reagent Locker",
 "id": "chem_cab",
-"position": Vector3(4.8, 0, -2.5),
+"position": Vector3(-6.3, 0, -1.95),
+"rotation_y_deg": 90.0,
 "type": "cabinet"
 }])
 puzzle_definition = SubResource("Resource_lh4uv")

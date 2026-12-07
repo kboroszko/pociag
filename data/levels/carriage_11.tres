@@ -32,7 +32,7 @@ placed_objects = Array[Dictionary]([{
 "description": "Gilt Spine Symbol: CRWN (1899 — Royal Atlas).",
 "display_name": "Oak Folio Shelf",
 "id": "shelf_1",
-"position": Vector3(-4.6, 0, -2.65),
+"position": Vector3(-5.2, 0, -2.65),
 "rotation_y_deg": 0.0,
 "type": "bookshelf"
 }, {
@@ -40,15 +40,23 @@ placed_objects = Array[Dictionary]([{
 "description": "Gilt Spine Symbol: COMP (1883 — Maiden Express Log).",
 "display_name": "Brass Archive Shelf",
 "id": "shelf_2",
-"position": Vector3(-2, 0, -2.65),
+"position": Vector3(-2.6, 0, -2.65),
 "rotation_y_deg": 0.0,
 "type": "bookshelf"
+}, {
+"art_id": "cabinet",
+"description": "Requires a 5-symbol sequence from the bookshelves.",
+"display_name": "Five-Symbol Rare Cabinet",
+"id": "library_cabinet",
+"position": Vector3(0, 0, -2.6),
+"rotation_y_deg": 0.0,
+"type": "cabinet"
 }, {
 "art_id": "bookshelf",
 "description": "Gilt Spine Symbol: LANT (1904 — Midnight Signals).",
 "display_name": "Velvet Alcove Shelf",
 "id": "shelf_3",
-"position": Vector3(0.6, 0, -2.65),
+"position": Vector3(4.6, 0, -2.65),
 "rotation_y_deg": 0.0,
 "type": "bookshelf"
 }, {
@@ -68,7 +76,7 @@ placed_objects = Array[Dictionary]([{
 "rotation_y_deg": 180.0,
 "type": "bookshelf"
 }, {
-"position": Vector3(3.4, 0, 1.9),
+"position": Vector3(3.6, 0, 1.9),
 "rotation_y_deg": 0.0,
 "type": "table"
 }, {
@@ -77,17 +85,9 @@ placed_objects = Array[Dictionary]([{
 1883 -> 1891 -> 1899 -> 1904 -> 1912",
 "display_name": "Librarian's Ledger",
 "id": "librarian_note",
-"position": Vector3(3.4, 0.59, 1.9),
+"position": Vector3(3.6, 0.59, 1.9),
 "prop_model": "newspaper",
 "rotation_y_deg": -10.0,
 "type": "story_prop"
-}, {
-"art_id": "cabinet",
-"description": "Requires a 5-symbol sequence from the bookshelves.",
-"display_name": "Five-Symbol Rare Cabinet",
-"id": "library_cabinet",
-"position": Vector3(5.4, 0, -2.55),
-"rotation_y_deg": 0.0,
-"type": "cabinet"
 }])
 puzzle_definition = SubResource("Resource_xjkfv")

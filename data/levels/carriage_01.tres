@@ -87,21 +87,21 @@ placed_objects = Array[Dictionary]([{
 "rotation_y_deg": 0.0,
 "type": "wall_panel"
 }, {
-"art_id": "cabinet",
-"description": "Behind the locked glass gleams an ornate golden pocket astrolabe. There is no keyhole in sight.",
-"display_name": "Glass Display Cabinet",
-"id": "glass_cabinet",
-"position": Vector3(3.5, 0, -2.65),
-"rotation_y_deg": 0.0,
-"type": "cabinet"
-}, {
 "art_id": "screwdriver",
 "description": "You already took the screwdriver from inside.",
 "display_name": "Checked Suitcase",
 "id": "suitcase_3",
-"position": Vector3(5.6, 0, -1.95),
+"position": Vector3(3.3, 0, -2.05),
 "rotation_y_deg": -28.0,
 "type": "suitcase"
+}, {
+"art_id": "cabinet",
+"description": "Behind the locked glass gleams an ornate golden pocket astrolabe. There is no keyhole in sight.",
+"display_name": "Glass Display Cabinet",
+"id": "glass_cabinet",
+"position": Vector3(6.35, 0, -1.85),
+"rotation_y_deg": -90.0,
+"type": "cabinet"
 }, {
 "art_id": "suitcase",
 "description": "A pair of mothballed leather gloves and a snapped luggage strap.",

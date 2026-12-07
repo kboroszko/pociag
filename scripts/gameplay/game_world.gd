@@ -18,6 +18,7 @@ var _interactables: Array[InteractableObject] = []
 var _objects_by_id: Dictionary = {}
 var _extra_refs: Dictionary = {}
 var _nearest_interactable: InteractableObject = null
+var _is_leaving_carriage: bool = false
 
 # Carriage 2 atmosphere state
 var _sil_timer: float = 1.5
@@ -39,6 +40,8 @@ func _connect_signals() -> void:
 	hud.next_level_requested.connect(func() -> void: GameManager.start_next_level())
 	hud.main_menu_requested.connect(func() -> void: GameManager.go_to_main_menu())
 	hud.hint_requested.connect(_on_hint_requested)
+	hud.prev_carriage_requested.connect(request_previous_carriage)
+	hud.next_carriage_requested.connect(request_next_visited_carriage)
 	hud.interact_requested.connect(_on_interact_pressed)
 	hud.inventory_selected.connect(_on_inventory_selected)
 	hud.inspect_closed.connect(_on_inspect_closed)
@@ -99,7 +102,11 @@ func _load_active_level() -> void:
 	else:
 		player.set_island_walk_radius(_level_def.island_radius - GameConstants.ISLAND_WALK_MARGIN)
 
-	player.reset_for_spawn(_level_def.player_spawn, PI * 0.5)
+	var from_exit: bool = GameManager.consume_spawn_from_exit()
+	var via_traversal: bool = GameManager.consume_entered_via_traversal()
+	var spawn_pos: Vector3 = Vector3(6.1, 0.0, 0.0) if from_exit else _level_def.player_spawn
+	var spawn_yaw: float = (-PI * 0.5) if from_exit else (PI * 0.5)
+	player.reset_for_spawn(spawn_pos, spawn_yaw)
 	player.set_lantern_energy(0.92 if _level_def.carriage_theme == "dark_luxury" else 0.0, 4.6)
 
 	camera_controller.target_node = player
@@ -107,16 +114,33 @@ func _load_active_level() -> void:
 	var axes: Dictionary = camera_controller.get_horizontal_axes()
 	player.set_movement_axes(axes["forward"], axes["right"])
 
+	var snapshot: Dictionary = GameManager.get_carriage_snapshot(level_id)
 	if _level_def.puzzle_definition != null:
-		puzzle_controller.setup(
-			_level_def.puzzle_definition,
-			Vector2(_level_def.player_spawn.x, _level_def.player_spawn.z)
-		)
-		hud.set_level_info(_level_def.level_name, _level_def.puzzle_definition.objective_text)
+		if not snapshot.is_empty() and snapshot.get("state") is PuzzleState:
+			puzzle_controller.restore_state(_level_def.puzzle_definition, snapshot["state"] as PuzzleState)
+			_restore_visuals_from_state(snapshot)
+		else:
+			puzzle_controller.setup(
+				_level_def.puzzle_definition,
+				Vector2(spawn_pos.x, spawn_pos.z)
+			)
+			if via_traversal and SaveManager.is_level_completed(level_id):
+				puzzle_controller.apply_action(PuzzleAction.unlock("exit_door"), false)
+				_apply_completed_fallback_flags(level_id)
+				_restore_visuals_from_state({})
+		var obj_txt: String = _level_def.puzzle_definition.objective_text
+		if bool(puzzle_controller.state.get_object("exit_door").get("unlocked", false)):
+			obj_txt = "Exit unlocked — step through or explore."
+		hud.set_level_info(_level_def.level_name, obj_txt)
 	else:
 		hud.set_level_info(_level_def.level_name, "Explore the carriage.")
 
-	if _level_def.wakeup_on_start:
+	hud.set_carriage_nav(
+		GameManager.can_enter_previous_level(level_id),
+		GameManager.can_enter_visited_next_level(level_id)
+	)
+
+	if _level_def.wakeup_on_start and not via_traversal and not from_exit and snapshot.is_empty():
 		player.play_wakeup()
 
 
@@ -306,7 +330,7 @@ func _on_interact_pressed() -> void:
 		_extra_refs,
 		self
 	)
-	if not hud.is_inspect_open() and not hud.is_puzzle_modal_open() and GameManager.current_state == GameManager.GameState.PLAYING:
+	if not _is_leaving_carriage and not hud.is_inspect_open() and not hud.is_puzzle_modal_open() and GameManager.current_state == GameManager.GameState.PLAYING:
 		player.set_input_locked(false)
 
 
@@ -424,10 +448,228 @@ func _collides_any_static(center_xz: Vector2, half_ext: Vector2, ignore_node: No
 
 
 func _on_puzzle_completed(_move_count: int) -> void:
-	player.play_celebration()
-	GameManager.complete_current_level()
+	if _is_leaving_carriage:
+		return
 	var has_next: bool = GameManager.has_next_level(_level_def.level_id)
-	hud.show_level_complete(_level_def.level_name, has_next)
+	GameManager.complete_current_level()
+	_save_current_snapshot()
+	if has_next:
+		if get_tree().current_scene == self:
+			_is_leaving_carriage = true
+			player.set_input_locked(true)
+			hud.set_interact_prompt(false)
+			if DisplayServer.get_name() != "headless":
+				var tw: Tween = create_tween()
+				tw.tween_interval(0.24)
+				await tw.finished
+			GameManager.enter_next_level()
+	else:
+		player.play_celebration()
+		hud.show_level_complete(_level_def.level_name, false)
+
+
+func request_previous_carriage() -> void:
+	if _is_leaving_carriage or _level_def == null:
+		return
+	if not GameManager.can_enter_previous_level(_level_def.level_id):
+		return
+	_is_leaving_carriage = true
+	player.set_input_locked(true)
+	hud.set_interact_prompt(false)
+	_save_current_snapshot()
+	if get_tree().current_scene == self:
+		if DisplayServer.get_name() != "headless":
+			var tw: Tween = create_tween()
+			tw.tween_interval(0.20)
+			await tw.finished
+		GameManager.enter_previous_level()
+
+
+func request_next_visited_carriage() -> void:
+	if _is_leaving_carriage or _level_def == null:
+		return
+	if not GameManager.can_enter_visited_next_level(_level_def.level_id):
+		return
+	_is_leaving_carriage = true
+	player.set_input_locked(true)
+	hud.set_interact_prompt(false)
+	_save_current_snapshot()
+	if get_tree().current_scene == self:
+		if DisplayServer.get_name() != "headless":
+			var tw: Tween = create_tween()
+			tw.tween_interval(0.20)
+			await tw.finished
+		GameManager.enter_next_level()
+
+
+func _save_current_snapshot() -> void:
+	if _level_def == null or puzzle_controller == null or puzzle_controller.state == null:
+		return
+	var positions: Dictionary = {}
+	for obj_id: String in _objects_by_id.keys():
+		var io: InteractableObject = _objects_by_id[obj_id] as InteractableObject
+		if io == null or not is_instance_valid(io):
+			continue
+		if io.is_pushable or obj_id in ["heavy_trunk", "blocking_cargo"]:
+			var p_node: Node3D = io.get_parent() as Node3D
+			if p_node != null:
+				positions[obj_id] = p_node.position
+	var trunk_loaded: bool = bool(puzzle_controller.state.get_flag("trunk_loaded", false))
+	GameManager.save_carriage_snapshot(_level_def.level_id, puzzle_controller.state, positions, trunk_loaded)
+
+
+func _apply_completed_fallback_flags(level_id: String) -> void:
+	if puzzle_controller == null or puzzle_controller.state == null:
+		return
+	var st: PuzzleState = puzzle_controller.state
+	match level_id:
+		"carriage_02":
+			st.flags["lights_on"] = true
+			if st.objects.has("glass_cabinet"):
+				st.objects["glass_cabinet"]["unlocked"] = true
+		"carriage_03":
+			st.flags["lever_active"] = true
+			st.flags["plate_active"] = true
+		"carriage_04":
+			st.flags["circuit_complete"] = true
+		"carriage_06":
+			st.flags["fountain_risen"] = true
+		"carriage_07":
+			st.flags["machine_repaired"] = true
+		"carriage_10":
+			st.flags["loco_activated"] = true
+		"carriage_23":
+			st.flags["c23_done"] = true
+		"carriage_30":
+			st.flags["c30_sections"] = [true, true, true, true, true, true]
+
+
+func _restore_visuals_from_state(snapshot: Dictionary) -> void:
+	var st: PuzzleState = puzzle_controller.state
+	if st == null or _level_def == null:
+		return
+
+	# Restore saved positions for movable objects
+	var saved_pos: Dictionary = snapshot.get("positions", {}) as Dictionary
+	var trunk_loaded: bool = bool(st.get_flag("trunk_loaded", false))
+	for obj_id: String in saved_pos.keys():
+		if trunk_loaded and obj_id == "heavy_trunk":
+			continue
+		var io: InteractableObject = _objects_by_id.get(obj_id) as InteractableObject
+		if io != null and is_instance_valid(io):
+			var p_node: Node3D = io.get_parent() as Node3D
+			if p_node != null:
+				p_node.position = saved_pos[obj_id] as Vector3
+
+	# Restore trunk on trolley in Carriage 3
+	if trunk_loaded and _objects_by_id.has("heavy_trunk"):
+		var trunk_io: InteractableObject = _objects_by_id["heavy_trunk"] as InteractableObject
+		var trolley_io: InteractableObject = _extra_refs.get("trolley_io") as InteractableObject
+		if trunk_io != null and trolley_io != null:
+			var t_node: Node3D = trunk_io.get_parent() as Node3D
+			var tr_node: Node3D = trolley_io.get_parent() as Node3D
+			if t_node != null and tr_node != null:
+				t_node.reparent(tr_node)
+				t_node.rotation = Vector3.ZERO
+				t_node.position = Vector3(0.05, 0.29, 0.0)
+				var solid: StaticBody3D = t_node.find_child("SolidBody", false, false) as StaticBody3D
+				if solid != null:
+					solid.collision_layer = 0
+				trunk_io.is_interact_enabled = false
+		if _objects_by_id.has("hidden_lever"):
+			(_objects_by_id["hidden_lever"] as InteractableObject).is_interact_enabled = true
+
+	# Restore exit door open visual if unlocked
+	if bool(st.get_object("exit_door").get("unlocked", false)) and _objects_by_id.has("exit_door"):
+		var exit_root: Node3D = (_objects_by_id["exit_door"] as InteractableObject).get_parent() as Node3D
+		if exit_root != null:
+			var leaf: Node3D = exit_root.find_child("DoorLeaf", true, false) as Node3D
+			if leaf != null:
+				leaf.rotation.y = deg_to_rad(-82.0)
+
+	# Restore direct pickups & opened containers & unlocked panels
+	for obj_id: String in st.objects.keys():
+		var ost: Dictionary = st.get_object(obj_id)
+		var io: InteractableObject = _objects_by_id.get(obj_id) as InteractableObject
+		if io == null or not is_instance_valid(io):
+			continue
+		var root: Node3D = io.get_parent() as Node3D
+		if bool(ost.get("collected", false)) and root != null:
+			root.visible = false
+			for ch: Node in root.get_children():
+				if ch is StaticBody3D:
+					(ch as StaticBody3D).collision_layer = 0
+			io.is_interact_enabled = false
+		if bool(ost.get("interacted", false)) and root != null:
+			var lid: Node3D = root.find_child("SuitcaseLid", true, false) as Node3D
+			if lid == null:
+				lid = root.find_child("TrunkLid", true, false) as Node3D
+			if lid != null:
+				lid.rotation.x = deg_to_rad(-95.0)
+			var uni: Node3D = root.find_child("ConductorUniformInside", true, false) as Node3D
+			if uni != null:
+				uni.visible = true
+		if obj_id in ["loose_panel", "vent_panel"] and bool(ost.get("unlocked", false)) and root != null:
+			var front: Node3D = root.find_child("PanelFront", true, false) as Node3D
+			if front != null:
+				front.visible = false
+			var key_m: Node3D = root.find_child("HiddenKeyMesh", true, false) as Node3D
+			if key_m != null:
+				key_m.visible = false
+
+	# Carriage-specific restored visuals
+	if _level_def.level_id == "carriage_02":
+		if bool(st.get_flag("lights_on", false)):
+			var fuse_io: InteractableObject = _objects_by_id.get("fuse_box") as InteractableObject
+			CarriageLogic._restore_carriage_lights(fuse_io.get_parent() as Node3D if fuse_io != null else null, _extra_refs, player, null)
+		if bool(st.get_object("glass_cabinet").get("unlocked", false)) and _objects_by_id.has("glass_cabinet"):
+			CarriageLogic._shatter_cabinet_glass((_objects_by_id["glass_cabinet"] as InteractableObject).get_parent() as Node3D)
+	elif _level_def.level_id == "carriage_03":
+		if bool(st.get_flag("lever_active", false)) and _objects_by_id.has("hidden_lever"):
+			var h: Node3D = ((_objects_by_id["hidden_lever"] as InteractableObject).get_parent() as Node3D).find_child("LeverHandle", true, false) as Node3D
+			if h != null:
+				h.rotation.x = deg_to_rad(32.0)
+		if bool(st.get_flag("plate_active", false)):
+			var pad: Node3D = _extra_refs.get("plate_pad") as Node3D
+			var ind: MeshInstance3D = _extra_refs.get("plate_indicator") as MeshInstance3D
+			if pad != null:
+				pad.position.y = 0.022
+			if ind != null and ind.material_override is StandardMaterial3D:
+				var sm: StandardMaterial3D = ind.material_override as StandardMaterial3D
+				sm.albedo_color = Color(0.28, 0.88, 0.38)
+				sm.emission = Color(0.28, 0.88, 0.38)
+	elif _level_def.level_id == "carriage_04" and bool(st.get_flag("circuit_complete", false)):
+		CarriageActs1To3Logic._set_beacon_green(_extra_refs.get("generator_beacon"))
+	elif _level_def.level_id == "carriage_06" and bool(st.get_flag("fountain_risen", false)):
+		var fw: Node3D = _extra_refs.get("fountain_water") as Node3D
+		if fw != null:
+			fw.visible = true
+			fw.position.y = 0.56
+	elif _level_def.level_id == "carriage_07" and bool(st.get_flag("machine_repaired", false)):
+		var b_io: InteractableObject = _objects_by_id.get("blocking_cargo") as InteractableObject
+		if b_io != null:
+			(b_io.get_parent() as Node3D).position.z = -1.95
+	elif _level_def.level_id == "carriage_10" and bool(st.get_flag("loco_activated", false)):
+		var ln: Node3D = _extra_refs.get("mini_loco_node") as Node3D
+		if ln != null:
+			ln.visible = true
+			ln.position = Vector3(0.75, 0.72, 0.25)
+	elif _level_def.level_id == "carriage_23" and bool(st.get_flag("c23_done", false)):
+		var ice: Node3D = _extra_refs.get("frozen_lock_ice") as Node3D
+		if ice != null:
+			ice.visible = false
+	elif _level_def.level_id == "carriage_30":
+		var secs: Array = st.get_flag("c30_sections", [false, false, false, false, false, false])
+		for si: int in range(mini(secs.size(), 6)):
+			if bool(secs[si]):
+				var seg: MeshInstance3D = _extra_refs.get("core_seg_%d" % si) as MeshInstance3D
+				if seg != null:
+					var gm := StandardMaterial3D.new()
+					gm.albedo_color = Color(0.98, 0.84, 0.30)
+					gm.emission_enabled = true
+					gm.emission = Color(0.98, 0.84, 0.30)
+					gm.emission_energy_multiplier = 2.0
+					seg.material_override = gm
 
 
 func _on_hint_requested() -> void:

@@ -23,6 +23,7 @@ func _create_default_data() -> Dictionary:
 		"version": 1,
 		"unlocked_levels": [GameConstants.INITIAL_LEVEL_ID],
 		"completed_levels": [],
+		"visited_levels": [GameConstants.INITIAL_LEVEL_ID],
 		"settings": {
 			"master_volume": 0.85,
 			"music_volume": 0.55,
@@ -61,12 +62,23 @@ func load_save() -> void:
 		_data["unlocked_levels"] = loaded["unlocked_levels"].duplicate()
 	if loaded.has("completed_levels") and loaded["completed_levels"] is Array:
 		_data["completed_levels"] = loaded["completed_levels"].duplicate()
+	if loaded.has("visited_levels") and loaded["visited_levels"] is Array:
+		_data["visited_levels"] = loaded["visited_levels"].duplicate()
+	else:
+		# Backward compatibility: any already-completed or initial level was visited
+		var vis: Array = [GameConstants.INITIAL_LEVEL_ID]
+		for cid: Variant in _data["completed_levels"]:
+			if not vis.has(cid):
+				vis.append(cid)
+		_data["visited_levels"] = vis
 	if loaded.has("settings") and loaded["settings"] is Dictionary:
 		for key: String in loaded["settings"].keys():
 			_data["settings"][key] = loaded["settings"][key]
 
 	if not (_data["unlocked_levels"] as Array).has(GameConstants.INITIAL_LEVEL_ID):
 		(_data["unlocked_levels"] as Array).append(GameConstants.INITIAL_LEVEL_ID)
+	if not (_data["visited_levels"] as Array).has(GameConstants.INITIAL_LEVEL_ID):
+		(_data["visited_levels"] as Array).append(GameConstants.INITIAL_LEVEL_ID)
 
 
 func save_game() -> bool:
@@ -101,12 +113,31 @@ func mark_level_completed(level_id: String) -> void:
 		progress_updated.emit()
 
 
+func mark_level_visited(level_id: String) -> void:
+	var visited: Array = _data["visited_levels"]
+	if not visited.has(level_id):
+		visited.append(level_id)
+		save_game()
+		progress_updated.emit()
+
+
 func is_level_unlocked(level_id: String) -> bool:
 	return (_data["unlocked_levels"] as Array).has(level_id)
 
 
 func is_level_completed(level_id: String) -> bool:
 	return (_data["completed_levels"] as Array).has(level_id)
+
+
+func is_level_visited(level_id: String) -> bool:
+	return (_data["visited_levels"] as Array).has(level_id)
+
+
+func get_visited_levels() -> Array[String]:
+	var result: Array[String] = []
+	for item: Variant in _data["visited_levels"]:
+		result.append(str(item))
+	return result
 
 
 func get_unlocked_levels() -> Array[String]:

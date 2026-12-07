@@ -52,8 +52,8 @@ func _build_c1() -> void:
 		{"type": "lamp", "position": Vector3(-3.28, 0.59, -1.05), "rotation_y_deg": 0.0},
 		{"type": "suitcase", "id": "suitcase_2", "position": Vector3(-1.3, 0, -2.1), "rotation_y_deg": -16.0, "display_name": "Passenger Valise", "description": "A tarnished brass monocle and blank calling cards — nothing that will open a locked door.", "art_id": "suitcase"},
 		{"type": "wall_panel", "id": "loose_panel", "position": Vector3(0.0, 0.45, -3.10), "rotation_y_deg": 0.0, "display_name": "Loose Wooden Panel", "description": "Four brass screws along the mahogany trim sit half-unthreaded. A screwdriver could pry this panel off.", "art_id": "wall_panel"},
-		{"type": "cabinet", "id": "glass_cabinet", "position": Vector3(3.5, 0, -2.65), "rotation_y_deg": 0.0, "display_name": "Glass Display Cabinet", "description": "Behind the locked glass gleams an ornate golden pocket astrolabe. There is no keyhole in sight.", "art_id": "cabinet"},
-		{"type": "suitcase", "id": "suitcase_3", "position": Vector3(5.6, 0, -1.95), "rotation_y_deg": -28.0, "display_name": "Checked Suitcase", "description": "You already took the screwdriver from inside.", "art_id": "screwdriver"},
+		{"type": "suitcase", "id": "suitcase_3", "position": Vector3(3.3, 0, -2.05), "rotation_y_deg": -28.0, "display_name": "Checked Suitcase", "description": "You already took the screwdriver from inside.", "art_id": "screwdriver"},
+		{"type": "cabinet", "id": "glass_cabinet", "position": Vector3(6.35, 0, -1.85), "rotation_y_deg": -90.0, "display_name": "Glass Display Cabinet", "description": "Behind the locked glass gleams an ornate golden pocket astrolabe. There is no keyhole in sight.", "art_id": "cabinet"},
 		{"type": "suitcase", "id": "suitcase_4", "position": Vector3(-5.6, 0, 2.15), "rotation_y_deg": 18.0, "display_name": "Traveler's Case", "description": "A pair of mothballed leather gloves and a snapped luggage strap.", "art_id": "suitcase"},
 		{"type": "velvet_sofa", "position": Vector3(-3.0, 0, 2.25), "rotation_y_deg": 180.0},
 		{"type": "table", "position": Vector3(-0.8, 0, 2.1), "rotation_y_deg": 0.0},
@@ -99,11 +99,12 @@ func _build_c2() -> void:
 	ldef.wakeup_on_start = false
 	ldef.player_spawn = Vector3(-6.0, 0.0, 0.0)
 	ldef.placed_objects = [
+		{"type": "cabinet", "id": "glass_cabinet", "position": Vector3(-6.35, 0, -1.95), "rotation_y_deg": 90.0, "display_name": "Glass Display Cabinet", "description": "A brass carriage key hangs behind thick glass.", "art_id": "cabinet"},
 		{"type": "fuse_box", "id": "fuse_box", "position": Vector3(-3.6, 1.06, -3.10), "rotation_y_deg": 0.0, "display_name": "Electrical Fuse Box", "description": "One porcelain fuse is missing, leaving the entire carriage shrouded in darkness.", "art_id": "fuse_box"},
 		{"type": "mirror", "id": "mirror", "position": Vector3(-1.8, 0.0, -3.08), "rotation_y_deg": 0.0, "display_name": "Tall Vanity Mirror", "description": "Your reflection stayed staring back from the glass a full heartbeat after you stepped away.", "art_id": "mirror"},
 		{"type": "suitcase", "id": "suitcase_c2_2", "position": Vector3(0.2, 0, -2.15), "rotation_y_deg": 14.0, "display_name": "Technician's Case", "description": "You already took the replacement fuse from inside.", "art_id": "fuse"},
 		{"type": "window_silhouette", "id": "window_silhouette", "position": Vector3(1.8, 0.0, -2.90), "rotation_y_deg": 0.0, "display_name": "Shadow in the Window", "description": "A motionless passenger silhouette stood just outside the glass... yet the train is rushing through the night.", "art_id": "window_silhouette"},
-		{"type": "cabinet", "id": "glass_cabinet", "position": Vector3(4.6, 0, -2.65), "rotation_y_deg": 0.0, "display_name": "Glass Display Cabinet", "description": "A brass carriage key hangs behind thick glass.", "art_id": "cabinet"},
+		{"type": "velvet_sofa", "id": "engraved_seat", "action_kind": "inspect", "position": Vector3(4.2, 0, -2.35), "rotation_y_deg": 0.0, "display_name": "Engraved Velvet Seat", "description": "Carved neatly into the dark mahogany armrest is a passenger's name... your own name.", "art_id": "engraved_seat"},
 		{"type": "luggage_rack", "position": Vector3(6.3, 0, -2.65), "rotation_y_deg": 0.0},
 		{"type": "table", "position": Vector3(-3.2, 0, -1.25), "rotation_y_deg": 0.0},
 		{"type": "story_prop", "id": "ticket", "prop_model": "ticket", "position": Vector3(-3.2, 0.59, -1.25), "rotation_y_deg": -20.0, "display_name": "Punched Train Ticket", "description": "Class I Passage. Someone violently crossed out the destination city in black ink.", "art_id": "ticket"},
@@ -111,7 +112,7 @@ func _build_c2() -> void:
 		{"type": "velvet_sofa", "position": Vector3(-2.8, 0, 2.25), "rotation_y_deg": 180.0},
 		{"type": "table", "position": Vector3(0.2, 0, 2.1), "rotation_y_deg": 0.0},
 		{"type": "story_prop", "id": "heavy_weight", "prop_model": "heavy_weight", "pickup_item": "heavy_weight", "position": Vector3(0.2, 0.59, 2.1), "rotation_y_deg": 0.0, "display_name": "Heavy Brass Weight", "description": "A solid brass-and-iron counterweight. Heavy enough to shatter glass.", "art_id": "heavy_weight"},
-		{"type": "velvet_sofa", "id": "engraved_seat", "action_kind": "inspect", "position": Vector3(2.9, 0, 2.25), "rotation_y_deg": 180.0, "display_name": "Engraved Velvet Seat", "description": "Carved neatly into the dark mahogany armrest is a passenger's name... your own name.", "art_id": "engraved_seat"},
+		{"type": "velvet_sofa", "position": Vector3(2.9, 0, 2.25), "rotation_y_deg": 180.0},
 		{"type": "table", "position": Vector3(5.4, 0, 2.05), "rotation_y_deg": 0.0},
 		{"type": "lamp", "position": Vector3(5.4, 0.59, 2.05), "rotation_y_deg": 0.0},
 	]

@@ -30,16 +30,20 @@ func _run_capture() -> void:
 
 	var world_scene: PackedScene = ResourceLoader.load(GameConstants.GAME_WORLD_SCENE) as PackedScene
 	var shots: Array[Dictionary] = [
-		{"cid": "carriage_04", "file": "02_c04_maintenance.png", "pos": Vector3(-1.5, 0.0, 0.4)},
-		{"cid": "carriage_05", "file": "03_c05_dining.png", "pos": Vector3(-1.2, 0.0, 0.2)},
-		{"cid": "carriage_06", "file": "04_c06_greenhouse.png", "pos": Vector3(0.8, 0.0, 0.2)},
-		{"cid": "carriage_08", "file": "05_c08_clockmaker.png", "pos": Vector3(0.0, 0.0, 0.2)},
-		{"cid": "carriage_13", "file": "06_c13_aquarium.png", "pos": Vector3(0.0, 0.0, 0.2)},
-		{"cid": "carriage_15", "file": "07_c15_observatory.png", "pos": Vector3(-0.8, 0.0, 0.4)},
-		{"cid": "carriage_23", "file": "08_c23_cold_storage.png", "pos": Vector3(0.0, 0.0, 0.2)},
-		{"cid": "carriage_25", "file": "09_c25_laboratory.png", "pos": Vector3(0.0, 0.0, 0.2)},
-		{"cid": "carriage_28", "file": "10_c28_mirror.png", "pos": Vector3(-0.8, 0.0, 0.2)},
-		{"cid": "carriage_30", "file": "11_c30_final.png", "pos": Vector3(-2.4, 0.0, 0.2)},
+		{"cid": "carriage_01", "file": "02_c01_awakening.png", "pos": Vector3(-1.0, 0.0, 0.2)},
+		{"cid": "carriage_04", "file": "03_c04_maintenance.png", "pos": Vector3(-1.5, 0.0, 0.4)},
+		{"cid": "carriage_05", "file": "04_c05_dining.png", "pos": Vector3(-1.2, 0.0, 0.2)},
+		{"cid": "carriage_06", "file": "05_c06_greenhouse.png", "pos": Vector3(0.8, 0.0, 0.2)},
+		{"cid": "carriage_07", "file": "06_c07_workshop.png", "pos": Vector3(-1.2, 0.0, 0.2)},
+		{"cid": "carriage_08", "file": "07_c08_clockmaker.png", "pos": Vector3(0.0, 0.0, 0.2)},
+		{"cid": "carriage_11", "file": "08_c11_library.png", "pos": Vector3(-0.2, 0.0, 0.2)},
+		{"cid": "carriage_13", "file": "09_c13_aquarium.png", "pos": Vector3(0.0, 0.0, 0.2)},
+		{"cid": "carriage_15", "file": "10_c15_observatory.png", "pos": Vector3(-0.8, 0.0, 0.4)},
+		{"cid": "carriage_23", "file": "11_c23_cold_storage.png", "pos": Vector3(0.0, 0.0, 0.2)},
+		{"cid": "carriage_24", "file": "12_c24_gallery.png", "pos": Vector3(-1.0, 0.0, 0.2)},
+		{"cid": "carriage_25", "file": "13_c25_laboratory.png", "pos": Vector3(0.0, 0.0, 0.2)},
+		{"cid": "carriage_28", "file": "14_c28_mirror.png", "pos": Vector3(-0.8, 0.0, 0.2)},
+		{"cid": "carriage_30", "file": "15_c30_final.png", "pos": Vector3(-2.4, 0.0, 0.2)},
 	]
 
 	for s: Dictionary in shots:

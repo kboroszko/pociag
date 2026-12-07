@@ -12,6 +12,9 @@ static func get_context_icon(level_id: String, io: InteractableObject, state: Pu
 	var sel: String = state.selected_item
 	var obj_state: Dictionary = state.get_object(id)
 
+	if id == "entrance_door":
+		return "hand" if GameManager.can_enter_previous_level(level_id) else "inspect"
+
 	if id == "exit_door":
 		if bool(obj_state.get("unlocked", false)):
 			return "hand"

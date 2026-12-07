@@ -42,6 +42,14 @@ carriage_theme = "dark_luxury"
 lighting_mood = "dark_suspense"
 player_spawn = Vector3(-6, 0, 0)
 placed_objects = Array[Dictionary]([{
+"art_id": "cabinet",
+"description": "A brass carriage key hangs behind thick glass.",
+"display_name": "Glass Display Cabinet",
+"id": "glass_cabinet",
+"position": Vector3(-6.35, 0, -1.95),
+"rotation_y_deg": 90.0,
+"type": "cabinet"
+}, {
 "art_id": "fuse_box",
 "description": "One porcelain fuse is missing, leaving the entire carriage shrouded in darkness.",
 "display_name": "Electrical Fuse Box",
@@ -74,13 +82,14 @@ placed_objects = Array[Dictionary]([{
 "rotation_y_deg": 0.0,
 "type": "window_silhouette"
 }, {
-"art_id": "cabinet",
-"description": "A brass carriage key hangs behind thick glass.",
-"display_name": "Glass Display Cabinet",
-"id": "glass_cabinet",
-"position": Vector3(4.6, 0, -2.65),
+"action_kind": "inspect",
+"art_id": "engraved_seat",
+"description": "Carved neatly into the dark mahogany armrest is a passenger's name... your own name.",
+"display_name": "Engraved Velvet Seat",
+"id": "engraved_seat",
+"position": Vector3(4.2, 0, -2.35),
 "rotation_y_deg": 0.0,
-"type": "cabinet"
+"type": "velvet_sofa"
 }, {
 "position": Vector3(6.3, 0, -2.65),
 "rotation_y_deg": 0.0,
@@ -125,11 +134,6 @@ placed_objects = Array[Dictionary]([{
 "rotation_y_deg": 0.0,
 "type": "story_prop"
 }, {
-"action_kind": "inspect",
-"art_id": "engraved_seat",
-"description": "Carved neatly into the dark mahogany armrest is a passenger's name... your own name.",
-"display_name": "Engraved Velvet Seat",
-"id": "engraved_seat",
 "position": Vector3(2.9, 0, 2.25),
 "rotation_y_deg": 180.0,
 "type": "velvet_sofa"

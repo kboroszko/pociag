@@ -42,6 +42,10 @@ static func get_context_icon(
 			if level_id == "carriage_02" and sel == "carriage2_key":
 				return "hand"
 			return "inspect"
+		"entrance_door":
+			if GameManager.can_enter_previous_level(level_id):
+				return "hand"
+			return "inspect"
 		"suitcase_1", "suitcase_2", "suitcase_3", "suitcase_4", "suitcase_c2_1", "suitcase_c2_2", "conductor_trunk":
 			if not bool(obj_state.get("interacted", false)):
 				return "hand"
@@ -243,7 +247,16 @@ static func handle_interaction(
 			hud.show_inspect("Mechanical Lever", "The brass lever is pulled down, engaging the exit lock linkage.", "lever")
 		return
 
-	# 9. Exit Door (all 3 carriages)
+	# 9. Entrance Door (return to previous visited carriage)
+	if id == "entrance_door":
+		if GameManager.can_enter_previous_level(level_id):
+			_open_and_enter_previous(io.get_parent() as Node3D, host)
+		else:
+			AudioManager.play_ui_click()
+			hud.show_inspect(io.display_name, io.description, io.art_id)
+		return
+
+	# 10. Exit Door (all carriages)
 	if id == "exit_door":
 		if bool(obj_state.get("unlocked", false)):
 			_open_and_enter_exit(puzzle_ctrl, io.get_parent() as Node3D, host)
@@ -320,6 +333,17 @@ static func _open_and_enter_exit(puzzle_ctrl: PuzzleController, door_node: Node3
 			var tw: Tween = leaf.create_tween()
 			tw.tween_property(leaf, "rotation:y", deg_to_rad(-82.0), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	puzzle_ctrl.apply_action(PuzzleAction.set_flag("exit_entered", true))
+
+
+static func _open_and_enter_previous(door_node: Node3D, host: Node) -> void:
+	AudioManager.play_interact()
+	if door_node != null:
+		var leaf: Node3D = door_node.find_child("DoorLeaf", true, false) as Node3D
+		if leaf != null:
+			var tw: Tween = leaf.create_tween()
+			tw.tween_property(leaf, "rotation:y", deg_to_rad(-82.0), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if host != null and host.has_method("request_previous_carriage"):
+		host.call("request_previous_carriage")
 
 
 static func _animate_lid_open(root: Node3D, _host: Node) -> void:

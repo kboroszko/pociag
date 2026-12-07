@@ -191,6 +191,7 @@ func _connect_signals() -> void:
 	reset_save_button.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
 		SaveManager.reset_save()
+		GameManager.clear_all_snapshots()
 		_selected_carriage = GameConstants.INITIAL_LEVEL_ID
 		_selected_act = 0
 		_load_settings_ui()

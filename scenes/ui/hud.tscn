@@ -58,12 +58,34 @@ layout_mode = 2
 theme_override_constants/separation = 2
 mouse_filter = 2
 
-[node name="LevelNameLabel" type="Label" parent="SafeRoot/TopBar/TopCard/VBox"]
+[node name="HeaderRow" type="HBoxContainer" parent="SafeRoot/TopBar/TopCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+mouse_filter = 2
+
+[node name="LevelNameLabel" type="Label" parent="SafeRoot/TopBar/TopCard/VBox/HeaderRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.98, 0.85, 0.45, 1)
 theme_override_font_sizes/font_size = 15
 text = "Carriage 1 — The Awakening"
+
+[node name="PrevCarriageButton" type="Button" parent="SafeRoot/TopBar/TopCard/VBox/HeaderRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(28, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "<"
+
+[node name="NextCarriageButton" type="Button" parent="SafeRoot/TopBar/TopCard/VBox/HeaderRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(28, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = ">"
 
 [node name="ObjectiveLabel" type="Label" parent="SafeRoot/TopBar/TopCard/VBox"]
 unique_name_in_owner = true

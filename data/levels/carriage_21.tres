@@ -75,7 +75,8 @@ Sketched beside the margin is a boiling locomotive kettle.",
 "description": "Found Block T.",
 "display_name": "Lead Type Cabinet",
 "id": "block_2",
-"position": Vector3(4.2, 0, -2.5),
+"position": Vector3(6.2, 0, 1.85),
+"rotation_y_deg": -105.0,
 "type": "cabinet"
 }, {
 "art_id": "ticket",
@@ -97,7 +98,7 @@ Sketched beside the margin is a boiling locomotive kettle.",
 "description": "Found Block M.",
 "display_name": "Binding Table",
 "id": "block_5",
-"position": Vector3(4.6, 0, 1.9),
+"position": Vector3(4.2, 0, -2),
 "type": "table"
 }])
 puzzle_definition = SubResource("Resource_rakju")

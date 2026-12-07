@@ -24,6 +24,15 @@ func setup(puzzle_def: PuzzleDefinition, spawn_pos: Vector2) -> void:
 	state_updated.emit(state)
 
 
+func restore_state(puzzle_def: PuzzleDefinition, saved_state: PuzzleState) -> void:
+	definition = puzzle_def
+	state = saved_state.clone()
+	_undo_stack.clear()
+	_redo_stack.clear()
+	_hint_index = 0
+	state_updated.emit(state)
+
+
 func apply_action(action: PuzzleAction, record_undo: bool = true) -> bool:
 	if definition == null or state == null:
 		action_rejected.emit("PuzzleController is not initialized.")
