@@ -17,6 +17,7 @@ signal puzzle_modal_action(action_id: String, payload: Dictionary)
 signal puzzle_modal_closed
 signal prev_carriage_requested
 signal next_carriage_requested
+signal debug_skip_requested
 
 @onready var safe_root: MarginContainer = $SafeRoot
 @onready var object_badge: HUDBadge = %ObjectBadge
@@ -26,6 +27,7 @@ signal next_carriage_requested
 @onready var next_carriage_btn: Button = %NextCarriageButton
 @onready var objective_label: Label = %ObjectiveLabel
 @onready var hint_button: Button = %HintButton
+@onready var debug_skip_btn: Button = %DebugSkipButton
 @onready var pause_button: Button = %PauseButton
 @onready var joystick: TouchJoystick = %VirtualJoystick
 @onready var inventory_bar: InventoryBar = %InventoryBar
@@ -139,6 +141,7 @@ func _apply_styles() -> void:
 	UIThemeHelper.style_button(complete_menu_btn, "neutral")
 	UIThemeHelper.style_button(prev_carriage_btn, "neutral", 6)
 	UIThemeHelper.style_button(next_carriage_btn, "neutral", 6)
+	UIThemeHelper.style_button(debug_skip_btn, "secondary", 10)
 
 
 func _connect_signals() -> void:
@@ -164,6 +167,10 @@ func _connect_signals() -> void:
 	next_carriage_btn.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
 		next_carriage_requested.emit()
+	)
+	debug_skip_btn.pressed.connect(func() -> void:
+		AudioManager.play_ui_click()
+		debug_skip_requested.emit()
 	)
 	inspect_close_btn.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()

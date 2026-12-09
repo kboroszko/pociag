@@ -556,6 +556,17 @@ static func _test_regressions(tree: SceneTree, ws: PackedScene, t: TestAssert) -
 	t.check(ice_node != null and not ice_node.visible, "Nav: Completed C23 keeps frozen_lock_ice hidden on return")
 	await _cleanup(tree, w23_back)
 
+	# 4c. Debug skip button unlocks exit and advances progression without solving puzzle
+	SaveManager.reset_save()
+	GameManager.clear_all_snapshots()
+	var w_dbg: GameWorld = await _spawn(tree, ws, "carriage_04")
+	t.check(w_dbg.hud.debug_skip_btn != null and w_dbg.hud.debug_skip_btn.visible, "Debug: DBG >> button visible on HUD")
+	w_dbg.hud.debug_skip_btn.pressed.emit()
+	t.eq(w_dbg.puzzle_controller.state.is_completed, true, "Debug: DBG >> completes carriage_04 without solving puzzle")
+	t.check(SaveManager.is_level_unlocked("carriage_05"), "Debug: DBG >> unlocks carriage_05")
+	t.eq(w_dbg.hud.complete_overlay.visible, false, "Debug: DBG >> does not show completion modal")
+	await _cleanup(tree, w_dbg)
+
 	# 5. Variation checks: cupboards not all in the same spot & profiles vary
 	var cab_positions: Dictionary = {}
 	var layout_signatures: Dictionary = {}

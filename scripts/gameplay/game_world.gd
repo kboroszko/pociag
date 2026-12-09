@@ -42,6 +42,7 @@ func _connect_signals() -> void:
 	hud.hint_requested.connect(_on_hint_requested)
 	hud.prev_carriage_requested.connect(request_previous_carriage)
 	hud.next_carriage_requested.connect(request_next_visited_carriage)
+	hud.debug_skip_requested.connect(request_debug_skip_carriage)
 	hud.interact_requested.connect(_on_interact_pressed)
 	hud.inventory_selected.connect(_on_inventory_selected)
 	hud.inspect_closed.connect(_on_inspect_closed)
@@ -500,6 +501,23 @@ func request_next_visited_carriage() -> void:
 			tw.tween_interval(0.20)
 			await tw.finished
 		GameManager.enter_next_level()
+
+
+func request_debug_skip_carriage() -> void:
+	if _is_leaving_carriage or _level_def == null or puzzle_controller == null:
+		return
+	hud.hide_inspect()
+	hud.hide_puzzle_modal()
+	if GameManager.current_state == GameManager.GameState.PAUSED:
+		GameManager.set_paused(false)
+		hud.set_paused_visible(false)
+	var lid: String = _level_def.level_id
+	_apply_completed_fallback_flags(lid)
+	if puzzle_controller.state != null and puzzle_controller.state.objects.has("exit_door"):
+		puzzle_controller.apply_action(PuzzleAction.unlock("exit_door"), false)
+		puzzle_controller.apply_action(PuzzleAction.set_flag("exit_entered", true), false)
+	else:
+		_on_puzzle_completed(0)
 
 
 func _save_current_snapshot() -> void:
