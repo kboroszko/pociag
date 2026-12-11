@@ -523,6 +523,7 @@ func _transition_to_carriage(target_id: String, direction: int, is_backward: boo
 		return
 	_is_leaving_carriage = true
 	player.set_in_carriage_transition(true)
+	camera_controller.set_transition_lock(true)
 	if _nearest_interactable != null and is_instance_valid(_nearest_interactable):
 		_nearest_interactable.set_highlighted(false)
 		_nearest_interactable = null
@@ -535,6 +536,7 @@ func _transition_to_carriage(target_id: String, direction: int, is_backward: boo
 	var target_def: LevelDefinition = LevelLoader.load_level_resource(target_id)
 	if target_def == null:
 		hud.set_transition_controls_visible(true)
+		camera_controller.set_transition_lock(false)
 		player.set_in_carriage_transition(false)
 		_is_leaving_carriage = false
 		player.set_input_locked(false)
@@ -624,6 +626,7 @@ func _transition_to_carriage(target_id: String, direction: int, is_backward: boo
 		_set_door_closed(_extra_refs, "entrance_door_node")
 
 	player.set_in_carriage_transition(false)
+	camera_controller.set_transition_lock(false)
 
 	# 5. Reappear controls once camera settles
 	if DisplayServer.get_name() != "headless":

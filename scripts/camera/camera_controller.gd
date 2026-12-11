@@ -15,6 +15,7 @@ extends Node3D
 
 var _desired_zoom: float = GameConstants.DEFAULT_CAMERA_ZOOM
 var _base_y: float = 0.85
+var _transition_locked: bool = false
 var _is_transition_sliding: bool = false
 var _slide_tween: Tween
 
@@ -103,8 +104,16 @@ func slide_to_world_pos(target_pos: Vector3, duration: float) -> void:
 	_slide_tween = null
 
 
+func set_transition_lock(locked: bool) -> void:
+	_transition_locked = locked
+	if not locked and _slide_tween != null and _slide_tween.is_valid():
+		_slide_tween.kill()
+		_slide_tween = null
+		_is_transition_sliding = false
+
+
 func is_transition_sliding() -> bool:
-	return _is_transition_sliding
+	return _is_transition_sliding or _transition_locked
 
 
 func shift_origin(delta_x: float) -> void:
@@ -134,7 +143,7 @@ func _process(delta: float) -> void:
 		zoom_size = lerpf(zoom_size, _desired_zoom, minf(1.0, zoom_lerp_speed * delta))
 		camera.size = zoom_size
 
-	if _is_transition_sliding or target_node == null:
+	if _transition_locked or _is_transition_sliding or target_node == null:
 		return
 
 	var desired_pos: Vector3 = _compute_desired_focus()
