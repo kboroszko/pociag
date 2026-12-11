@@ -102,6 +102,7 @@ var _env: Environment
 var _sky_mat: ProceduralSkyMaterial
 var _exterior_moon: DirectionalLight3D
 var _exterior_fill: DirectionalLight3D
+var _mood_tween: Tween
 
 
 func _ready() -> void:
@@ -167,6 +168,9 @@ func _configure_exterior_lights() -> void:
 
 
 func apply_mood(mood: String) -> void:
+	if _mood_tween != null and _mood_tween.is_valid():
+		_mood_tween.kill()
+		_mood_tween = null
 	if _env == null:
 		_configure_environment()
 	if _exterior_moon == null:
@@ -193,6 +197,47 @@ func apply_mood(mood: String) -> void:
 		_exterior_fill.light_energy = 0.20
 
 
+func transition_to_mood(mood: String, duration: float = 0.9) -> void:
+	if duration <= 0.0 or DisplayServer.get_name() == "headless":
+		apply_mood(mood)
+		return
+	if _env == null:
+		_configure_environment()
+	if _exterior_moon == null:
+		_configure_exterior_lights()
+	if _mood_tween != null and _mood_tween.is_valid():
+		_mood_tween.kill()
+
+	var preset: Dictionary = MOOD_PRESETS.get(mood, MOOD_PRESETS["luxury_warm"]) as Dictionary
+	_mood_tween = create_tween()
+	_mood_tween.set_parallel(true)
+	_mood_tween.set_trans(Tween.TRANS_SINE)
+	_mood_tween.set_ease(Tween.EASE_IN_OUT)
+
+	_mood_tween.tween_property(_env, "ambient_light_color", preset["amb_col"], duration)
+	_mood_tween.tween_property(_env, "ambient_light_energy", float(preset["amb_e"]), duration)
+	_mood_tween.tween_property(_env, "tonemap_exposure", float(preset["exp"]), duration)
+	if _sky_mat != null:
+		_mood_tween.tween_property(_sky_mat, "sky_top_color", preset["sky_top"], duration)
+		_mood_tween.tween_property(_sky_mat, "sky_horizon_color", preset["sky_hor"], duration)
+	if sun_light != null:
+		_mood_tween.tween_property(sun_light, "light_color", preset["sun_col"], duration)
+		_mood_tween.tween_property(sun_light, "light_energy", float(preset["sun_e"]), duration)
+	if fill_light != null:
+		_mood_tween.tween_property(fill_light, "light_color", preset["fill_col"], duration)
+		_mood_tween.tween_property(fill_light, "light_energy", float(preset["fill_e"]), duration)
+
+	var moon_e: float = 0.34 if mood == "dark_suspense" else 0.44
+	var fill_e: float = 0.15 if mood == "dark_suspense" else 0.20
+	_mood_tween.tween_property(_exterior_moon, "light_energy", moon_e, duration)
+	_mood_tween.tween_property(_exterior_fill, "light_energy", fill_e, duration)
+
+
 func configure_for_level(level_id: String) -> void:
 	if countryside != null:
 		countryside.configure_for_level(level_id)
+
+
+func set_coupled_transition_mode(direction: int, pitch: float, target_level_id: String) -> void:
+	if countryside != null:
+		countryside.set_coupled_transition_mode(direction, pitch, target_level_id)

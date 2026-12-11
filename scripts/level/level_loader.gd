@@ -25,9 +25,10 @@ static func load_level_resource(level_id: String) -> LevelDefinition:
 	return null
 
 
-static func build_level_into(level_def: LevelDefinition, world_root: Node3D) -> Dictionary:
-	for child: Node in world_root.get_children():
-		child.queue_free()
+static func build_level_into(level_def: LevelDefinition, world_root: Node3D, clear_existing: bool = true) -> Dictionary:
+	if clear_existing:
+		for child: Node in world_root.get_children():
+			child.queue_free()
 
 	if level_def.carriage_theme != "island" and not level_def.carriage_theme.is_empty():
 		return CarriageBuilder.build_carriage(level_def, world_root)

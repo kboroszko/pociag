@@ -79,14 +79,38 @@ func build_world() -> void:
 func configure_for_level(level_id: String) -> void:
 	if not _is_built:
 		build_world()
+	reset_coupled_positions()
 	# Carriage 1 is the rear-most carriage (only next carriage ahead);
-	# Carriage 2 & 3 have coupled carriages both behind and ahead.
+	# Carriage 2+ have coupled carriages both behind and ahead.
 	var has_prev: bool = (level_id != "carriage_01")
 	var has_next: bool = true
 	if _prev_carriage != null:
 		_prev_carriage.visible = has_prev
 	if _next_carriage != null:
 		_next_carriage.visible = has_next
+
+
+func set_coupled_transition_mode(direction: int, pitch: float, target_level_id: String) -> void:
+	if not _is_built:
+		build_world()
+	if direction > 0:
+		if _next_carriage != null:
+			_next_carriage.position.x = pitch + 8.15
+			_next_carriage.visible = true
+	elif direction < 0:
+		if _prev_carriage != null:
+			_prev_carriage.position.x = -pitch - 8.15
+			_prev_carriage.visible = (target_level_id != "carriage_01")
+		if _next_carriage != null:
+			_next_carriage.position.x = 8.15
+			_next_carriage.visible = true
+
+
+func reset_coupled_positions() -> void:
+	if _prev_carriage != null:
+		_prev_carriage.position.x = -8.15
+	if _next_carriage != null:
+		_next_carriage.position.x = 8.15
 
 
 func _build_coupled_carriages() -> void:

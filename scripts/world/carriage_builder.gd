@@ -98,6 +98,8 @@ const PROP_SCENES: Dictionary = {
 }
 
 const CARRIAGE_LENGTH: float = 16.2
+const GANGWAY_LENGTH: float = 1.4
+const CARRIAGE_PITCH: float = CARRIAGE_LENGTH + GANGWAY_LENGTH
 const CARRIAGE_WIDTH: float = 6.4
 const WALL_HEIGHT: float = 2.85
 
@@ -385,6 +387,7 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 		"carriage_lights": carriage_lights,
 		"lamp_bulbs": lamp_bulbs,
 		"window_nodes": window_nodes,
+		"entrance_door_node": entrance_door,
 		"exit_door_node": exit_door,
 	}
 
@@ -417,6 +420,48 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 		"objects_by_id": objects_by_id,
 		"extra": extra_refs,
 	}
+
+
+static func build_gangway(parent: Node3D, x_center: float) -> Node3D:
+	var gangway := Node3D.new()
+	gangway.name = "ConnectingGangway"
+	gangway.position = Vector3(x_center, 0.0, 0.0)
+	parent.add_child(gangway)
+
+	var mat_iron: StandardMaterial3D = _make_mat(Color(0.12, 0.13, 0.16), 0.58, 0.65)
+	var mat_bellows: StandardMaterial3D = _make_mat(Color(0.10, 0.09, 0.11), 0.88, 0.05)
+	var mat_floor: StandardMaterial3D = _make_mat(Color(0.18, 0.12, 0.09), 0.78)
+	var mat_brass: StandardMaterial3D = _make_mat(Color(0.84, 0.64, 0.24), 0.45, 0.70)
+
+	var span_len: float = GANGWAY_LENGTH + 0.36
+	# Floor plate & brass thresholds
+	_add_box_mesh(gangway, "GangwayFloor", Vector3(span_len, 0.20, 2.0), Vector3(0.0, -0.11, 0.0), mat_floor)
+	_add_box_mesh(gangway, "GangwaySubframe", Vector3(span_len, 0.26, 2.15), Vector3(0.0, -0.36, 0.0), mat_iron)
+	for side: int in [-1, 1]:
+		_add_box_mesh(gangway, "Threshold_%d" % side, Vector3(0.14, 0.04, 1.55), Vector3(float(side) * (GANGWAY_LENGTH * 0.5), 0.01, 0.0), mat_brass)
+
+	# Back bellows wall, ceiling arch, and front cutaway rail
+	_add_box_mesh(gangway, "BellowsBackWall", Vector3(span_len, 2.55, 0.16), Vector3(0.0, 1.275, -1.04), mat_bellows)
+	_add_box_mesh(gangway, "BellowsRoof", Vector3(span_len, 0.16, 2.18), Vector3(0.0, 2.56, 0.0), mat_bellows)
+	_add_box_mesh(gangway, "BellowsFrontRail", Vector3(span_len, 0.36, 0.14), Vector3(0.0, 0.18, 1.04), mat_iron)
+	_add_box_mesh(gangway, "BellowsFrontBrass", Vector3(span_len, 0.05, 0.18), Vector3(0.0, 0.37, 1.04), mat_brass)
+
+	# Accordion ribs along the gangway
+	for ri: int in range(-2, 3):
+		var rx: float = float(ri) * 0.30
+		_add_box_mesh(gangway, "BellowsRibBack_%d" % (ri + 2), Vector3(0.09, 2.50, 0.24), Vector3(rx, 1.25, -1.00), mat_iron)
+
+	# Warm vestibule lamp
+	var vest_light := OmniLight3D.new()
+	vest_light.name = "GangwayLight"
+	vest_light.position = Vector3(0.0, 2.25, 0.0)
+	vest_light.light_color = Color(1.0, 0.84, 0.52)
+	vest_light.light_energy = 0.85
+	vest_light.omni_range = 3.8
+	vest_light.shadow_enabled = false
+	gangway.add_child(vest_light)
+
+	return gangway
 
 
 static func _spawn_glb_fixture(

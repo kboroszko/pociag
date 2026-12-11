@@ -15,6 +15,8 @@ extends Node3D
 
 var _desired_zoom: float = GameConstants.DEFAULT_CAMERA_ZOOM
 var _base_y: float = 0.85
+var _is_transition_sliding: bool = false
+var _slide_tween: Tween
 
 
 func _ready() -> void:
@@ -69,13 +71,44 @@ func _compute_desired_focus() -> Vector3:
 	if target_node == null:
 		return global_position
 	var target_xz: Vector2 = Vector2(target_node.global_position.x, target_node.global_position.z)
+	return compute_focus_for_point(target_xz)
+
+
+func compute_focus_for_point(point_xz: Vector2) -> Vector3:
 	if use_rect_follow_bounds:
-		var fx: float = clampf(target_xz.x * 0.42, follow_rect_bounds.position.x, follow_rect_bounds.end.x)
-		var fz: float = clampf(target_xz.y * 0.35, follow_rect_bounds.position.y, follow_rect_bounds.end.y)
+		var fx: float = clampf(point_xz.x * 0.42, follow_rect_bounds.position.x, follow_rect_bounds.end.x)
+		var fz: float = clampf(point_xz.y * 0.35, follow_rect_bounds.position.y, follow_rect_bounds.end.y)
 		return Vector3(fx, _base_y, fz)
-	if target_xz.length() > follow_bounds_radius:
-		target_xz = target_xz.normalized() * follow_bounds_radius
-	return Vector3(target_xz.x * 0.55, _base_y, target_xz.y * 0.55)
+	var p: Vector2 = point_xz
+	if p.length() > follow_bounds_radius:
+		p = p.normalized() * follow_bounds_radius
+	return Vector3(p.x * 0.55, _base_y, p.y * 0.55)
+
+
+func slide_to_world_pos(target_pos: Vector3, duration: float) -> void:
+	if _slide_tween != null and _slide_tween.is_valid():
+		_slide_tween.kill()
+		_slide_tween = null
+	if duration <= 0.0 or DisplayServer.get_name() == "headless":
+		_is_transition_sliding = false
+		global_position = target_pos
+		return
+	_is_transition_sliding = true
+	_slide_tween = create_tween()
+	_slide_tween.set_trans(Tween.TRANS_CUBIC)
+	_slide_tween.set_ease(Tween.EASE_IN_OUT)
+	_slide_tween.tween_property(self, "global_position", target_pos, duration)
+	await _slide_tween.finished
+	_is_transition_sliding = false
+	_slide_tween = null
+
+
+func is_transition_sliding() -> bool:
+	return _is_transition_sliding
+
+
+func shift_origin(delta_x: float) -> void:
+	global_position.x -= delta_x
 
 
 func snap_to_target() -> void:
@@ -101,7 +134,7 @@ func _process(delta: float) -> void:
 		zoom_size = lerpf(zoom_size, _desired_zoom, minf(1.0, zoom_lerp_speed * delta))
 		camera.size = zoom_size
 
-	if target_node == null:
+	if _is_transition_sliding or target_node == null:
 		return
 
 	var desired_pos: Vector3 = _compute_desired_focus()

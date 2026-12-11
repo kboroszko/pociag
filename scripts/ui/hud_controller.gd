@@ -61,6 +61,7 @@ signal debug_skip_requested
 
 var _toast_tween: Tween
 var puzzle_modal: PuzzleModal
+var _transition_hidden: bool = false
 
 
 func _ready() -> void:
@@ -219,8 +220,30 @@ func _sync_settings_toggles() -> void:
 func _on_setting_changed(key: String, value: Variant) -> void:
 	if key == "virtual_joystick_enabled":
 		var joy_on: bool = bool(value)
-		joystick.visible = joy_on and not pause_overlay.visible and not complete_overlay.visible and not inspect_overlay.visible
+		joystick.visible = joy_on and not _transition_hidden and not pause_overlay.visible and not complete_overlay.visible and not inspect_overlay.visible
 		joystick_check.set_pressed_no_signal(joy_on)
+
+
+func set_transition_controls_visible(visible_state: bool) -> void:
+	_transition_hidden = not visible_state
+	if _transition_hidden:
+		if _toast_tween != null and _toast_tween.is_valid():
+			_toast_tween.kill()
+		toast_panel.visible = false
+		top_card.visible = false
+		inventory_bar.visible = false
+		joystick.visible = false
+		interact_button.set_context(false)
+		object_badge.set_badge(false, "inspect", Vector2.ZERO)
+	else:
+		top_card.visible = true
+		inventory_bar.visible = true
+		var modal_open: bool = puzzle_modal != null and puzzle_modal.visible
+		joystick.visible = bool(SaveManager.get_setting("virtual_joystick_enabled", true)) and not pause_overlay.visible and not complete_overlay.visible and not inspect_overlay.visible and not modal_open
+
+
+func is_transition_controls_hidden() -> bool:
+	return _transition_hidden
 
 
 func set_level_info(level_name: String, objective_text: String) -> void:
@@ -247,7 +270,7 @@ func set_inventory(items: Array[String], selected_item: String) -> void:
 
 func set_interact_prompt(show_prompt: bool, icon_kind: String = "hand", badge_screen_pos: Vector2 = Vector2.ZERO, show_badge: bool = false) -> void:
 	var modal_open: bool = puzzle_modal != null and puzzle_modal.visible
-	var allow: bool = show_prompt and not inspect_overlay.visible and not pause_overlay.visible and not complete_overlay.visible and not modal_open
+	var allow: bool = show_prompt and not _transition_hidden and not inspect_overlay.visible and not pause_overlay.visible and not complete_overlay.visible and not modal_open
 	interact_button.set_context(allow, icon_kind)
 	object_badge.set_badge(allow and show_badge, icon_kind, badge_screen_pos)
 

@@ -5,6 +5,7 @@ extends CharacterBody3D
 
 signal position_updated(world_xz: Vector2)
 signal push_move_requested(delta_xz: Vector2)
+signal auto_walk_finished
 
 @export var max_speed: float = GameConstants.PLAYER_DEFAULT_SPEED
 @export var acceleration: float = 26.0
@@ -31,6 +32,10 @@ var _last_emitted_xz: Vector2 = Vector2(INF, INF)
 
 var _grabbing_object: Node3D = null
 var _grab_face_target_xz: Vector2 = Vector2.ZERO
+var _is_auto_walking: bool = false
+var _auto_walk_waypoints: Array[Vector3] = []
+var _auto_walk_speed: float = 5.2
+var _lantern_tween: Tween
 
 
 func _ready() -> void:
@@ -76,11 +81,66 @@ func set_walk_bounds(rect: Rect2) -> void:
 
 
 func set_lantern_energy(energy: float, range_m: float = 4.6) -> void:
+	if _lantern_tween != null and _lantern_tween.is_valid():
+		_lantern_tween.kill()
+		_lantern_tween = null
 	if _lantern_light == null:
 		return
 	_lantern_light.light_energy = energy
 	_lantern_light.omni_range = range_m
 	_lantern_light.visible = energy > 0.01
+
+
+func tween_lantern_energy(energy: float, range_m: float = 4.6, duration: float = 0.8) -> void:
+	if _lantern_light == null:
+		return
+	if duration <= 0.0 or DisplayServer.get_name() == "headless":
+		set_lantern_energy(energy, range_m)
+		return
+	if _lantern_tween != null and _lantern_tween.is_valid():
+		_lantern_tween.kill()
+	_lantern_light.visible = true
+	_lantern_light.omni_range = range_m
+	_lantern_tween = create_tween()
+	_lantern_tween.tween_property(_lantern_light, "light_energy", energy, duration)
+	_lantern_tween.finished.connect(func() -> void:
+		if _lantern_light != null:
+			_lantern_light.visible = energy > 0.01
+	)
+
+
+func walk_along_path(waypoints: Array[Vector3], speed: float = 5.2) -> void:
+	clear_grab_target()
+	set_input_locked(true)
+	velocity = Vector3.ZERO
+	if waypoints.is_empty():
+		auto_walk_finished.emit()
+		return
+	if DisplayServer.get_name() == "headless":
+		var last_pt: Vector3 = waypoints[waypoints.size() - 1]
+		var prev_pt: Vector3 = waypoints[waypoints.size() - 2] if waypoints.size() >= 2 else position
+		var dir: Vector2 = Vector2(last_pt.x - prev_pt.x, last_pt.z - prev_pt.z)
+		position = last_pt
+		if visual_root != null and dir.length_squared() > 0.0001:
+			visual_root.rotation.y = atan2(dir.x, dir.y)
+		if anim_controller != null:
+			anim_controller.update_animation(0.016, 0.0)
+		_emit_pos_if_changed()
+		auto_walk_finished.emit()
+		return
+	_auto_walk_waypoints = waypoints.duplicate()
+	_auto_walk_speed = maxf(1.0, speed)
+	_is_auto_walking = true
+	await auto_walk_finished
+
+
+func is_auto_walking() -> bool:
+	return _is_auto_walking
+
+
+func shift_origin(delta_x: float) -> void:
+	position.x -= delta_x
+	_last_emitted_xz = Vector2(position.x, position.z)
 
 
 func set_input_locked(locked: bool) -> void:
@@ -249,6 +309,10 @@ static func clamp_to_rect_bounds(pos_xz: Vector2, vel_xz: Vector2, bounds: Rect2
 
 
 func _physics_process(delta: float) -> void:
+	if _is_auto_walking:
+		_process_auto_walk(delta)
+		return
+
 	var input_vec: Vector2 = get_combined_move_input()
 	var effective_speed: float = max_speed * 0.62 if is_grabbing() else max_speed
 
@@ -335,3 +399,39 @@ func _emit_pos_if_changed() -> void:
 
 func _on_footstep() -> void:
 	AudioManager.play_footstep()
+
+
+func _process_auto_walk(delta: float) -> void:
+	if _auto_walk_waypoints.is_empty():
+		_is_auto_walking = false
+		if anim_controller != null:
+			anim_controller.update_animation(delta, 0.0)
+		auto_walk_finished.emit()
+		return
+
+	var target: Vector3 = _auto_walk_waypoints[0]
+	var to_target := Vector3(target.x - position.x, 0.0, target.z - position.z)
+	var dist: float = to_target.length()
+	var step: float = _auto_walk_speed * delta
+	if dist <= step or dist < 0.05:
+		position.x = target.x
+		position.z = target.z
+		_auto_walk_waypoints.remove_at(0)
+		if _auto_walk_waypoints.is_empty():
+			_is_auto_walking = false
+			if anim_controller != null:
+				anim_controller.update_animation(delta, 0.0)
+			_emit_pos_if_changed()
+			auto_walk_finished.emit()
+			return
+	else:
+		var dir: Vector3 = to_target / dist
+		position.x += dir.x * step
+		position.z += dir.z * step
+		if visual_root != null:
+			var target_yaw: float = atan2(dir.x, dir.z)
+			visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, minf(1.0, turn_speed * delta))
+
+	if anim_controller != null:
+		anim_controller.update_animation(delta, 1.0)
+	_emit_pos_if_changed()
