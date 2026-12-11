@@ -593,15 +593,16 @@ func _transition_to_carriage(target_id: String, direction: int, is_backward: boo
 		wait_tw.tween_interval(0.25)
 		await wait_tw.finished
 
-	# 2. Move camera slowly to frame the connecting doorway/gangway
+	# 2. Move camera slowly to frame the connecting doorway/gangway while avatar starts walking
 	environment_controller.transition_to_mood(target_def.lighting_mood, 2.4)
 	player.tween_lantern_energy(0.92 if target_def.carriage_theme == "dark_luxury" else 0.0, 4.6, 1.8)
-	await camera_controller.slide_to_world_pos(cam_doorway_focus, 1.25)
+	var done_state: Dictionary = {"walk": false, "cam": false}
+	_run_transition_camera(cam_doorway_focus, 1.25, done_state)
+	_run_transition_walk(waypoints, 3.1, done_state)
+	while not bool(done_state["walk"]) or not bool(done_state["cam"]):
+		await get_tree().process_frame
 
-	# 3. Walk avatar through doorway and gangway at a natural unhurried pace
-	await player.walk_along_path(waypoints, 3.1)
-
-	# 4. Move camera slowly to settle on the target carriage
+	# 3. Move camera slowly to settle on the target carriage
 	await camera_controller.slide_to_world_pos(target_cam_focus, 1.35)
 
 	# Origin-Shifting Treadmill: shift new carriage, player, and camera back to x = 0
@@ -636,6 +637,16 @@ func _transition_to_carriage(target_id: String, direction: int, is_backward: boo
 	hud.set_transition_controls_visible(true)
 	_is_leaving_carriage = false
 	player.set_input_locked(false)
+
+
+func _run_transition_walk(waypoints: Array[Vector3], speed: float, done_state: Dictionary) -> void:
+	await player.walk_along_path(waypoints, speed)
+	done_state["walk"] = true
+
+
+func _run_transition_camera(target_pos: Vector3, duration: float, done_state: Dictionary) -> void:
+	await camera_controller.slide_to_world_pos(target_pos, duration)
+	done_state["cam"] = true
 
 
 func _set_door_open(extra: Dictionary, door_key: String, instant: bool) -> void:
