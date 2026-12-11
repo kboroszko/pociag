@@ -327,7 +327,7 @@ func is_inspect_open() -> bool:
 
 func set_paused_visible(show_pause: bool) -> void:
 	pause_overlay.visible = show_pause
-	joystick.visible = (not show_pause) and bool(SaveManager.get_setting("virtual_joystick_enabled", true)) and (not complete_overlay.visible) and (not inspect_overlay.visible)
+	joystick.visible = (not show_pause) and not _transition_hidden and bool(SaveManager.get_setting("virtual_joystick_enabled", true)) and (not complete_overlay.visible) and (not inspect_overlay.visible)
 	if show_pause:
 		interact_button.set_context(false)
 		object_badge.set_badge(false, "inspect", Vector2.ZERO)

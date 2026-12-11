@@ -308,6 +308,8 @@ func _update_carriage2_effects(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _is_leaving_carriage:
+		return
 	if event.is_action_pressed("pause"):
 		if hud.is_puzzle_modal_open():
 			hud.hide_puzzle_modal()
@@ -562,6 +564,14 @@ func _transition_to_carriage(target_id: String, direction: int, is_backward: boo
 
 	var local_spawn: Vector3 = Vector3(6.1, 0.0, 0.0) if is_backward else target_def.player_spawn
 	var world_target_spawn: Vector3 = Vector3(offset_x, 0.0, 0.0) + local_spawn
+
+	# Bind incoming carriage state & visuals before the camera slide so restored lights/props are visible during slide
+	_level_def = target_def
+	_bind_carriage_build(target_def, next_build)
+	_setup_carriage_puzzle_and_visuals(target_def, local_spawn, true)
+	if is_backward:
+		_set_door_open(_extra_refs, "exit_door_node", true)
+
 	var door_x_curr: float = float(direction) * 7.8
 	var door_x_next: float = offset_x - float(direction) * 7.8
 	var waypoints: Array[Vector3] = [
@@ -598,11 +608,7 @@ func _transition_to_carriage(target_id: String, direction: int, is_backward: boo
 	_gangway_node = null
 
 	environment_controller.configure_for_level(target_id)
-
-	_level_def = target_def
-	_bind_carriage_build(target_def, next_build)
 	_apply_carriage_bounds(target_def)
-	_setup_carriage_puzzle_and_visuals(target_def, local_spawn, true)
 
 	# Close the doorway behind the player unless it's an unlocked exit door
 	if direction > 0:
