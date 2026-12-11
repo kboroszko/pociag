@@ -13,6 +13,9 @@ extends Node3D
 @onready var hud: HUDController = $HUD
 
 var _level_def: LevelDefinition
+var _active_carriage_root: Node3D
+var _next_carriage_root: Node3D
+var _gangway_node: Node3D
 var _goal_node: Node3D
 var _interactables: Array[InteractableObject] = []
 var _objects_by_id: Dictionary = {}
@@ -66,42 +69,19 @@ func _load_active_level() -> void:
 		push_error("GameWorld: Failed to load level '%s'" % level_id)
 		return
 
-	var build_result: Dictionary = LevelLoader.build_level_into(_level_def, world_container)
-	_goal_node = build_result.get("goal_node") as Node3D
-	_interactables.clear()
-	for item: Variant in build_result.get("interactables", []):
-		if item is InteractableObject:
-			_interactables.append(item as InteractableObject)
-	_objects_by_id = build_result.get("objects_by_id", {})
-	_extra_refs = build_result.get("extra", {})
-	_extra_refs["env_controller"] = environment_controller
-	if _objects_by_id.has("luggage_trolley"):
-		_extra_refs["trolley_io"] = _objects_by_id["luggage_trolley"]
+	for child: Node in world_container.get_children():
+		child.queue_free()
+	_active_carriage_root = Node3D.new()
+	_active_carriage_root.name = "ActiveCarriage"
+	world_container.add_child(_active_carriage_root)
 
-	# Hide Carriage 3's hidden lever from interaction until heavy trunk is moved
-	if _level_def.level_id == "carriage_03" and _objects_by_id.has("hidden_lever"):
-		(_objects_by_id["hidden_lever"] as InteractableObject).is_interact_enabled = false
-
-	# Hide Conductor Uniform inside trunk until opened
-	if _level_def.level_id == "carriage_03" and _objects_by_id.has("conductor_trunk"):
-		var trunk_root: Node3D = (_objects_by_id["conductor_trunk"] as InteractableObject).get_parent() as Node3D
-		if trunk_root != null:
-			var uni_scene: PackedScene = CarriageBuilder.get_prop_scene("conductor_uniform")
-			if uni_scene != null:
-				var uni: Node3D = uni_scene.instantiate() as Node3D
-				uni.name = "ConductorUniformInside"
-				uni.position = Vector3(0.0, 0.34, 0.0)
-				uni.visible = false
-				trunk_root.add_child(uni)
+	var build_result: Dictionary = LevelLoader.build_level_into(_level_def, _active_carriage_root, false)
+	_bind_carriage_build(_level_def, build_result)
 
 	environment_controller.apply_mood(_level_def.lighting_mood)
 	environment_controller.configure_for_level(_level_def.level_id)
 
-	if _level_def.carriage_theme != "island" and not _level_def.carriage_theme.is_empty():
-		player.set_walk_bounds(_level_def.walk_bounds)
-		camera_controller.set_follow_bounds(Rect2(-3.2, -0.6, 6.4, 1.2))
-	else:
-		player.set_island_walk_radius(_level_def.island_radius - GameConstants.ISLAND_WALK_MARGIN)
+	_apply_carriage_bounds(_level_def)
 
 	var from_exit: bool = GameManager.consume_spawn_from_exit()
 	var via_traversal: bool = GameManager.consume_entered_via_traversal()
@@ -115,38 +95,83 @@ func _load_active_level() -> void:
 	var axes: Dictionary = camera_controller.get_horizontal_axes()
 	player.set_movement_axes(axes["forward"], axes["right"])
 
+	var snapshot: Dictionary = _setup_carriage_puzzle_and_visuals(_level_def, spawn_pos, via_traversal)
+
+	if _level_def.wakeup_on_start and not via_traversal and not from_exit and snapshot.is_empty():
+		player.play_wakeup()
+
+
+func _bind_carriage_build(level_def: LevelDefinition, build_result: Dictionary) -> void:
+	_goal_node = build_result.get("goal_node") as Node3D
+	_interactables.clear()
+	for item: Variant in build_result.get("interactables", []):
+		if item is InteractableObject:
+			_interactables.append(item as InteractableObject)
+	_objects_by_id = build_result.get("objects_by_id", {})
+	_extra_refs = build_result.get("extra", {})
+	_extra_refs["env_controller"] = environment_controller
+	if _objects_by_id.has("luggage_trolley"):
+		_extra_refs["trolley_io"] = _objects_by_id["luggage_trolley"]
+
+	# Hide Carriage 3's hidden lever from interaction until heavy trunk is moved
+	if level_def.level_id == "carriage_03" and _objects_by_id.has("hidden_lever"):
+		(_objects_by_id["hidden_lever"] as InteractableObject).is_interact_enabled = false
+
+	# Hide Conductor Uniform inside trunk until opened
+	if level_def.level_id == "carriage_03" and _objects_by_id.has("conductor_trunk"):
+		var trunk_root: Node3D = (_objects_by_id["conductor_trunk"] as InteractableObject).get_parent() as Node3D
+		if trunk_root != null:
+			var uni_scene: PackedScene = CarriageBuilder.get_prop_scene("conductor_uniform")
+			if uni_scene != null:
+				var uni: Node3D = uni_scene.instantiate() as Node3D
+				uni.name = "ConductorUniformInside"
+				uni.position = Vector3(0.0, 0.34, 0.0)
+				uni.visible = false
+				trunk_root.add_child(uni)
+
+
+func _apply_carriage_bounds(level_def: LevelDefinition) -> void:
+	if level_def.carriage_theme != "island" and not level_def.carriage_theme.is_empty():
+		player.set_walk_bounds(level_def.walk_bounds)
+		camera_controller.set_follow_bounds(Rect2(-3.2, -0.6, 6.4, 1.2))
+	else:
+		player.set_island_walk_radius(level_def.island_radius - GameConstants.ISLAND_WALK_MARGIN)
+
+
+func _setup_carriage_puzzle_and_visuals(level_def: LevelDefinition, spawn_pos: Vector3, via_traversal: bool) -> Dictionary:
+	var level_id: String = level_def.level_id
 	var snapshot: Dictionary = GameManager.get_carriage_snapshot(level_id)
-	if _level_def.puzzle_definition != null:
+	if level_def.puzzle_definition != null:
 		if not snapshot.is_empty() and snapshot.get("state") is PuzzleState:
-			puzzle_controller.restore_state(_level_def.puzzle_definition, snapshot["state"] as PuzzleState)
+			puzzle_controller.restore_state(level_def.puzzle_definition, snapshot["state"] as PuzzleState)
 			_restore_visuals_from_state(snapshot)
 		else:
 			puzzle_controller.setup(
-				_level_def.puzzle_definition,
+				level_def.puzzle_definition,
 				Vector2(spawn_pos.x, spawn_pos.z)
 			)
 			if via_traversal and SaveManager.is_level_completed(level_id):
 				puzzle_controller.apply_action(PuzzleAction.unlock("exit_door"), false)
 				_apply_completed_fallback_flags(level_id)
 				_restore_visuals_from_state({})
-		var obj_txt: String = _level_def.puzzle_definition.objective_text
+		var obj_txt: String = level_def.puzzle_definition.objective_text
 		if bool(puzzle_controller.state.get_object("exit_door").get("unlocked", false)):
 			obj_txt = "Exit unlocked — step through or explore."
-		hud.set_level_info(_level_def.level_name, obj_txt)
+		hud.set_level_info(level_def.level_name, obj_txt)
 	else:
-		hud.set_level_info(_level_def.level_name, "Explore the carriage.")
+		hud.set_level_info(level_def.level_name, "Explore the carriage.")
 
 	hud.set_carriage_nav(
 		GameManager.can_enter_previous_level(level_id),
-		GameManager.can_enter_visited_next_level(level_id)
+		GameManager.can_enter_visited_next_level(level_id, puzzle_controller.state)
 	)
-
-	if _level_def.wakeup_on_start and not via_traversal and not from_exit and snapshot.is_empty():
-		player.play_wakeup()
+	return snapshot
 
 
 func _process(delta: float) -> void:
 	if GameManager.current_state != GameManager.GameState.PLAYING:
+		return
+	if _is_leaving_carriage:
 		return
 
 	_update_nearest_interactable()
@@ -449,21 +474,14 @@ func _collides_any_static(center_xz: Vector2, half_ext: Vector2, ignore_node: No
 
 
 func _on_puzzle_completed(_move_count: int) -> void:
-	if _is_leaving_carriage:
+	if _is_leaving_carriage or _level_def == null:
 		return
-	var has_next: bool = GameManager.has_next_level(_level_def.level_id)
-	GameManager.complete_current_level()
+	var next_id: String = GameManager.get_next_level_id(_level_def.level_id, puzzle_controller.state)
+	GameManager.complete_current_level(puzzle_controller.state)
 	_save_current_snapshot()
-	if has_next:
+	if not next_id.is_empty():
 		if get_tree().current_scene == self:
-			_is_leaving_carriage = true
-			player.set_input_locked(true)
-			hud.set_interact_prompt(false)
-			if DisplayServer.get_name() != "headless":
-				var tw: Tween = create_tween()
-				tw.tween_interval(0.24)
-				await tw.finished
-			GameManager.enter_next_level()
+			await _transition_to_carriage(next_id, 1, false)
 	else:
 		player.play_celebration()
 		hud.show_level_complete(_level_def.level_name, false)
@@ -474,33 +492,163 @@ func request_previous_carriage() -> void:
 		return
 	if not GameManager.can_enter_previous_level(_level_def.level_id):
 		return
-	_is_leaving_carriage = true
-	player.set_input_locked(true)
-	hud.set_interact_prompt(false)
-	_save_current_snapshot()
+	var prev_id: String = GameManager.get_previous_level_id(_level_def.level_id)
+	if prev_id.is_empty():
+		return
 	if get_tree().current_scene == self:
-		if DisplayServer.get_name() != "headless":
-			var tw: Tween = create_tween()
-			tw.tween_interval(0.20)
-			await tw.finished
-		GameManager.enter_previous_level()
+		await _transition_to_carriage(prev_id, -1, true)
 
 
 func request_next_visited_carriage() -> void:
 	if _is_leaving_carriage or _level_def == null:
 		return
-	if not GameManager.can_enter_visited_next_level(_level_def.level_id):
+	if not GameManager.can_enter_visited_next_level(_level_def.level_id, puzzle_controller.state):
+		return
+	var next_id: String = GameManager.get_visited_next_level_id(_level_def.level_id, puzzle_controller.state)
+	if next_id.is_empty():
+		return
+	if get_tree().current_scene == self:
+		await _transition_to_carriage(next_id, 1, false)
+
+
+func transition_to_carriage_seamless(target_id: String, is_backward: bool = false) -> void:
+	var direction: int = -1 if is_backward else 1
+	await _transition_to_carriage(target_id, direction, is_backward)
+
+
+func _transition_to_carriage(target_id: String, direction: int, is_backward: bool) -> void:
+	if _is_leaving_carriage or _level_def == null or target_id.is_empty():
 		return
 	_is_leaving_carriage = true
 	player.set_input_locked(true)
-	hud.set_interact_prompt(false)
+	if _nearest_interactable != null and is_instance_valid(_nearest_interactable):
+		_nearest_interactable.set_highlighted(false)
+		_nearest_interactable = null
+	hud.hide_inspect()
+	hud.hide_puzzle_modal()
+	hud.set_transition_controls_visible(false)
 	_save_current_snapshot()
-	if get_tree().current_scene == self:
-		if DisplayServer.get_name() != "headless":
-			var tw: Tween = create_tween()
-			tw.tween_interval(0.20)
-			await tw.finished
-		GameManager.enter_next_level()
+
+	var target_def: LevelDefinition = LevelLoader.load_level_resource(target_id)
+	if target_def == null:
+		hud.set_transition_controls_visible(true)
+		_is_leaving_carriage = false
+		player.set_input_locked(false)
+		return
+
+	GameManager.commit_seamless_transition(target_id, is_backward)
+
+	var pitch: float = CarriageBuilder.CARRIAGE_PITCH
+	var offset_x: float = float(direction) * pitch
+	_next_carriage_root = Node3D.new()
+	_next_carriage_root.name = "NextCarriage"
+	_next_carriage_root.position = Vector3(offset_x, 0.0, 0.0)
+	world_container.add_child(_next_carriage_root)
+
+	var next_build: Dictionary = LevelLoader.build_level_into(target_def, _next_carriage_root, false)
+	var next_extra: Dictionary = next_build.get("extra", {})
+	var gangway_x: float = float(direction) * (CarriageBuilder.CARRIAGE_LENGTH * 0.5 + CarriageBuilder.GANGWAY_LENGTH * 0.5)
+	_gangway_node = CarriageBuilder.build_gangway(world_container, gangway_x)
+
+	environment_controller.set_coupled_transition_mode(direction, pitch, target_id)
+
+	# Open connecting doors on both carriages so avatar walks cleanly through
+	if direction > 0:
+		_set_door_open(_extra_refs, "exit_door_node", false)
+		_set_door_open(next_extra, "entrance_door_node", true)
+	else:
+		_set_door_open(_extra_refs, "entrance_door_node", false)
+		_set_door_open(next_extra, "exit_door_node", true)
+
+	var local_spawn: Vector3 = Vector3(6.1, 0.0, 0.0) if is_backward else target_def.player_spawn
+	var world_target_spawn: Vector3 = Vector3(offset_x, 0.0, 0.0) + local_spawn
+	var door_x_curr: float = float(direction) * 7.8
+	var door_x_next: float = offset_x - float(direction) * 7.8
+	var waypoints: Array[Vector3] = [
+		Vector3(door_x_curr, 0.0, 0.0),
+		Vector3(gangway_x, 0.0, 0.0),
+		Vector3(door_x_next, 0.0, 0.0),
+		world_target_spawn,
+	]
+
+	var transition_dur: float = 1.15
+	var target_cam_focus: Vector3 = Vector3(offset_x, 0.0, 0.0) + camera_controller.compute_focus_for_point(Vector2(local_spawn.x, local_spawn.z))
+
+	environment_controller.transition_to_mood(target_def.lighting_mood, transition_dur)
+	player.tween_lantern_energy(0.92 if target_def.carriage_theme == "dark_luxury" else 0.0, 4.6, transition_dur * 0.8)
+
+	var done_state: Dictionary = {"walk": false, "cam": false}
+	_run_transition_walk(waypoints, 6.2, done_state)
+	_run_transition_camera(target_cam_focus, transition_dur, done_state)
+	while not bool(done_state["walk"]) or not bool(done_state["cam"]):
+		await get_tree().process_frame
+
+	# Origin-Shifting Treadmill: shift new carriage, player, and camera back to x = 0
+	_next_carriage_root.position.x = 0.0
+	player.shift_origin(offset_x)
+	camera_controller.shift_origin(offset_x)
+
+	if _active_carriage_root != null and is_instance_valid(_active_carriage_root):
+		_active_carriage_root.queue_free()
+	if _gangway_node != null and is_instance_valid(_gangway_node):
+		_gangway_node.queue_free()
+	_active_carriage_root = _next_carriage_root
+	_active_carriage_root.name = "ActiveCarriage"
+	_next_carriage_root = null
+	_gangway_node = null
+
+	environment_controller.configure_for_level(target_id)
+
+	_level_def = target_def
+	_bind_carriage_build(target_def, next_build)
+	_apply_carriage_bounds(target_def)
+	_setup_carriage_puzzle_and_visuals(target_def, local_spawn, true)
+
+	# Close the doorway behind the player unless it's an unlocked exit door
+	if direction > 0:
+		_set_door_closed(_extra_refs, "entrance_door_node")
+
+	hud.set_transition_controls_visible(true)
+	_is_leaving_carriage = false
+	player.set_input_locked(false)
+
+
+func _run_transition_walk(waypoints: Array[Vector3], speed: float, done_state: Dictionary) -> void:
+	await player.walk_along_path(waypoints, speed)
+	done_state["walk"] = true
+
+
+func _run_transition_camera(target_pos: Vector3, duration: float, done_state: Dictionary) -> void:
+	await camera_controller.slide_to_world_pos(target_pos, duration)
+	done_state["cam"] = true
+
+
+func _set_door_open(extra: Dictionary, door_key: String, instant: bool) -> void:
+	var door_node: Node3D = extra.get(door_key) as Node3D
+	if door_node == null or not is_instance_valid(door_node):
+		return
+	var leaf: Node3D = door_node.find_child("DoorLeaf", true, false) as Node3D
+	if leaf == null:
+		return
+	if instant or DisplayServer.get_name() == "headless":
+		leaf.rotation.y = deg_to_rad(-82.0)
+	else:
+		var tw: Tween = leaf.create_tween()
+		tw.tween_property(leaf, "rotation:y", deg_to_rad(-82.0), 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _set_door_closed(extra: Dictionary, door_key: String) -> void:
+	var door_node: Node3D = extra.get(door_key) as Node3D
+	if door_node == null or not is_instance_valid(door_node):
+		return
+	var leaf: Node3D = door_node.find_child("DoorLeaf", true, false) as Node3D
+	if leaf == null:
+		return
+	if DisplayServer.get_name() == "headless":
+		leaf.rotation.y = 0.0
+	else:
+		var tw: Tween = leaf.create_tween()
+		tw.tween_property(leaf, "rotation:y", 0.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 
 func request_debug_skip_carriage() -> void:

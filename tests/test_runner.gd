@@ -22,6 +22,7 @@ func _run_all() -> void:
 	_run_suite("SaveSystem", TestSaveSystem.run, t)
 	await _run_carriage_progression_tests(t)
 	await _run_all_30_carriages_suite(t)
+	await TestSeamlessWorld.run(get_tree(), t)
 
 	if FileAccess.file_exists("user://test_runner_save.json"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_runner_save.json"))
