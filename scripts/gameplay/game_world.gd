@@ -522,18 +522,20 @@ func _transition_to_carriage(target_id: String, direction: int, is_backward: boo
 	if _is_leaving_carriage or _level_def == null or target_id.is_empty():
 		return
 	_is_leaving_carriage = true
-	player.set_input_locked(true)
+	player.set_in_carriage_transition(true)
 	if _nearest_interactable != null and is_instance_valid(_nearest_interactable):
 		_nearest_interactable.set_highlighted(false)
 		_nearest_interactable = null
 	hud.hide_inspect()
 	hud.hide_puzzle_modal()
+	# 1. Disappear controls first
 	hud.set_transition_controls_visible(false)
 	_save_current_snapshot()
 
 	var target_def: LevelDefinition = LevelLoader.load_level_resource(target_id)
 	if target_def == null:
 		hud.set_transition_controls_visible(true)
+		player.set_in_carriage_transition(false)
 		_is_leaving_carriage = false
 		player.set_input_locked(false)
 		return
@@ -581,17 +583,24 @@ func _transition_to_carriage(target_id: String, direction: int, is_backward: boo
 		world_target_spawn,
 	]
 
-	var transition_dur: float = 1.15
+	var cam_doorway_focus: Vector3 = Vector3(float(direction) * (CarriageBuilder.CARRIAGE_LENGTH * 0.5), camera_controller.global_position.y, 0.0)
 	var target_cam_focus: Vector3 = Vector3(offset_x, 0.0, 0.0) + camera_controller.compute_focus_for_point(Vector2(local_spawn.x, local_spawn.z))
 
-	environment_controller.transition_to_mood(target_def.lighting_mood, transition_dur)
-	player.tween_lantern_energy(0.92 if target_def.carriage_theme == "dark_luxury" else 0.0, 4.6, transition_dur * 0.8)
+	if DisplayServer.get_name() != "headless":
+		var wait_tw: Tween = create_tween()
+		wait_tw.tween_interval(0.25)
+		await wait_tw.finished
 
-	var done_state: Dictionary = {"walk": false, "cam": false}
-	_run_transition_walk(waypoints, 6.2, done_state)
-	_run_transition_camera(target_cam_focus, transition_dur, done_state)
-	while not bool(done_state["walk"]) or not bool(done_state["cam"]):
-		await get_tree().process_frame
+	# 2. Move camera slowly to frame the connecting doorway/gangway
+	environment_controller.transition_to_mood(target_def.lighting_mood, 2.4)
+	player.tween_lantern_energy(0.92 if target_def.carriage_theme == "dark_luxury" else 0.0, 4.6, 1.8)
+	await camera_controller.slide_to_world_pos(cam_doorway_focus, 1.25)
+
+	# 3. Walk avatar through doorway and gangway at a natural unhurried pace
+	await player.walk_along_path(waypoints, 3.1)
+
+	# 4. Move camera slowly to settle on the target carriage
+	await camera_controller.slide_to_world_pos(target_cam_focus, 1.35)
 
 	# Origin-Shifting Treadmill: shift new carriage, player, and camera back to x = 0
 	_next_carriage_root.position.x = 0.0
@@ -614,19 +623,16 @@ func _transition_to_carriage(target_id: String, direction: int, is_backward: boo
 	if direction > 0:
 		_set_door_closed(_extra_refs, "entrance_door_node")
 
+	player.set_in_carriage_transition(false)
+
+	# 5. Reappear controls once camera settles
+	if DisplayServer.get_name() != "headless":
+		var end_tw: Tween = create_tween()
+		end_tw.tween_interval(0.15)
+		await end_tw.finished
 	hud.set_transition_controls_visible(true)
 	_is_leaving_carriage = false
 	player.set_input_locked(false)
-
-
-func _run_transition_walk(waypoints: Array[Vector3], speed: float, done_state: Dictionary) -> void:
-	await player.walk_along_path(waypoints, speed)
-	done_state["walk"] = true
-
-
-func _run_transition_camera(target_pos: Vector3, duration: float, done_state: Dictionary) -> void:
-	await camera_controller.slide_to_world_pos(target_pos, duration)
-	done_state["cam"] = true
 
 
 func _set_door_open(extra: Dictionary, door_key: String, instant: bool) -> void:

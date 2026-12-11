@@ -32,9 +32,10 @@ var _last_emitted_xz: Vector2 = Vector2(INF, INF)
 
 var _grabbing_object: Node3D = null
 var _grab_face_target_xz: Vector2 = Vector2.ZERO
+var _is_in_carriage_transition: bool = false
 var _is_auto_walking: bool = false
 var _auto_walk_waypoints: Array[Vector3] = []
-var _auto_walk_speed: float = 5.2
+var _auto_walk_speed: float = 3.1
 var _lantern_tween: Tween
 
 
@@ -132,6 +133,13 @@ func walk_along_path(waypoints: Array[Vector3], speed: float = 5.2) -> void:
 	_auto_walk_speed = maxf(1.0, speed)
 	_is_auto_walking = true
 	await auto_walk_finished
+
+
+func set_in_carriage_transition(active: bool) -> void:
+	_is_in_carriage_transition = active
+	if active:
+		velocity = Vector3.ZERO
+		set_input_locked(true)
 
 
 func is_auto_walking() -> bool:
@@ -311,6 +319,10 @@ static func clamp_to_rect_bounds(pos_xz: Vector2, vel_xz: Vector2, bounds: Rect2
 func _physics_process(delta: float) -> void:
 	if _is_auto_walking:
 		_process_auto_walk(delta)
+		return
+	if _is_in_carriage_transition:
+		if anim_controller != null:
+			anim_controller.update_animation(delta, 0.0)
 		return
 
 	var input_vec: Vector2 = get_combined_move_input()

@@ -95,7 +95,7 @@ func slide_to_world_pos(target_pos: Vector3, duration: float) -> void:
 		return
 	_is_transition_sliding = true
 	_slide_tween = create_tween()
-	_slide_tween.set_trans(Tween.TRANS_CUBIC)
+	_slide_tween.set_trans(Tween.TRANS_SINE)
 	_slide_tween.set_ease(Tween.EASE_IN_OUT)
 	_slide_tween.tween_property(self, "global_position", target_pos, duration)
 	await _slide_tween.finished
