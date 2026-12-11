@@ -17,6 +17,8 @@ var current_state: GameState = GameState.MENU
 var current_level_id: String = GameConstants.INITIAL_LEVEL_ID
 
 var _carriage_snapshots: Dictionary = {}
+var _carriage_history: Array[String] = []
+var _last_forward_from: Dictionary = {}
 var _spawn_from_exit: bool = false
 var _entered_via_traversal: bool = false
 
@@ -26,6 +28,9 @@ func _ready() -> void:
 
 
 func start_level(level_id: String = GameConstants.INITIAL_LEVEL_ID, from_exit: bool = false, via_traversal: bool = false) -> void:
+	if not via_traversal:
+		_carriage_history.clear()
+		_last_forward_from.clear()
 	current_level_id = level_id
 	_spawn_from_exit = from_exit
 	_entered_via_traversal = via_traversal
@@ -66,13 +71,13 @@ func set_paused(paused: bool) -> void:
 	set_game_state(GameState.PAUSED if paused else GameState.PLAYING)
 
 
-func complete_current_level() -> void:
+func complete_current_level(puzzle_state: PuzzleState = null, context: Dictionary = {}) -> void:
 	if current_state == GameState.LEVEL_COMPLETE:
 		return
 	set_game_state(GameState.LEVEL_COMPLETE)
 	SaveManager.mark_level_completed(current_level_id)
 	SaveManager.mark_level_visited(current_level_id)
-	var next_id: String = get_next_level_id(current_level_id)
+	var next_id: String = get_next_level_id(current_level_id, puzzle_state, context)
 	if not next_id.is_empty():
 		SaveManager.unlock_level(next_id)
 	AudioManager.play_level_complete()
@@ -90,18 +95,30 @@ func get_level_path(level_id: String) -> String:
 	return str(GameConstants.LEVEL_CATALOG.get(level_id, ""))
 
 
-func has_next_level(level_id: String) -> bool:
-	return not get_next_level_id(level_id).is_empty()
+func has_next_level(level_id: String, puzzle_state: PuzzleState = null, context: Dictionary = {}) -> bool:
+	return not get_next_level_id(level_id, puzzle_state, context).is_empty()
 
 
-func get_next_level_id(level_id: String) -> String:
-	var idx: int = GameConstants.CARRIAGE_ORDER.find(level_id)
-	if idx >= 0 and idx + 1 < GameConstants.CARRIAGE_ORDER.size():
-		return GameConstants.CARRIAGE_ORDER[idx + 1]
-	return ""
+func get_next_level_id(level_id: String, puzzle_state: PuzzleState = null, context: Dictionary = {}) -> String:
+	var st: PuzzleState = puzzle_state
+	if st == null and _carriage_snapshots.has(level_id):
+		var snap: Dictionary = _carriage_snapshots[level_id] as Dictionary
+		if snap.get("state") is PuzzleState:
+			st = snap["state"] as PuzzleState
+	return CarriageResolver.resolve_next_carriage(level_id, st, context)
+
+
+func get_visited_next_level_id(level_id: String, puzzle_state: PuzzleState = null) -> String:
+	if _last_forward_from.has(level_id):
+		var remembered: String = str(_last_forward_from[level_id])
+		if not remembered.is_empty() and SaveManager.is_level_visited(remembered) and SaveManager.is_level_unlocked(remembered):
+			return remembered
+	return get_next_level_id(level_id, puzzle_state)
 
 
 func get_previous_level_id(level_id: String) -> String:
+	if not _carriage_history.is_empty() and level_id == current_level_id:
+		return _carriage_history[_carriage_history.size() - 1]
 	var idx: int = GameConstants.CARRIAGE_ORDER.find(level_id)
 	if idx > 0:
 		return GameConstants.CARRIAGE_ORDER[idx - 1]
@@ -113,22 +130,62 @@ func has_previous_level(level_id: String) -> bool:
 
 
 func can_enter_previous_level(level_id: String) -> bool:
+	if not _carriage_history.is_empty() and level_id == current_level_id:
+		return true
 	var prev_id: String = get_previous_level_id(level_id)
 	if prev_id.is_empty():
 		return false
 	return SaveManager.is_level_visited(prev_id)
 
 
-func can_enter_visited_next_level(level_id: String) -> bool:
-	var next_id: String = get_next_level_id(level_id)
+func can_enter_visited_next_level(level_id: String, puzzle_state: PuzzleState = null) -> bool:
+	var next_id: String = get_visited_next_level_id(level_id, puzzle_state)
 	if next_id.is_empty():
 		return false
 	return SaveManager.is_level_visited(next_id) and SaveManager.is_level_unlocked(next_id)
 
 
+func push_carriage_history(from_id: String, to_id: String) -> void:
+	if not from_id.is_empty():
+		_carriage_history.append(from_id)
+	if not from_id.is_empty() and not to_id.is_empty():
+		_last_forward_from[from_id] = to_id
+
+
+func pop_carriage_history() -> String:
+	if _carriage_history.is_empty():
+		return ""
+	return _carriage_history.pop_back()
+
+
+func get_carriage_history() -> Array[String]:
+	return _carriage_history.duplicate()
+
+
+func clear_carriage_history() -> void:
+	_carriage_history.clear()
+	_last_forward_from.clear()
+
+
+func commit_seamless_transition(target_id: String, is_backward: bool) -> void:
+	if target_id.is_empty():
+		return
+	if is_backward:
+		if not _carriage_history.is_empty():
+			_carriage_history.pop_back()
+	else:
+		push_carriage_history(current_level_id, target_id)
+	current_level_id = target_id
+	SaveManager.mark_level_visited(target_id)
+	SaveManager.unlock_level(target_id)
+	set_game_state(GameState.PLAYING)
+	level_started.emit(target_id)
+
+
 func start_next_level() -> void:
 	var next_id: String = get_next_level_id(current_level_id)
 	if not next_id.is_empty():
+		push_carriage_history(current_level_id, next_id)
 		start_level(next_id, false, true)
 
 
@@ -139,6 +196,8 @@ func enter_next_level() -> void:
 func enter_previous_level() -> void:
 	var prev_id: String = get_previous_level_id(current_level_id)
 	if not prev_id.is_empty() and can_enter_previous_level(current_level_id):
+		if not _carriage_history.is_empty():
+			_carriage_history.pop_back()
 		start_level(prev_id, true, true)
 
 
