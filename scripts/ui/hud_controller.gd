@@ -18,6 +18,7 @@ signal puzzle_modal_closed
 signal prev_carriage_requested
 signal next_carriage_requested
 signal debug_skip_requested
+signal wrestle_qte_pressed
 
 @onready var safe_root: MarginContainer = $SafeRoot
 @onready var object_badge: HUDBadge = %ObjectBadge
@@ -62,6 +63,12 @@ signal debug_skip_requested
 var _toast_tween: Tween
 var puzzle_modal: PuzzleModal
 var _transition_hidden: bool = false
+var wrestle_qte_btn: Button
+var _qte_panel: PanelContainer
+var _qte_progress: ProgressBar
+var _qte_active: bool = false
+var _qte_time_left: float = 0.0
+var _qte_duration: float = 1.8
 
 
 func _ready() -> void:
@@ -86,6 +93,86 @@ func _ready() -> void:
 		joystick.visible = bool(SaveManager.get_setting("virtual_joystick_enabled", true)) and not pause_overlay.visible and not complete_overlay.visible and not inspect_overlay.visible
 		puzzle_modal_closed.emit()
 	)
+	_build_wrestle_qte_ui()
+
+
+func _process(delta: float) -> void:
+	if _qte_active and not get_tree().paused:
+		_qte_time_left -= delta
+		if _qte_time_left <= 0.0:
+			hide_wrestle_qte()
+		elif _qte_progress != null:
+			_qte_progress.value = clampf(_qte_time_left / _qte_duration, 0.0, 1.0)
+
+
+func _build_wrestle_qte_ui() -> void:
+	_qte_panel = PanelContainer.new()
+	_qte_panel.name = "WrestleQTEPanel"
+	_qte_panel.visible = false
+	_qte_panel.anchor_left = 0.5
+	_qte_panel.anchor_right = 0.5
+	_qte_panel.anchor_top = 0.72
+	_qte_panel.anchor_bottom = 0.72
+	_qte_panel.offset_left = -110.0
+	_qte_panel.offset_right = 110.0
+	_qte_panel.offset_top = -44.0
+	_qte_panel.offset_bottom = 44.0
+	_qte_panel.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style(UIThemeHelper.COLOR_CARD_BG, UIThemeHelper.COLOR_GOLD_BRIGHT, 12, 2))
+	add_child(_qte_panel)
+	if safe_root != null:
+		move_child(_qte_panel, safe_root.get_index() + 1)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 6)
+	_qte_panel.add_child(vbox)
+
+	wrestle_qte_btn = Button.new()
+	wrestle_qte_btn.name = "WrestleQTEButton"
+	wrestle_qte_btn.text = "WRESTLE!"
+	wrestle_qte_btn.custom_minimum_size = Vector2(180, 44)
+	wrestle_qte_btn.add_theme_font_size_override("font_size", 18)
+	UIThemeHelper.style_button(wrestle_qte_btn, "secondary", 10)
+	wrestle_qte_btn.pressed.connect(trigger_wrestle_qte)
+	vbox.add_child(wrestle_qte_btn)
+
+	_qte_progress = ProgressBar.new()
+	_qte_progress.custom_minimum_size = Vector2(180, 8)
+	_qte_progress.show_percentage = false
+	_qte_progress.min_value = 0.0
+	_qte_progress.max_value = 1.0
+	_qte_progress.value = 1.0
+	vbox.add_child(_qte_progress)
+
+
+func show_wrestle_qte(duration: float = 1.8) -> void:
+	_qte_duration = maxf(0.05, duration)
+	_qte_time_left = _qte_duration
+	_qte_active = true
+	if _qte_progress != null:
+		_qte_progress.value = 1.0
+	if _qte_panel != null:
+		_qte_panel.visible = true
+	if wrestle_qte_btn != null:
+		wrestle_qte_btn.disabled = false
+
+
+func hide_wrestle_qte() -> void:
+	_qte_active = false
+	_qte_time_left = 0.0
+	if _qte_panel != null:
+		_qte_panel.visible = false
+
+
+func is_wrestle_qte_active() -> bool:
+	return _qte_active
+
+
+func trigger_wrestle_qte() -> void:
+	if not _qte_active:
+		return
+	hide_wrestle_qte()
+	AudioManager.play_ui_click()
+	wrestle_qte_pressed.emit()
 
 
 func _unhandled_input(event: InputEvent) -> void:

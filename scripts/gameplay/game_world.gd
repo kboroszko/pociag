@@ -3,6 +3,11 @@ extends Node3D
 ## Coordinates carriage loading, player locomotion, camera follow, proximity interaction,
 ## inventory hand sync, Carriage 2 atmospheric effects, Carriage 3 push/pull, and progression.
 
+signal mitch_encounter_finished(wrestled: bool)
+
+const MITCH_NPC_SCENE_PATH: String = "res://scenes/characters/mitch_npc.tscn"
+const MITCH_DINING_FLAG: String = "mitch_dining_encounter_done"
+
 @onready var world_container: Node3D = $WorldContainer
 @onready var environment_controller: EnvironmentController = $EnvironmentController
 @onready var player: PlayerController = $Player
@@ -28,6 +33,10 @@ var _sil_timer: float = 1.5
 var _sil_visible: bool = false
 var _mirror_linger_timer: float = 0.0
 var _was_near_mirror: bool = false
+
+# Carriage 5 Mitch encounter trigger state
+var _mitch_trigger_pending: bool = false
+var _mitch_trigger_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -99,6 +108,8 @@ func _load_active_level() -> void:
 
 	if _level_def.wakeup_on_start and not via_traversal and not from_exit and snapshot.is_empty():
 		player.play_wakeup()
+
+	_schedule_mitch_encounter_if_needed()
 
 
 func _bind_carriage_build(level_def: LevelDefinition, build_result: Dictionary) -> void:
@@ -173,6 +184,13 @@ func _process(delta: float) -> void:
 		return
 	if _is_leaving_carriage:
 		return
+
+	if _mitch_trigger_pending:
+		_mitch_trigger_timer -= delta
+		if _mitch_trigger_timer <= 0.0:
+			_mitch_trigger_pending = false
+			play_mitch_dining_encounter()
+			return
 
 	_update_nearest_interactable()
 	_update_carriage2_effects(delta)
@@ -637,6 +655,7 @@ func _transition_to_carriage(target_id: String, direction: int, is_backward: boo
 	hud.set_transition_controls_visible(true)
 	_is_leaving_carriage = false
 	player.set_input_locked(false)
+	_schedule_mitch_encounter_if_needed()
 
 
 ## Plays the automated rear caboose balcony cutscene on carriage_01.
@@ -697,6 +716,128 @@ func play_rear_balcony_routine() -> void:
 	player.set_input_locked(false)
 	_is_leaving_carriage = false
 	hud.set_transition_controls_visible(true)
+
+
+func _schedule_mitch_encounter_if_needed() -> void:
+	_mitch_trigger_pending = false
+	_mitch_trigger_timer = 0.0
+	if _level_def == null or _level_def.level_id != "carriage_05":
+		return
+	if SaveManager.get_story_flag(MITCH_DINING_FLAG, false):
+		return
+	if puzzle_controller != null and puzzle_controller.state != null and bool(puzzle_controller.state.get_flag(MITCH_DINING_FLAG, false)):
+		return
+	_mitch_trigger_pending = true
+	_mitch_trigger_timer = 0.85
+
+
+## Plays the scripted first encounter with Mitch in Carriage 5 (Dining Car).
+func play_mitch_dining_encounter() -> void:
+	if _is_leaving_carriage or _level_def == null or _level_def.level_id != "carriage_05":
+		return
+	if SaveManager.get_story_flag(MITCH_DINING_FLAG, false):
+		return
+	if puzzle_controller != null and puzzle_controller.state != null and bool(puzzle_controller.state.get_flag(MITCH_DINING_FLAG, false)):
+		return
+
+	_mitch_trigger_pending = false
+	SaveManager.set_story_flag(MITCH_DINING_FLAG, true)
+	if puzzle_controller != null and puzzle_controller.state != null:
+		puzzle_controller.state.flags[MITCH_DINING_FLAG] = true
+
+	_is_leaving_carriage = true
+	player.set_in_carriage_transition(true)
+	camera_controller.set_transition_lock(true)
+	if _nearest_interactable != null and is_instance_valid(_nearest_interactable):
+		_nearest_interactable.set_highlighted(false)
+		_nearest_interactable = null
+	hud.hide_inspect()
+	hud.hide_puzzle_modal()
+	hud.set_transition_controls_visible(false)
+
+	_set_door_open(_extra_refs, "entrance_door_node", false)
+	var mitch_scene: PackedScene = ResourceLoader.load(MITCH_NPC_SCENE_PATH) as PackedScene
+	var mitch: MitchNPC = mitch_scene.instantiate() as MitchNPC if mitch_scene != null else null
+	if mitch != null and _active_carriage_root != null:
+		mitch.position = Vector3(-8.0, 0.0, 0.0)
+		mitch.set_facing_yaw(PI * 0.5)
+		_active_carriage_root.add_child(mitch)
+
+	var is_headless: bool = DisplayServer.get_name() == "headless"
+	if not is_headless:
+		var door_tw: Tween = create_tween()
+		door_tw.tween_interval(0.22)
+		await door_tw.finished
+
+	var intercept_x: float = clampf(player.position.x - 0.65, -6.5, 4.5)
+	var intercept_z: float = clampf(player.position.z, -0.8, 0.8)
+
+	if mitch != null and intercept_x > -5.5:
+		await mitch.sprint_along_path([Vector3(intercept_x - 2.2, 0.0, intercept_z * 0.5)], 6.6)
+
+	var qte_state: Dictionary = {"pressed": false}
+	var on_qte_pressed: Callable = func() -> void:
+		qte_state["pressed"] = true
+	hud.wrestle_qte_pressed.connect(on_qte_pressed)
+	hud.show_wrestle_qte(0.06 if is_headless else 1.8)
+
+	if mitch != null:
+		await mitch.sprint_along_path([Vector3(intercept_x, 0.0, intercept_z)], 6.6)
+
+	while hud.is_wrestle_qte_active() and not bool(qte_state["pressed"]):
+		await get_tree().process_frame
+	if hud.wrestle_qte_pressed.is_connected(on_qte_pressed):
+		hud.wrestle_qte_pressed.disconnect(on_qte_pressed)
+	hud.hide_wrestle_qte()
+
+	var wrestled: bool = bool(qte_state["pressed"])
+	if wrestled:
+		if player.visual_root != null:
+			player.visual_root.rotation.y = atan2(-1.0, 0.0)
+		if player.anim_controller != null:
+			player.anim_controller.set_pushing(true)
+		if mitch != null:
+			mitch.set_struggling(true)
+		if not is_headless:
+			var struggle_tw: Tween = create_tween()
+			struggle_tw.tween_interval(0.65)
+			await struggle_tw.finished
+		if mitch != null:
+			mitch.set_struggling(false)
+		player.play_knockdown()
+	else:
+		if mitch != null:
+			mitch.play_shove()
+		player.play_knockdown()
+		if not is_headless:
+			var shove_tw: Tween = create_tween()
+			shove_tw.tween_interval(0.25)
+			await shove_tw.finished
+
+	_set_door_open(_extra_refs, "exit_door_node", false)
+	if mitch != null:
+		await mitch.sprint_along_path([Vector3(4.5, 0.0, 0.0), Vector3(8.4, 0.0, 0.0)], 7.2)
+		if is_instance_valid(mitch):
+			mitch.queue_free()
+
+	_set_door_closed(_extra_refs, "entrance_door_node")
+	if puzzle_controller == null or puzzle_controller.state == null or not bool(puzzle_controller.state.get_object("exit_door").get("unlocked", false)):
+		_set_door_closed(_extra_refs, "exit_door_node")
+
+	if is_headless:
+		if player.anim_controller != null:
+			player.anim_controller.skip_wakeup()
+	else:
+		player.play_wakeup()
+		if player.anim_controller != null:
+			await player.anim_controller.wakeup_finished
+
+	player.set_in_carriage_transition(false)
+	camera_controller.set_transition_lock(false)
+	player.set_input_locked(false)
+	_is_leaving_carriage = false
+	hud.set_transition_controls_visible(true)
+	mitch_encounter_finished.emit(wrestled)
 
 
 func _run_transition_walk(waypoints: Array[Vector3], speed: float, done_state: Dictionary) -> void:

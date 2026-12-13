@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/mitch_npc.gd" id="1_mitch"]
+[ext_resource type="Script" path="res://scripts/player/player_animation.gd" id="2_anim"]
+[ext_resource type="PackedScene" path="res://assets/models/character.glb" id="3_char"]
+
+[node name="MitchNPC" type="Node3D"]
+script = ExtResource("1_mitch")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="CharacterModel" parent="VisualRoot" instance=ExtResource("3_char")]
+
+[node name="PlayerAnimation" type="Node" parent="." node_paths=PackedStringArray("character_visual_root")]
+script = ExtResource("2_anim")
+character_visual_root = NodePath("../VisualRoot/CharacterModel")
+walk_cycle_speed = 15.0
+max_limb_swing_rad = 0.85

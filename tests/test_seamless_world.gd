@@ -10,6 +10,7 @@ static func run(tree: SceneTree, t: TestAssert) -> void:
 	_test_carriage_resolver(t)
 	await _test_seamless_treadmill_and_branching(tree, t)
 	await _test_rear_balcony_cutscene(tree, t)
+	await _test_mitch_dining_encounter(tree, t)
 
 	var added: int = t.failures.size() - before
 	print("  [%s] SeamlessWorldAndBranching" % ["PASS" if added == 0 else "FAIL"])
@@ -180,4 +181,105 @@ static func _test_rear_balcony_cutscene(tree: SceneTree, t: TestAssert) -> void:
 			t.check(is_zero_approx(leaf.rotation.y), "RearBalcony: Entrance door closed after routine")
 
 	w.queue_free()
+	await tree.process_frame
+
+
+static func _test_mitch_dining_encounter(tree: SceneTree, t: TestAssert) -> void:
+	SaveManager.reset_save()
+	GameManager.clear_all_snapshots()
+	GameManager.clear_carriage_history()
+
+	var world_scene: PackedScene = ResourceLoader.load(GameConstants.GAME_WORLD_SCENE) as PackedScene
+	if world_scene == null:
+		return
+
+	# --- 1. QTE Pressed in time ---
+	GameManager.current_level_id = "carriage_05"
+	GameManager.set_game_state(GameManager.GameState.PLAYING)
+	var w1: GameWorld = world_scene.instantiate() as GameWorld
+	tree.root.add_child(w1)
+	await tree.process_frame
+
+	t.eq(w1._mitch_trigger_pending, true, "MitchC5: Encounter scheduled on first visit to carriage_05")
+
+	var res1: Dictionary = {"done": false, "wrestled": false}
+	w1.mitch_encounter_finished.connect(func(wrestled: bool) -> void:
+		res1["done"] = true
+		res1["wrestled"] = wrestled
+	)
+	w1.play_mitch_dining_encounter()
+
+	var guard: int = 0
+	while not w1.hud.is_wrestle_qte_active() and not bool(res1["done"]) and guard < 30:
+		guard += 1
+		await tree.process_frame
+
+	t.eq(w1.hud.is_wrestle_qte_active(), true, "MitchC5: Wrestle QTE becomes active")
+	t.eq(w1.hud.is_transition_controls_hidden(), true, "MitchC5: Normal HUD hidden during encounter")
+	w1.hud.wrestle_qte_btn.pressed.emit()
+
+	guard = 0
+	while not bool(res1["done"]) and guard < 60:
+		guard += 1
+		await tree.process_frame
+	await tree.process_frame
+
+	t.eq(bool(res1["done"]), true, "MitchC5: Encounter finished after QTE press")
+	t.eq(bool(res1["wrestled"]), true, "MitchC5: QTE press recorded wrestled=true")
+	t.eq(SaveManager.get_story_flag("mitch_dining_encounter_done", false), true, "MitchC5: SaveManager flag set")
+	t.eq(bool(w1.puzzle_controller.state.get_flag("mitch_dining_encounter_done", false)), true, "MitchC5: PuzzleState flag set")
+	t.eq(w1.hud.is_wrestle_qte_active(), false, "MitchC5: QTE hidden after press")
+	t.eq(w1.hud.is_transition_controls_hidden(), false, "MitchC5: HUD controls restored after QTE press")
+	t.eq(w1.hud.top_card.visible, true, "MitchC5: TopCard restored")
+	t.eq(w1.hud.inventory_bar.visible, true, "MitchC5: InventoryBar restored")
+	t.eq(w1.camera_controller.is_transition_sliding(), false, "MitchC5: Camera lock released")
+	t.eq(w1._is_leaving_carriage, false, "MitchC5: _is_leaving_carriage reset")
+	t.eq(w1.player._input_locked, false, "MitchC5: Player input unlocked")
+	t.eq(w1._active_carriage_root.find_child("MitchNPC", true, false), null, "MitchC5: MitchNPC freed after exit")
+
+	for door_key: String in ["entrance_door_node", "exit_door_node"]:
+		var dn: Node3D = w1._extra_refs.get(door_key) as Node3D
+		if dn != null:
+			var leaf: Node3D = dn.find_child("DoorLeaf", true, false) as Node3D
+			if leaf != null:
+				t.check(is_zero_approx(leaf.rotation.y), "MitchC5: %s closed after encounter" % door_key)
+
+	w1.queue_free()
+	await tree.process_frame
+
+	# --- 2. Flag persistence: does not replay on revisit ---
+	var w_revisit: GameWorld = world_scene.instantiate() as GameWorld
+	tree.root.add_child(w_revisit)
+	await tree.process_frame
+	t.eq(w_revisit._mitch_trigger_pending, false, "MitchC5: Encounter does not replay on revisit")
+	w_revisit.queue_free()
+	await tree.process_frame
+
+	# --- 3. QTE Timeout (not pressed) ---
+	SaveManager.reset_save()
+	GameManager.clear_all_snapshots()
+	GameManager.clear_carriage_history()
+	var w2: GameWorld = world_scene.instantiate() as GameWorld
+	tree.root.add_child(w2)
+	await tree.process_frame
+
+	var res2: Dictionary = {"done": false, "wrestled": true}
+	w2.mitch_encounter_finished.connect(func(wrestled: bool) -> void:
+		res2["done"] = true
+		res2["wrestled"] = wrestled
+	)
+	w2.play_mitch_dining_encounter()
+
+	guard = 0
+	while not bool(res2["done"]) and guard < 90:
+		guard += 1
+		await tree.process_frame
+
+	t.eq(bool(res2["done"]), true, "MitchC5: Encounter finished on QTE timeout")
+	t.eq(bool(res2["wrestled"]), false, "MitchC5: Timeout recorded wrestled=false")
+	t.eq(w2.hud.is_wrestle_qte_active(), false, "MitchC5: QTE hidden after timeout")
+	t.eq(w2.hud.is_transition_controls_hidden(), false, "MitchC5: HUD controls restored after timeout")
+	t.eq(w2.camera_controller.is_transition_sliding(), false, "MitchC5: Camera lock released after timeout")
+	t.eq(w2.player._input_locked, false, "MitchC5: Player input unlocked after timeout")
+	w2.queue_free()
 	await tree.process_frame

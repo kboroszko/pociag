@@ -24,6 +24,7 @@ func _create_default_data() -> Dictionary:
 		"unlocked_levels": [GameConstants.INITIAL_LEVEL_ID],
 		"completed_levels": [],
 		"visited_levels": [GameConstants.INITIAL_LEVEL_ID],
+		"story_flags": {},
 		"settings": {
 			"master_volume": 0.85,
 			"music_volume": 0.55,
@@ -74,6 +75,8 @@ func load_save() -> void:
 	if loaded.has("settings") and loaded["settings"] is Dictionary:
 		for key: String in loaded["settings"].keys():
 			_data["settings"][key] = loaded["settings"][key]
+	if loaded.has("story_flags") and loaded["story_flags"] is Dictionary:
+		_data["story_flags"] = (loaded["story_flags"] as Dictionary).duplicate()
 
 	if not (_data["unlocked_levels"] as Array).has(GameConstants.INITIAL_LEVEL_ID):
 		(_data["unlocked_levels"] as Array).append(GameConstants.INITIAL_LEVEL_ID)
@@ -164,3 +167,15 @@ func set_setting(key: String, value: Variant) -> void:
 	settings[key] = value
 	save_game()
 	settings_changed.emit(key, value)
+
+
+func get_story_flag(flag_name: String, default_value: Variant = false) -> Variant:
+	var flags: Dictionary = _data.get("story_flags", {})
+	return flags.get(flag_name, default_value)
+
+
+func set_story_flag(flag_name: String, value: Variant = true) -> void:
+	if not _data.has("story_flags") or not (_data["story_flags"] is Dictionary):
+		_data["story_flags"] = {}
+	(_data["story_flags"] as Dictionary)[flag_name] = value
+	save_game()

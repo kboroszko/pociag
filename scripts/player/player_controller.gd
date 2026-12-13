@@ -164,6 +164,25 @@ func play_wakeup() -> void:
 		anim_controller.start_wakeup()
 
 
+func play_knockdown() -> void:
+	clear_grab_target()
+	set_input_locked(true)
+	velocity = Vector3.ZERO
+	if anim_controller != null:
+		anim_controller.set_pushing(false)
+		var root: Node3D = anim_controller.character_visual_root
+		if root != null:
+			if DisplayServer.get_name() == "headless":
+				root.rotation.x = -1.35
+				root.position.y = 0.18
+			else:
+				var tw: Tween = create_tween()
+				tw.set_parallel(true)
+				tw.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				tw.tween_property(root, "rotation:x", -1.35, 0.22)
+				tw.tween_property(root, "position:y", 0.18, 0.22)
+
+
 func _on_wakeup_finished() -> void:
 	set_input_locked(false)
 
