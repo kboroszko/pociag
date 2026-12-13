@@ -835,6 +835,9 @@ func play_mitch_dining_encounter() -> void:
 	last_mitch_wrestle_taps = tap_count
 	hud.hide_wrestle_qte()
 
+	var side_z: float = 0.95 if player.position.z >= 0.0 else -0.95
+	var mitch_pass_z: float = -0.25 if side_z > 0.0 else 0.25
+
 	var wrestled: bool = tap_count > 0
 	if wrestled:
 		var wrestle_duration: float = minf(
@@ -858,10 +861,13 @@ func play_mitch_dining_encounter() -> void:
 			mitch.set_struggling(false)
 			mitch.play_shove()
 		player.play_knockdown()
-		if not is_headless:
+		if is_headless:
+			player.position.z = side_z
+		else:
 			var knock_tw: Tween = create_tween()
 			knock_tw.set_parallel(true)
-			knock_tw.tween_property(player, "position:x", minf(player.position.x + 0.35, 5.5), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			knock_tw.tween_property(player, "position:x", minf(player.position.x + 0.25, 5.5), 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			knock_tw.tween_property(player, "position:z", side_z, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			var fall_tw: Tween = create_tween()
 			fall_tw.tween_interval(0.45)
 			await fall_tw.finished
@@ -869,16 +875,20 @@ func play_mitch_dining_encounter() -> void:
 		if mitch != null:
 			mitch.play_shove()
 		player.play_knockdown()
-		if not is_headless:
+		if is_headless:
+			player.position.z = side_z
+		else:
 			var push_tw: Tween = create_tween()
-			push_tw.tween_property(player, "position:x", minf(player.position.x + 0.38, 5.5), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			push_tw.set_parallel(true)
+			push_tw.tween_property(player, "position:x", minf(player.position.x + 0.25, 5.5), 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			push_tw.tween_property(player, "position:z", side_z, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			var shove_tw: Tween = create_tween()
 			shove_tw.tween_interval(0.45)
 			await shove_tw.finished
 
 	_set_door_open(_extra_refs, "exit_door_node", false)
 	if mitch != null:
-		await mitch.sprint_along_path([Vector3(4.5, 0.0, 0.0), Vector3(8.4, 0.0, 0.0)], 5.4)
+		await mitch.sprint_along_path([Vector3(player.position.x + 0.8, 0.0, mitch_pass_z), Vector3(5.2, 0.0, 0.0), Vector3(8.4, 0.0, 0.0)], 5.4)
 		if is_instance_valid(mitch):
 			mitch.queue_free()
 
