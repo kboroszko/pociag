@@ -222,7 +222,9 @@ static func _test_mitch_dining_encounter(tree: SceneTree, t: TestAssert) -> void
 		await tree.process_frame
 
 	t.eq(w1.hud.is_inspect_open(), false, "MitchC5: Open inspect modal collapsed by encounter")
-	t.check(absf(w1.player.position.x) <= 2.5, "MitchC5: Player moved to middle of carriage")
+	t.check(w1.player.position.x >= 1.5, "MitchC5: Player moved closer toward end of carriage")
+	var mitch_inst: MitchNPC = w1._active_carriage_root.find_child("MitchNPC", true, false) as MitchNPC
+	t.check(mitch_inst != null and mitch_inst.anim_controller._body != null and mitch_inst.anim_controller._leg_left != null, "MitchC5: MitchNPC limbs bound for animation")
 	t.eq(w1.hud.is_wrestle_qte_active(), true, "MitchC5: Wrestle QTE becomes active")
 	t.eq(w1.hud.is_transition_controls_hidden(), true, "MitchC5: Normal HUD hidden during encounter")
 
@@ -320,6 +322,6 @@ static func _test_mitch_dining_encounter(tree: SceneTree, t: TestAssert) -> void
 		await tree.process_frame
 
 	t.eq(bool(res3["done"]), true, "MitchC5: 1-minute fallback triggered encounter anyway")
-	t.check(absf(w3.player.position.x) <= 2.5, "MitchC5: 1-minute fallback moved player to middle")
+	t.check(w3.player.position.x >= 1.5, "MitchC5: 1-minute fallback moved player toward end of carriage")
 	w3.queue_free()
 	await tree.process_frame

@@ -148,7 +148,7 @@ def generate_mitch() -> list[bpy.types.Object]:
     belt = _make_part_box("Mitch_Belt", (0.42, 0.26, 0.06), (0.0, 0.0, 0.08), col, "mat_char_boots")
     body = join_objects(
         [shirt, coat_back, coat_l, coat_r, lapel_l, lapel_r, tail_l, tail_c, tail_r, tear_patch, belt],
-        "Body",
+        "Mitch_Body",
         col,
     )
     body.location = (0.0, 0.0, 0.46)
@@ -201,12 +201,12 @@ def generate_mitch() -> list[bpy.types.Object]:
         _make_part_box("Mitch_Mouth", (0.076, 0.03, 0.032), (0.0, -0.195, 0.112), col, "mat_ebony"),
     ])
 
-    head = join_objects(head_parts, "Head", col)
+    head = join_objects(head_parts, "Mitch_Head", col)
     head.location = (0.0, 0.0, 1.02)
 
     # 3. Arms (origin at shoulders Z=0.94) — torn white coat sleeves
     arms: list[bpy.types.Object] = []
-    for side_name, x_pos in (("ArmLeft", -0.28), ("ArmRight", 0.28)):
+    for side_name, x_pos in (("Mitch_ArmLeft", -0.28), ("Mitch_ArmRight", 0.28)):
         sleeve = _make_part_box(f"{side_name}_Sleeve", (0.135, 0.135, 0.29), (0.0, 0.0, -0.145), col, "mat_mitch_coat")
         cuff_tear = _make_part_box(f"{side_name}_Tear", (0.14, 0.14, 0.045), (0.0, 0.0, -0.27), col, "mat_mitch_tear")
         hand = _make_part_box(f"{side_name}_Hand", (0.105, 0.105, 0.11), (0.0, 0.0, -0.34), col, "mat_char_skin")
@@ -216,7 +216,7 @@ def generate_mitch() -> list[bpy.types.Object]:
 
     # 4. Legs (origin at hips Z=0.46)
     legs: list[bpy.types.Object] = []
-    for side_name, x_pos in (("LegLeft", -0.11), ("LegRight", 0.11)):
+    for side_name, x_pos in (("Mitch_LegLeft", -0.11), ("Mitch_LegRight", 0.11)):
         pant = _make_part_box(f"{side_name}_Pant", (0.145, 0.155, 0.32), (0.0, 0.0, -0.16), col, "mat_char_pants")
         boot = _make_part_box(f"{side_name}_Boot", (0.155, 0.215, 0.14), (0.0, -0.03, -0.39), col, "mat_char_boots")
         leg = join_objects([pant, boot], side_name, col)

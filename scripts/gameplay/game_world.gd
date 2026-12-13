@@ -7,7 +7,8 @@ signal mitch_encounter_finished(wrestled: bool)
 
 const MITCH_NPC_SCENE_PATH: String = "res://scenes/characters/mitch_npc.tscn"
 const MITCH_DINING_FLAG: String = "mitch_dining_encounter_done"
-const MITCH_MIDDLE_HALF_WIDTH: float = 2.5
+const MITCH_TRIGGER_MIN_X: float = 1.5
+const MITCH_TARGET_PLAYER_X: float = 3.2
 const MITCH_FORCE_TRIGGER_SECONDS: float = 60.0
 const MITCH_ANTICIPATION_WAIT_SECONDS: float = 2.0
 const MITCH_WRESTLE_BASE_SECONDS: float = 0.35
@@ -204,8 +205,8 @@ func _process(delta: float) -> void:
 
 	if _mitch_trigger_pending:
 		_mitch_trigger_timer += delta
-		var in_middle: bool = absf(player.position.x) <= MITCH_MIDDLE_HALF_WIDTH
-		if (in_middle and _mitch_trigger_timer >= 0.35) or _mitch_trigger_timer >= MITCH_FORCE_TRIGGER_SECONDS:
+		var near_end: bool = player.position.x >= MITCH_TRIGGER_MIN_X
+		if (near_end and _mitch_trigger_timer >= 0.35) or _mitch_trigger_timer >= MITCH_FORCE_TRIGGER_SECONDS:
 			_mitch_trigger_pending = false
 			play_mitch_dining_encounter()
 			return
@@ -782,10 +783,10 @@ func play_mitch_dining_encounter() -> void:
 
 	var is_headless: bool = DisplayServer.get_name() == "headless"
 
-	# Move player to the middle of the car if not already near the middle/aisle
-	if absf(player.position.x) > MITCH_MIDDLE_HALF_WIDTH or absf(player.position.z) > 0.9:
-		var mid_target: Vector3 = Vector3(0.0, 0.0, 0.0) if absf(player.position.x) > MITCH_MIDDLE_HALF_WIDTH else Vector3(player.position.x, 0.0, 0.0)
-		await player.walk_along_path([mid_target], 3.4)
+	# Move player closer toward the end of the car/aisle if not already there
+	if player.position.x < MITCH_TRIGGER_MIN_X or absf(player.position.z) > 0.9:
+		var target_x: float = maxf(player.position.x, MITCH_TARGET_PLAYER_X)
+		await player.walk_along_path([Vector3(target_x, 0.0, 0.0)], 3.6)
 
 	# Turn player toward the rear door and pan camera during the 2s anticipation beat
 	if player.visual_root != null:
@@ -819,7 +820,7 @@ func play_mitch_dining_encounter() -> void:
 	var intercept_z: float = clampf(player.position.z, -0.8, 0.8)
 
 	if mitch != null and intercept_x > -5.5:
-		await mitch.sprint_along_path([Vector3(intercept_x - 3.6, 0.0, intercept_z * 0.5)], 4.4)
+		await mitch.sprint_along_path([Vector3(-6.2, 0.0, intercept_z * 0.25)], 4.4)
 
 	hud.show_wrestle_qte(0.06 if is_headless else 4.0)
 

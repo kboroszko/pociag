@@ -48,12 +48,12 @@ func bind_to_root(root: Node3D) -> void:
 func _bind_limbs() -> void:
 	if character_visual_root == null:
 		return
-	_body = character_visual_root.find_child("Body", true, false) as Node3D
-	_head = character_visual_root.find_child("Head", true, false) as Node3D
-	_arm_left = character_visual_root.find_child("ArmLeft", true, false) as Node3D
-	_arm_right = character_visual_root.find_child("ArmRight", true, false) as Node3D
-	_leg_left = character_visual_root.find_child("LegLeft", true, false) as Node3D
-	_leg_right = character_visual_root.find_child("LegRight", true, false) as Node3D
+	_body = _find_limb("Body", "Mitch_Body")
+	_head = _find_limb("Head", "Mitch_Head")
+	_arm_left = _find_limb("ArmLeft", "Mitch_ArmLeft")
+	_arm_right = _find_limb("ArmRight", "Mitch_ArmRight")
+	_leg_left = _find_limb("LegLeft", "Mitch_LegLeft")
+	_leg_right = _find_limb("LegRight", "Mitch_LegRight")
 
 	if _body != null:
 		_base_body_y = _body.position.y
@@ -66,6 +66,13 @@ func _bind_limbs() -> void:
 			_held_item_socket.name = "HeldItemSocket"
 			_held_item_socket.position = Vector3(0.0, -0.35, 0.08)
 			_arm_right.add_child(_held_item_socket)
+
+
+func _find_limb(primary: String, fallback: String) -> Node3D:
+	var node: Node3D = character_visual_root.find_child(primary, true, false) as Node3D
+	if node == null:
+		node = character_visual_root.find_child(fallback, true, false) as Node3D
+	return node
 
 
 func get_held_item_socket() -> Node3D:
