@@ -777,7 +777,14 @@ func play_mitch_dining_encounter() -> void:
 		var mid_target: Vector3 = Vector3(0.0, 0.0, 0.0) if absf(player.position.x) > MITCH_MIDDLE_HALF_WIDTH else Vector3(player.position.x, 0.0, 0.0)
 		await player.walk_along_path([mid_target], 3.4)
 
-	# Pan camera and pause briefly so the player senses something is about to happen
+	# Turn player toward the rear door and pan camera during the 2s anticipation beat
+	if player.visual_root != null:
+		if is_headless:
+			player.visual_root.rotation.y = -PI * 0.5
+		else:
+			var turn_tw: Tween = create_tween()
+			turn_tw.tween_property(player.visual_root, "rotation:y", -PI * 0.5, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
 	var focus_target: Vector3 = camera_controller.compute_focus_for_point(Vector2(player.position.x - 1.2, 0.0))
 	await camera_controller.slide_to_world_pos(focus_target, 0.85)
 	if not is_headless:
@@ -802,15 +809,16 @@ func play_mitch_dining_encounter() -> void:
 	var intercept_z: float = clampf(player.position.z, -0.8, 0.8)
 
 	if mitch != null and intercept_x > -5.5:
-		await mitch.sprint_along_path([Vector3(intercept_x - 2.2, 0.0, intercept_z * 0.5)], 6.6)
+		await mitch.sprint_along_path([Vector3(intercept_x - 3.6, 0.0, intercept_z * 0.5)], 4.4)
 
-	hud.show_wrestle_qte(0.06 if is_headless else 1.8)
+	hud.show_wrestle_qte(0.06 if is_headless else 4.0)
 
 	if mitch != null:
-		await mitch.sprint_along_path([Vector3(intercept_x, 0.0, intercept_z)], 6.6)
+		await mitch.sprint_along_path([Vector3(intercept_x, 0.0, intercept_z)], 4.4)
 
-	while hud.is_wrestle_qte_active():
-		await get_tree().process_frame
+	if is_headless:
+		while hud.is_wrestle_qte_active():
+			await get_tree().process_frame
 
 	var tap_count: int = hud.get_wrestle_qte_taps()
 	last_mitch_wrestle_taps = tap_count
@@ -837,23 +845,29 @@ func play_mitch_dining_encounter() -> void:
 			player.anim_controller.set_wrestling(false)
 		if mitch != null:
 			mitch.set_struggling(false)
+			mitch.play_shove()
 		player.play_knockdown()
 		if not is_headless:
+			var knock_tw: Tween = create_tween()
+			knock_tw.set_parallel(true)
+			knock_tw.tween_property(player, "position:x", minf(player.position.x + 0.35, 5.5), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			var fall_tw: Tween = create_tween()
-			fall_tw.tween_interval(0.28)
+			fall_tw.tween_interval(0.45)
 			await fall_tw.finished
 	else:
 		if mitch != null:
 			mitch.play_shove()
 		player.play_knockdown()
 		if not is_headless:
+			var push_tw: Tween = create_tween()
+			push_tw.tween_property(player, "position:x", minf(player.position.x + 0.38, 5.5), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			var shove_tw: Tween = create_tween()
-			shove_tw.tween_interval(0.28)
+			shove_tw.tween_interval(0.45)
 			await shove_tw.finished
 
 	_set_door_open(_extra_refs, "exit_door_node", false)
 	if mitch != null:
-		await mitch.sprint_along_path([Vector3(4.5, 0.0, 0.0), Vector3(8.4, 0.0, 0.0)], 7.2)
+		await mitch.sprint_along_path([Vector3(4.5, 0.0, 0.0), Vector3(8.4, 0.0, 0.0)], 5.4)
 		if is_instance_valid(mitch):
 			mitch.queue_free()
 

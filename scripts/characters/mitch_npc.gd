@@ -67,9 +67,14 @@ func set_struggling(active: bool) -> void:
 
 
 func play_shove() -> void:
-	_shove_timer = 0.35
+	_shove_timer = 0.42
 	if anim_controller != null:
 		anim_controller.set_pushing(true)
+	if DisplayServer.get_name() != "headless":
+		var start_x: float = position.x
+		var tw: Tween = create_tween()
+		tw.tween_property(self, "position:x", start_x + 0.34, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(self, "position:x", start_x + 0.12, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func sprint_along_path(waypoints: Array[Vector3], speed: float = 6.4) -> void:

@@ -33,7 +33,7 @@ var _is_wrestling: bool = false
 var _wrestle_time: float = 0.0
 var _is_knocked_down: bool = false
 var _knockdown_elapsed: float = 0.0
-var _knockdown_duration: float = 0.28
+var _knockdown_duration: float = 0.42
 
 
 func _ready() -> void:
@@ -218,12 +218,14 @@ func update_animation(delta: float, speed_ratio: float) -> void:
 
 		if _is_pushing:
 			if _arm_left != null:
-				_arm_left.rotation.x = lerpf(_arm_left.rotation.x, -1.15, blend)
+				_arm_left.rotation.x = lerpf(_arm_left.rotation.x, -1.38, blend)
 				_arm_left.rotation.z = lerpf(_arm_left.rotation.z, 0.04, blend)
 			if _arm_right != null:
-				_arm_right.rotation.x = lerpf(_arm_right.rotation.x, -1.15, blend)
+				_arm_right.rotation.x = lerpf(_arm_right.rotation.x, -1.38, blend)
 				_arm_right.rotation.z = lerpf(_arm_right.rotation.z, -0.04, blend)
+			_body.rotation.x = lerpf(_body.rotation.x, 0.24, blend)
 		else:
+			_body.rotation.x = lerpf(_body.rotation.x, 0.0, blend)
 			if _arm_left != null:
 				_arm_left.rotation.x = -swing * 0.85
 				_arm_left.rotation.z = 0.08
@@ -254,12 +256,14 @@ func update_animation(delta: float, speed_ratio: float) -> void:
 
 		if _is_pushing:
 			if _arm_left != null:
-				_arm_left.rotation.x = lerpf(_arm_left.rotation.x, -1.15, blend)
+				_arm_left.rotation.x = lerpf(_arm_left.rotation.x, -1.38, blend)
 				_arm_left.rotation.z = lerpf(_arm_left.rotation.z, 0.04, blend)
 			if _arm_right != null:
-				_arm_right.rotation.x = lerpf(_arm_right.rotation.x, -1.15, blend)
+				_arm_right.rotation.x = lerpf(_arm_right.rotation.x, -1.38, blend)
 				_arm_right.rotation.z = lerpf(_arm_right.rotation.z, -0.04, blend)
+			_body.rotation.x = lerpf(_body.rotation.x, 0.24, blend)
 		else:
+			_body.rotation.x = lerpf(_body.rotation.x, 0.0, blend)
 			if _arm_left != null:
 				_arm_left.rotation.x = lerpf(_arm_left.rotation.x, sin(_idle_time * 0.7) * 0.05, blend)
 				_arm_left.rotation.z = lerpf(_arm_left.rotation.z, 0.08, blend)
@@ -321,19 +325,35 @@ func _update_wrestling(delta: float) -> void:
 func _update_knockdown(delta: float) -> void:
 	_knockdown_elapsed += delta
 	var t: float = clampf(_knockdown_elapsed / _knockdown_duration, 0.0, 1.0)
-	var eased: float = 1.0 - (1.0 - t) * (1.0 - t)
-	if character_visual_root != null:
-		character_visual_root.rotation.x = lerpf(0.0, -1.42, eased)
-		character_visual_root.position.y = lerpf(0.0, 0.16, eased)
-	if _head != null:
-		_head.rotation.x = lerpf(0.0, -0.32, eased)
-	if _arm_left != null:
-		_arm_left.rotation.x = lerpf(_arm_left.rotation.x, -1.05, eased)
-		_arm_left.rotation.z = lerpf(_arm_left.rotation.z, 0.65, eased)
-	if _arm_right != null:
-		_arm_right.rotation.x = lerpf(_arm_right.rotation.x, -0.92, eased)
-		_arm_right.rotation.z = lerpf(_arm_right.rotation.z, -0.65, eased)
-	if _leg_left != null:
-		_leg_left.rotation.x = lerpf(_leg_left.rotation.x, 0.28, eased)
-	if _leg_right != null:
-		_leg_right.rotation.x = lerpf(_leg_right.rotation.x, -0.18, eased)
+	if t < 0.35:
+		var p: float = t / 0.35
+		var ease_up: float = 1.0 - (1.0 - p) * (1.0 - p)
+		if character_visual_root != null:
+			character_visual_root.rotation.x = lerpf(0.0, -0.35, ease_up)
+			character_visual_root.position.y = 0.0
+		if _head != null:
+			_head.rotation.x = lerpf(0.0, -0.25, ease_up)
+		if _arm_left != null:
+			_arm_left.rotation.x = lerpf(0.0, -2.4, ease_up)
+			_arm_left.rotation.z = lerpf(0.08, 0.55, ease_up)
+		if _arm_right != null:
+			_arm_right.rotation.x = lerpf(0.0, -2.4, ease_up)
+			_arm_right.rotation.z = lerpf(-0.08, -0.55, ease_up)
+	else:
+		var p: float = (t - 0.35) / 0.65
+		var eased: float = 1.0 - (1.0 - p) * (1.0 - p)
+		if character_visual_root != null:
+			character_visual_root.rotation.x = lerpf(-0.35, -1.42, eased)
+			character_visual_root.position.y = lerpf(0.0, 0.16, eased)
+		if _head != null:
+			_head.rotation.x = lerpf(-0.25, -0.32, eased)
+		if _arm_left != null:
+			_arm_left.rotation.x = lerpf(-2.4, -1.05, eased)
+			_arm_left.rotation.z = lerpf(0.55, 0.65, eased)
+		if _arm_right != null:
+			_arm_right.rotation.x = lerpf(-2.4, -0.92, eased)
+			_arm_right.rotation.z = lerpf(-0.55, -0.65, eased)
+		if _leg_left != null:
+			_leg_left.rotation.x = lerpf(0.0, 0.28, eased)
+		if _leg_right != null:
+			_leg_right.rotation.x = lerpf(0.0, -0.18, eased)
