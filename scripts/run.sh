@@ -31,5 +31,21 @@ if [[ -z "${GODOT_EXE}" ]]; then
 	exit 1
 fi
 
+SAVE_FILE="${HOME}/.local/share/godot/app_userdata/Nocturne Express/save_data.json"
+if [[ -f "${SAVE_FILE}" ]] && command -v python3 >/dev/null 2>&1; then
+	python3 - "${SAVE_FILE}" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+p = Path(sys.argv[1])
+data = json.loads(p.read_text(encoding="utf-8"))
+if isinstance(data, dict) and isinstance(data.get("story_flags"), dict):
+    for key in list(data["story_flags"].keys()):
+        data["story_flags"][key] = False
+    p.write_text(json.dumps(data, indent="\t") + "\n", encoding="utf-8")
+PY
+fi
+
 echo "Launching Islet Bloom with: ${GODOT_EXE}"
 exec "${GODOT_EXE}" --path "${PROJECT_ROOT}" "$@"
