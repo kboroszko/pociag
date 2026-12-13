@@ -396,7 +396,7 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 		"exit_door_node": exit_door,
 	}
 	if has_rear_balcony:
-		extra_refs["rear_balcony_node"] = build_rear_balcony(shell)
+		extra_refs["rear_balcony_node"] = build_rear_balcony(shell, mat_floor, mat_wall_dark, mat_trim)
 
 	# 9. Spawn Carriage-Specific Objects
 	var static_obstacles: Array[Dictionary] = []
@@ -472,46 +472,100 @@ static func build_gangway(parent: Node3D, x_center: float) -> Node3D:
 
 
 ## Builds the exterior rear caboose observation balcony extending left (-X) from x = -8.1.
-static func build_rear_balcony(parent: Node3D) -> Node3D:
+static func build_rear_balcony(
+	parent: Node3D,
+	carriage_floor_mat: Material = null,
+	carriage_dark_mat: Material = null,
+	carriage_trim_mat: Material = null
+) -> Node3D:
 	var balcony := Node3D.new()
 	balcony.name = "RearBalcony"
 	parent.add_child(balcony)
 
-	var mat_iron: StandardMaterial3D = _make_mat(Color(0.12, 0.13, 0.16), 0.58, 0.65)
-	var mat_deck: StandardMaterial3D = _make_mat(Color(0.18, 0.12, 0.09), 0.78)
-	var mat_brass: StandardMaterial3D = _make_mat(Color(0.84, 0.64, 0.24), 0.45, 0.70)
-	var mat_bulb: StandardMaterial3D = _make_mat(Color(1.0, 0.90, 0.65), 0.25, 0.0, Color(1.0, 0.84, 0.52), 1.6)
+	var mat_iron: StandardMaterial3D = _make_mat(Color(0.12, 0.13, 0.16), 0.55, 0.70)
+	var mat_deck: Material = carriage_floor_mat if carriage_floor_mat != null else _make_mat(Color(0.20, 0.08, 0.05), 0.76)
+	var mat_dark_wood: Material = carriage_dark_mat if carriage_dark_mat != null else _make_mat(Color(0.14, 0.05, 0.04), 0.65)
+	var mat_brass: Material = carriage_trim_mat if carriage_trim_mat != null else _make_mat(Color(0.84, 0.64, 0.24), 0.45, 0.70)
+	var mat_roof: StandardMaterial3D = _make_mat(Color(0.11, 0.11, 0.14), 0.68, 0.25)
+	var mat_bulb: StandardMaterial3D = _make_mat(Color(1.0, 0.90, 0.65), 0.25, 0.0, Color(1.0, 0.84, 0.52), 1.8)
+	var mat_marker_red: StandardMaterial3D = _make_mat(Color(0.95, 0.16, 0.10), 0.25, 0.0, Color(1.0, 0.18, 0.12), 2.2)
 
-	# Wooden deck, chassis extension, and brass doorway threshold (x = -8.1 to -10.3)
-	_add_box_mesh(balcony, "BalconyDeck", Vector3(2.25, 0.20, 3.2), Vector3(-9.20, -0.11, 0.0), mat_deck)
-	_add_box_mesh(balcony, "BalconyChassis", Vector3(2.30, 0.28, 3.35), Vector3(-9.22, -0.37, 0.0), mat_iron)
+	# 1. Full-width mahogany deck, chassis extension, coupler & buffers (x = -8.1 to -10.5)
+	_add_box_mesh(balcony, "BalconyDeck", Vector3(2.45, 0.24, CARRIAGE_WIDTH), Vector3(-9.32, -0.12, 0.0), mat_deck)
+	_add_box_mesh(balcony, "BalconyChassis", Vector3(2.55, 0.34, CARRIAGE_WIDTH + 0.3), Vector3(-9.37, -0.42, 0.0), mat_iron)
 	_add_box_mesh(balcony, "BalconyThreshold", Vector3(0.14, 0.04, 1.55), Vector3(-8.12, 0.01, 0.0), mat_brass)
 
-	# Back iron railing with brass top rail (z = -1.54)
-	_add_box_mesh(balcony, "BalconyBackMidRail", Vector3(2.20, 0.06, 0.06), Vector3(-9.20, 0.48, -1.54), mat_iron)
-	_add_box_mesh(balcony, "BalconyBackBrassRail", Vector3(2.24, 0.06, 0.08), Vector3(-9.20, 0.96, -1.54), mat_brass)
-	for px: float in [-8.25, -9.20, -10.26]:
-		_add_box_mesh(balcony, "BalconyBackPost_%d" % int(absf(px) * 100), Vector3(0.08, 0.96, 0.08), Vector3(px, 0.48, -1.54), mat_iron)
+	# Rear coupler & twin iron buffers
+	_add_box_mesh(balcony, "RearCouplerBar", Vector3(0.42, 0.14, 0.22), Vector3(-10.80, -0.42, 0.0), mat_iron)
+	_add_box_mesh(balcony, "RearCouplerHead", Vector3(0.18, 0.22, 0.32), Vector3(-11.02, -0.42, 0.0), mat_iron)
+	for bz: float in [-1.15, 1.15]:
+		_add_box_mesh(balcony, "RearBufferStem_%d" % int(bz * 10), Vector3(0.32, 0.12, 0.12), Vector3(-10.76, -0.42, bz), mat_iron)
+		_add_box_mesh(balcony, "RearBufferPlate_%d" % int(bz * 10), Vector3(0.08, 0.26, 0.28), Vector3(-10.94, -0.42, bz), mat_iron)
 
-	# Outer west iron railing with brass top rail (x = -10.26)
-	_add_box_mesh(balcony, "BalconyWestMidRail", Vector3(0.06, 0.06, 3.12), Vector3(-10.26, 0.48, 0.0), mat_iron)
-	_add_box_mesh(balcony, "BalconyWestBrassRail", Vector3(0.08, 0.06, 3.16), Vector3(-10.26, 0.96, 0.0), mat_brass)
-	for pz: float in [-0.78, 0.0, 0.78, 1.54]:
-		_add_box_mesh(balcony, "BalconyWestPost_%d" % int((pz + 2.0) * 100), Vector3(0.08, 0.96, 0.08), Vector3(-10.26, 0.48, pz), mat_iron)
+	# Side boarding steps at front-west corner
+	for s_i: int in range(2):
+		var sy: float = -0.22 - float(s_i) * 0.26
+		var sz: float = 3.30 + float(s_i) * 0.20
+		_add_box_mesh(balcony, "BoardingStep_%d" % s_i, Vector3(0.95, 0.07, 0.26), Vector3(-9.30, sy, sz), mat_iron)
+		_add_box_mesh(balcony, "BoardingStepTrim_%d" % s_i, Vector3(0.97, 0.03, 0.05), Vector3(-9.30, sy + 0.03, sz + 0.11), mat_brass)
 
-	# Front cutaway low railing so camera retains a clear sightline (z = +1.54)
-	_add_box_mesh(balcony, "BalconyFrontRail", Vector3(2.20, 0.36, 0.08), Vector3(-9.20, 0.18, 1.54), mat_iron)
-	_add_box_mesh(balcony, "BalconyFrontBrass", Vector3(2.24, 0.05, 0.10), Vector3(-9.20, 0.37, 1.54), mat_brass)
+	# 2. Ornate Wrought-Iron & Brass Railings
+	# Back railing (z = -3.12, full length)
+	_add_box_mesh(balcony, "BalconyBackBaseRail", Vector3(2.38, 0.08, 0.08), Vector3(-9.28, 0.08, -3.12), mat_dark_wood)
+	_add_box_mesh(balcony, "BalconyBackMidRail", Vector3(2.38, 0.05, 0.06), Vector3(-9.28, 0.52, -3.12), mat_iron)
+	_add_box_mesh(balcony, "BalconyBackBrassRail", Vector3(2.42, 0.06, 0.09), Vector3(-9.28, 0.98, -3.12), mat_brass)
+	for bi: int in range(9):
+		var bx: float = -8.24 - float(bi) * 0.27
+		_add_box_mesh(balcony, "BackBaluster_%d" % bi, Vector3(0.04, 0.88, 0.04), Vector3(bx, 0.52, -3.12), mat_iron)
 
-	# Warm caboose lantern on the rear wall above the doorway
-	_add_box_mesh(balcony, "BalconyLampBracket", Vector3(0.28, 0.08, 0.12), Vector3(-8.26, 2.38, 0.0), mat_brass)
-	_add_box_mesh(balcony, "BalconyLampBulb", Vector3(0.16, 0.20, 0.16), Vector3(-8.36, 2.24, 0.0), mat_bulb)
+	# Outer west railing (x = -10.42, from z = -3.12 to +3.12)
+	_add_box_mesh(balcony, "BalconyWestBaseRail", Vector3(0.08, 0.08, 6.24), Vector3(-10.42, 0.08, 0.0), mat_dark_wood)
+	_add_box_mesh(balcony, "BalconyWestMidRail", Vector3(0.06, 0.05, 6.24), Vector3(-10.42, 0.52, 0.0), mat_iron)
+	_add_box_mesh(balcony, "BalconyWestBrassRail", Vector3(0.09, 0.06, 6.28), Vector3(-10.42, 0.98, 0.0), mat_brass)
+	for wi: int in range(21):
+		var wz: float = -2.85 + float(wi) * 0.285
+		var is_major: bool = (wi % 5 == 0)
+		var b_thick: float = 0.07 if is_major else 0.04
+		_add_box_mesh(balcony, "WestBaluster_%d" % wi, Vector3(b_thick, 0.90, b_thick), Vector3(-10.42, 0.52, wz), mat_iron)
+
+	# Brass hand-brake column & wheel on west railing
+	_add_box_mesh(balcony, "BrakeShaft", Vector3(0.06, 1.24, 0.06), Vector3(-10.34, 0.62, -1.35), mat_iron)
+	_add_box_mesh(balcony, "BrakeWheelRim", Vector3(0.06, 0.42, 0.42), Vector3(-10.28, 1.24, -1.35), mat_brass)
+	_add_box_mesh(balcony, "BrakeWheelHub", Vector3(0.10, 0.12, 0.12), Vector3(-10.30, 1.24, -1.35), mat_iron)
+
+	# Front cutaway low railing (z = +3.12, matches FrontCutawayWall)
+	_add_box_mesh(balcony, "BalconyFrontRail", Vector3(2.38, 0.36, 0.14), Vector3(-9.28, 0.18, 3.16), mat_dark_wood)
+	_add_box_mesh(balcony, "BalconyFrontBrass", Vector3(2.42, 0.06, 0.18), Vector3(-9.28, 0.37, 3.16), mat_brass)
+
+	# 3. Over-Extending Caboose Roof & Support Stanchions (cutaway front edge at z = +1.15 for clear sightline)
+	for pz: float in [-3.12, 1.05]:
+		_add_box_mesh(balcony, "RoofStanchion_%d" % int((pz + 4.0) * 10), Vector3(0.10, 2.86, 0.10), Vector3(-10.42, 1.43, pz), mat_iron)
+		_add_box_mesh(balcony, "RoofStanchionBase_%d" % int((pz + 4.0) * 10), Vector3(0.15, 0.14, 0.15), Vector3(-10.42, 0.98, pz), mat_brass)
+		_add_box_mesh(balcony, "RoofStanchionCap_%d" % int((pz + 4.0) * 10), Vector3(0.15, 0.14, 0.15), Vector3(-10.42, 2.76, pz), mat_brass)
+
+	# Main overhanging roof + brass fascia cornice (aligned with CeilingCornice at y = 2.86)
+	_add_box_mesh(balcony, "BalconyRoofMain", Vector3(2.72, 0.16, 4.65), Vector3(-9.36, 2.94, -1.12), mat_roof)
+	_add_box_mesh(balcony, "BalconyRoofCorniceW", Vector3(0.10, 0.14, 4.72), Vector3(-10.70, 2.86, -1.12), mat_brass)
+	_add_box_mesh(balcony, "BalconyRoofCorniceB", Vector3(2.74, 0.14, 0.10), Vector3(-9.36, 2.86, -3.42), mat_brass)
+	_add_box_mesh(balcony, "BalconyRoofCorniceF", Vector3(2.74, 0.12, 0.10), Vector3(-9.36, 2.86, 1.18), mat_brass)
+
+	# Raised caboose clerestory monitor roof
+	_add_box_mesh(balcony, "BalconyClerestory", Vector3(2.52, 0.22, 2.25), Vector3(-9.30, 3.12, -1.12), mat_dark_wood)
+	_add_box_mesh(balcony, "BalconyClerestoryCap", Vector3(2.60, 0.06, 2.38), Vector3(-9.30, 3.24, -1.12), mat_roof)
+
+	# 4. Caboose Tail Marker Lamps & Warm Overhead Lantern
+	for mz: float in [-3.18, 0.96]:
+		_add_box_mesh(balcony, "TailMarkerBody_%d" % int((mz + 4.0) * 10), Vector3(0.18, 0.26, 0.18), Vector3(-10.66, 2.94, mz), mat_brass)
+		_add_box_mesh(balcony, "TailMarkerLens_%d" % int((mz + 4.0) * 10), Vector3(0.06, 0.14, 0.14), Vector3(-10.75, 2.94, mz), mat_marker_red)
+
+	_add_box_mesh(balcony, "BalconyLampStem", Vector3(0.08, 0.20, 0.08), Vector3(-9.25, 2.76, -0.35), mat_brass)
+	_add_box_mesh(balcony, "BalconyLampBulb", Vector3(0.18, 0.18, 0.18), Vector3(-9.25, 2.60, -0.35), mat_bulb)
 	var balcony_light := OmniLight3D.new()
 	balcony_light.name = "BalconyLight"
-	balcony_light.position = Vector3(-8.80, 2.15, 0.0)
+	balcony_light.position = Vector3(-9.25, 2.35, -0.25)
 	balcony_light.light_color = Color(1.0, 0.84, 0.52)
-	balcony_light.light_energy = 0.95
-	balcony_light.omni_range = 4.5
+	balcony_light.light_energy = 1.05
+	balcony_light.omni_range = 5.2
 	balcony_light.shadow_enabled = false
 	balcony.add_child(balcony_light)
 
