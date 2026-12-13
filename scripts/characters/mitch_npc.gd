@@ -19,36 +19,6 @@ func _ready() -> void:
 	if anim_controller != null and visual_root != null:
 		var char_model: Node3D = visual_root.get_child(0) as Node3D if visual_root.get_child_count() > 0 else visual_root
 		anim_controller.bind_to_root(char_model)
-		_apply_mitch_palette(char_model)
-
-
-func _apply_mitch_palette(char_model: Node3D) -> void:
-	if char_model == null:
-		return
-	var coat_mat := StandardMaterial3D.new()
-	coat_mat.albedo_color = Color(0.36, 0.14, 0.16)
-	coat_mat.roughness = 0.78
-
-	var trouser_mat := StandardMaterial3D.new()
-	trouser_mat.albedo_color = Color(0.16, 0.17, 0.21)
-	trouser_mat.roughness = 0.85
-
-	for part_name: String in ["Body", "ArmLeft", "ArmRight"]:
-		var part: Node3D = char_model.find_child(part_name, true, false) as Node3D
-		_tint_meshes(part, coat_mat)
-	for leg_name: String in ["LegLeft", "LegRight"]:
-		var leg: Node3D = char_model.find_child(leg_name, true, false) as Node3D
-		_tint_meshes(leg, trouser_mat)
-
-
-func _tint_meshes(root_node: Node3D, mat: Material) -> void:
-	if root_node == null:
-		return
-	if root_node is MeshInstance3D:
-		(root_node as MeshInstance3D).material_override = mat
-	for child: Node in root_node.get_children():
-		if child is Node3D:
-			_tint_meshes(child as Node3D, mat)
 
 
 func set_facing_yaw(yaw_rad: float) -> void:

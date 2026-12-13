@@ -28,7 +28,7 @@ from props_gen import (
     generate_flower_tuft,
     generate_fence_post,
 )
-from character_gen import generate_character
+from character_gen import generate_character, generate_mitch
 from train_gen import (
     generate_velvet_sofa,
     generate_train_table,
@@ -126,6 +126,9 @@ def main() -> None:
 
     char_objs = generate_character()
     asset_registry.append(("character", char_objs, (21.0, 2.0, 0.0)))
+
+    mitch_objs = generate_mitch()
+    asset_registry.append(("mitch", mitch_objs, (23.0, 2.0, 0.0)))
 
     # Orient Express & Baggage Car assets
     asset_registry.append(("train_velvet_sofa", [generate_velvet_sofa()], (26.0, 4.0, 0.0)))

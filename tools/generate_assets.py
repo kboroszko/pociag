@@ -22,6 +22,7 @@ EXPECTED_MODELS = [
     "flower_tuft.glb",
     "fence_post.glb",
     "character.glb",
+    "mitch.glb",
     "train_velvet_sofa.glb",
     "train_table.glb",
     "train_lamp.glb",

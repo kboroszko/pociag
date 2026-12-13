@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/characters/mitch_npc.gd" id="1_mitch"]
 [ext_resource type="Script" path="res://scripts/player/player_animation.gd" id="2_anim"]
-[ext_resource type="PackedScene" path="res://assets/models/character.glb" id="3_char"]
+[ext_resource type="PackedScene" path="res://assets/models/mitch.glb" id="3_char"]
 
 [node name="MitchNPC" type="Node3D"]
 script = ExtResource("1_mitch")
