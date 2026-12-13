@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/puzzle_definition.gd" id="1_pdef"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2_ldef"]
+
+[sub_resource type="Resource" id="Resource_debug_mitch"]
+script = ExtResource("1_pdef")
+puzzle_id = "puzzle_debug_mitch"
+objective_text = "Debug: Walk around and zoom in to inspect Mitch."
+goal_type = "carriage_exit"
+goal_position = Vector2(7.6, 0)
+goal_radius = 1.6
+boundary_radius = 12.0
+
+[resource]
+script = ExtResource("2_ldef")
+level_id = "debug_mitch"
+level_name = "Debug — Mitch Inspection"
+carriage_theme = "dining"
+player_spawn = Vector3(-2.4, 0, 0.4)
+placed_objects = Array[Dictionary]([])
+puzzle_definition = SubResource("Resource_debug_mitch")

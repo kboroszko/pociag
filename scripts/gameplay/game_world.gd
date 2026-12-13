@@ -148,6 +148,16 @@ func _bind_carriage_build(level_def: LevelDefinition, build_result: Dictionary) 
 				trunk_root.add_child(uni)
 
 
+	# Spawn idle Mitch in the middle of the debug inspection carriage
+	if level_def.level_id == "debug_mitch" and _active_carriage_root != null:
+		var mitch_scene: PackedScene = ResourceLoader.load(MITCH_NPC_SCENE_PATH) as PackedScene
+		var mitch: MitchNPC = mitch_scene.instantiate() as MitchNPC if mitch_scene != null else null
+		if mitch != null:
+			mitch.position = Vector3(0.0, 0.0, 0.0)
+			mitch.set_facing_yaw(-PI * 0.22)
+			_active_carriage_root.add_child(mitch)
+
+
 func _apply_carriage_bounds(level_def: LevelDefinition) -> void:
 	if level_def.carriage_theme != "island" and not level_def.carriage_theme.is_empty():
 		player.set_walk_bounds(level_def.walk_bounds)

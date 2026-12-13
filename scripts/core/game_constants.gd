@@ -35,6 +35,7 @@ const LEVEL_CATALOG: Dictionary = {
 	"carriage_28": "res://data/levels/carriage_28.tres",
 	"carriage_29": "res://data/levels/carriage_29.tres",
 	"carriage_30": "res://data/levels/carriage_30.tres",
+	"debug_mitch": "res://data/levels/debug_mitch.tres",
 }
 
 const CARRIAGE_ORDER: Array[String] = [

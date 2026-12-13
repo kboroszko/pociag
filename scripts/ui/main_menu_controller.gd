@@ -24,11 +24,13 @@ var _selected_act: int = 0
 var _act_buttons: Array[Button] = []
 var _car_buttons: Array[Button] = []
 var _act_title_label: Label
+var _debug_mitch_btn: Button
 
 
 func _ready() -> void:
 	_pick_initial_selection()
 	_build_30_carriage_selector()
+	_build_debug_mitch_button()
 	_apply_styles()
 	_refresh_status()
 	_load_settings_ui()
@@ -110,6 +112,8 @@ func _apply_styles() -> void:
 
 	UIThemeHelper.style_button(play_button, "primary")
 	UIThemeHelper.style_button(settings_button, "neutral")
+	if _debug_mitch_btn != null:
+		UIThemeHelper.style_button(_debug_mitch_btn, "neutral", 8)
 	UIThemeHelper.style_button(reset_save_button, "secondary")
 	UIThemeHelper.style_button(close_settings_button, "primary")
 
@@ -197,6 +201,23 @@ func _connect_signals() -> void:
 		_load_settings_ui()
 		_refresh_status()
 	)
+
+
+func _build_debug_mitch_button() -> void:
+	var parent_vbox: Node = settings_button.get_parent()
+	if parent_vbox == null:
+		return
+	_debug_mitch_btn = Button.new()
+	_debug_mitch_btn.name = "DebugMitchButton"
+	_debug_mitch_btn.text = "Debug: Inspect Mitch"
+	_debug_mitch_btn.custom_minimum_size = Vector2(0, 32)
+	_debug_mitch_btn.add_theme_font_size_override("font_size", 12)
+	_debug_mitch_btn.pressed.connect(func() -> void:
+		AudioManager.play_ui_click()
+		GameManager.start_level("debug_mitch")
+	)
+	parent_vbox.add_child(_debug_mitch_btn)
+	parent_vbox.move_child(_debug_mitch_btn, settings_button.get_index() + 1)
 
 
 func _select_carriage(cid: String) -> void:
