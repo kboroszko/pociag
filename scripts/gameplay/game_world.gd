@@ -7,6 +7,12 @@ signal mitch_encounter_finished(wrestled: bool)
 
 const MITCH_NPC_SCENE_PATH: String = "res://scenes/characters/mitch_npc.tscn"
 const MITCH_DINING_FLAG: String = "mitch_dining_encounter_done"
+const MITCH_MIDDLE_HALF_WIDTH: float = 2.5
+const MITCH_FORCE_TRIGGER_SECONDS: float = 60.0
+const MITCH_ANTICIPATION_WAIT_SECONDS: float = 2.0
+const MITCH_WRESTLE_BASE_SECONDS: float = 0.35
+const MITCH_WRESTLE_PER_TAP_SECONDS: float = 0.22
+const MITCH_WRESTLE_MAX_SECONDS: float = 1.85
 
 @onready var world_container: Node3D = $WorldContainer
 @onready var environment_controller: EnvironmentController = $EnvironmentController
@@ -37,6 +43,7 @@ var _was_near_mirror: bool = false
 # Carriage 5 Mitch encounter trigger state
 var _mitch_trigger_pending: bool = false
 var _mitch_trigger_timer: float = 0.0
+var last_mitch_wrestle_taps: int = 0
 
 
 func _ready() -> void:
@@ -186,8 +193,9 @@ func _process(delta: float) -> void:
 		return
 
 	if _mitch_trigger_pending:
-		_mitch_trigger_timer -= delta
-		if _mitch_trigger_timer <= 0.0:
+		_mitch_trigger_timer += delta
+		var in_middle: bool = absf(player.position.x) <= MITCH_MIDDLE_HALF_WIDTH
+		if (in_middle and _mitch_trigger_timer >= 0.35) or _mitch_trigger_timer >= MITCH_FORCE_TRIGGER_SECONDS:
 			_mitch_trigger_pending = false
 			play_mitch_dining_encounter()
 			return
@@ -728,7 +736,7 @@ func _schedule_mitch_encounter_if_needed() -> void:
 	if puzzle_controller != null and puzzle_controller.state != null and bool(puzzle_controller.state.get_flag(MITCH_DINING_FLAG, false)):
 		return
 	_mitch_trigger_pending = true
-	_mitch_trigger_timer = 0.85
+	_mitch_trigger_timer = 0.0
 
 
 ## Plays the scripted first encounter with Mitch in Carriage 5 (Dining Car).
@@ -741,9 +749,18 @@ func play_mitch_dining_encounter() -> void:
 		return
 
 	_mitch_trigger_pending = false
+	last_mitch_wrestle_taps = 0
 	SaveManager.set_story_flag(MITCH_DINING_FLAG, true)
 	if puzzle_controller != null and puzzle_controller.state != null:
 		puzzle_controller.state.flags[MITCH_DINING_FLAG] = true
+
+	# Collapse any open modals or grab state before locking controls
+	player.clear_grab_target()
+	hud.hide_inspect()
+	hud.hide_puzzle_modal()
+	if GameManager.current_state == GameManager.GameState.PAUSED:
+		GameManager.set_paused(false)
+		hud.set_paused_visible(false)
 
 	_is_leaving_carriage = true
 	player.set_in_carriage_transition(true)
@@ -751,9 +768,22 @@ func play_mitch_dining_encounter() -> void:
 	if _nearest_interactable != null and is_instance_valid(_nearest_interactable):
 		_nearest_interactable.set_highlighted(false)
 		_nearest_interactable = null
-	hud.hide_inspect()
-	hud.hide_puzzle_modal()
 	hud.set_transition_controls_visible(false)
+
+	var is_headless: bool = DisplayServer.get_name() == "headless"
+
+	# Move player to the middle of the car if not already near the middle/aisle
+	if absf(player.position.x) > MITCH_MIDDLE_HALF_WIDTH or absf(player.position.z) > 0.9:
+		var mid_target: Vector3 = Vector3(0.0, 0.0, 0.0) if absf(player.position.x) > MITCH_MIDDLE_HALF_WIDTH else Vector3(player.position.x, 0.0, 0.0)
+		await player.walk_along_path([mid_target], 3.4)
+
+	# Pan camera and pause briefly so the player senses something is about to happen
+	var focus_target: Vector3 = camera_controller.compute_focus_for_point(Vector2(player.position.x - 1.2, 0.0))
+	await camera_controller.slide_to_world_pos(focus_target, 0.85)
+	if not is_headless:
+		var wait_tw: Tween = create_tween()
+		wait_tw.tween_interval(MITCH_ANTICIPATION_WAIT_SECONDS)
+		await wait_tw.finished
 
 	_set_door_open(_extra_refs, "entrance_door_node", false)
 	var mitch_scene: PackedScene = ResourceLoader.load(MITCH_NPC_SCENE_PATH) as PackedScene
@@ -763,55 +793,62 @@ func play_mitch_dining_encounter() -> void:
 		mitch.set_facing_yaw(PI * 0.5)
 		_active_carriage_root.add_child(mitch)
 
-	var is_headless: bool = DisplayServer.get_name() == "headless"
 	if not is_headless:
 		var door_tw: Tween = create_tween()
 		door_tw.tween_interval(0.22)
 		await door_tw.finished
 
-	var intercept_x: float = clampf(player.position.x - 0.65, -6.5, 4.5)
+	var intercept_x: float = clampf(player.position.x - 0.72, -6.5, 4.5)
 	var intercept_z: float = clampf(player.position.z, -0.8, 0.8)
 
 	if mitch != null and intercept_x > -5.5:
 		await mitch.sprint_along_path([Vector3(intercept_x - 2.2, 0.0, intercept_z * 0.5)], 6.6)
 
-	var qte_state: Dictionary = {"pressed": false}
-	var on_qte_pressed: Callable = func() -> void:
-		qte_state["pressed"] = true
-	hud.wrestle_qte_pressed.connect(on_qte_pressed)
 	hud.show_wrestle_qte(0.06 if is_headless else 1.8)
 
 	if mitch != null:
 		await mitch.sprint_along_path([Vector3(intercept_x, 0.0, intercept_z)], 6.6)
 
-	while hud.is_wrestle_qte_active() and not bool(qte_state["pressed"]):
+	while hud.is_wrestle_qte_active():
 		await get_tree().process_frame
-	if hud.wrestle_qte_pressed.is_connected(on_qte_pressed):
-		hud.wrestle_qte_pressed.disconnect(on_qte_pressed)
+
+	var tap_count: int = hud.get_wrestle_qte_taps()
+	last_mitch_wrestle_taps = tap_count
 	hud.hide_wrestle_qte()
 
-	var wrestled: bool = bool(qte_state["pressed"])
+	var wrestled: bool = tap_count > 0
 	if wrestled:
+		var wrestle_duration: float = minf(
+			MITCH_WRESTLE_BASE_SECONDS + float(tap_count) * MITCH_WRESTLE_PER_TAP_SECONDS,
+			MITCH_WRESTLE_MAX_SECONDS
+		)
 		if player.visual_root != null:
 			player.visual_root.rotation.y = atan2(-1.0, 0.0)
-		if player.anim_controller != null:
-			player.anim_controller.set_pushing(true)
 		if mitch != null:
+			mitch.set_facing_yaw(PI * 0.5)
 			mitch.set_struggling(true)
+		if player.anim_controller != null:
+			player.anim_controller.set_wrestling(true)
 		if not is_headless:
 			var struggle_tw: Tween = create_tween()
-			struggle_tw.tween_interval(0.65)
+			struggle_tw.tween_interval(wrestle_duration)
 			await struggle_tw.finished
+		if player.anim_controller != null:
+			player.anim_controller.set_wrestling(false)
 		if mitch != null:
 			mitch.set_struggling(false)
 		player.play_knockdown()
+		if not is_headless:
+			var fall_tw: Tween = create_tween()
+			fall_tw.tween_interval(0.28)
+			await fall_tw.finished
 	else:
 		if mitch != null:
 			mitch.play_shove()
 		player.play_knockdown()
 		if not is_headless:
 			var shove_tw: Tween = create_tween()
-			shove_tw.tween_interval(0.25)
+			shove_tw.tween_interval(0.28)
 			await shove_tw.finished
 
 	_set_door_open(_extra_refs, "exit_door_node", false)
@@ -831,6 +868,11 @@ func play_mitch_dining_encounter() -> void:
 		player.play_wakeup()
 		if player.anim_controller != null:
 			await player.anim_controller.wakeup_finished
+
+	await camera_controller.slide_to_world_pos(
+		camera_controller.compute_focus_for_point(Vector2(player.position.x, player.position.z)),
+		0.45
+	)
 
 	player.set_in_carriage_transition(false)
 	camera_controller.set_transition_lock(false)

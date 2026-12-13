@@ -60,9 +60,10 @@ func set_struggling(active: bool) -> void:
 	_is_struggling = active
 	_struggle_time = 0.0
 	if anim_controller != null:
-		anim_controller.set_pushing(active)
+		anim_controller.set_wrestling(active)
 	if not active and visual_root != null:
 		visual_root.rotation.z = 0.0
+		visual_root.position.x = 0.0
 
 
 func play_shove() -> void:
@@ -103,8 +104,9 @@ func _process(delta: float) -> void:
 			anim_controller.set_pushing(false)
 
 	if _is_struggling and visual_root != null:
-		_struggle_time += delta * 18.0
-		visual_root.rotation.z = sin(_struggle_time) * 0.14
+		_struggle_time += delta * 14.0
+		visual_root.rotation.z = sin(_struggle_time) * 0.10
+		visual_root.position.x = sin(_struggle_time * 0.8) * 0.05
 		speed_ratio = 0.35
 
 	if _is_moving:

@@ -29,6 +29,11 @@ var _wakeup_elapsed: float = 0.0
 var _wakeup_duration: float = 1.15
 var _is_pushing: bool = false
 var _is_holding_item: bool = false
+var _is_wrestling: bool = false
+var _wrestle_time: float = 0.0
+var _is_knocked_down: bool = false
+var _knockdown_elapsed: float = 0.0
+var _knockdown_duration: float = 0.28
 
 
 func _ready() -> void:
@@ -77,20 +82,69 @@ func set_pushing(pushing: bool) -> void:
 	_is_pushing = pushing
 
 
+func set_wrestling(wrestling: bool) -> void:
+	_is_wrestling = wrestling
+	if wrestling:
+		_wrestle_time = 0.0
+		_is_knocked_down = false
+		_is_waking_up = false
+		_is_celebrating = false
+	else:
+		if _body != null:
+			_body.rotation.x = 0.0
+			_body.rotation.z = 0.0
+			_body.position.y = _base_body_y
+		if _head != null:
+			_head.rotation.y = 0.0
+
+
+func start_knockdown() -> void:
+	_is_wrestling = false
+	_is_pushing = false
+	_is_waking_up = false
+	_is_celebrating = false
+	_is_knocked_down = true
+	_knockdown_elapsed = 0.0
+	if _body != null:
+		_body.rotation.x = 0.0
+		_body.rotation.z = 0.0
+		_body.position.y = _base_body_y
+	if _head != null:
+		_head.rotation.y = 0.0
+
+
 func start_wakeup() -> void:
 	_is_waking_up = true
 	_wakeup_elapsed = 0.0
 	_is_celebrating = false
+	_is_wrestling = false
+	_is_knocked_down = false
 	if character_visual_root != null:
-		character_visual_root.rotation.x = -1.35
-		character_visual_root.position.y = 0.18
+		character_visual_root.rotation.x = -1.42
+		character_visual_root.position.y = 0.16
 
 
 func skip_wakeup() -> void:
 	_is_waking_up = false
+	_is_knocked_down = false
+	_is_wrestling = false
 	if character_visual_root != null:
 		character_visual_root.rotation.x = 0.0
 		character_visual_root.position.y = 0.0
+	if _body != null:
+		_body.rotation.x = 0.0
+		_body.rotation.z = 0.0
+		_body.position.y = _base_body_y
+	if _head != null:
+		_head.rotation = Vector3.ZERO
+	if _arm_left != null:
+		_arm_left.rotation = Vector3(0.0, 0.0, 0.08)
+	if _arm_right != null:
+		_arm_right.rotation = Vector3(0.0, 0.0, -0.08)
+	if _leg_left != null:
+		_leg_left.rotation = Vector3.ZERO
+	if _leg_right != null:
+		_leg_right.rotation = Vector3.ZERO
 
 
 func start_celebration() -> void:
@@ -113,18 +167,36 @@ func update_animation(delta: float, speed_ratio: float) -> void:
 		if _body == null:
 			return
 
+	if _is_knocked_down:
+		_update_knockdown(delta)
+		return
+
 	if _is_waking_up:
 		_wakeup_elapsed += delta
 		var t: float = clampf(_wakeup_elapsed / _wakeup_duration, 0.0, 1.0)
 		var eased: float = t * t * (3.0 - 2.0 * t)
 		if character_visual_root != null:
-			character_visual_root.rotation.x = lerpf(-1.35, 0.0, eased)
-			character_visual_root.position.y = lerpf(0.18, 0.0, eased)
+			character_visual_root.rotation.x = lerpf(-1.42, 0.0, eased)
+			character_visual_root.position.y = lerpf(0.16, 0.0, eased)
 		if _head != null:
-			_head.rotation.x = lerpf(0.35, 0.0, eased)
+			_head.rotation.x = lerpf(-0.32, 0.0, eased)
+		if _arm_left != null:
+			_arm_left.rotation.x = lerpf(-1.05, 0.0, eased)
+			_arm_left.rotation.z = lerpf(0.65, 0.08, eased)
+		if _arm_right != null:
+			_arm_right.rotation.x = lerpf(-0.92, 0.0, eased)
+			_arm_right.rotation.z = lerpf(-0.65, -0.08, eased)
+		if _leg_left != null:
+			_leg_left.rotation.x = lerpf(0.28, 0.0, eased)
+		if _leg_right != null:
+			_leg_right.rotation.x = lerpf(-0.18, 0.0, eased)
 		if t >= 1.0:
 			_is_waking_up = false
 			wakeup_finished.emit()
+		return
+
+	if _is_wrestling:
+		_update_wrestling(delta)
 		return
 
 	if _is_celebrating:
@@ -220,3 +292,48 @@ func _update_celebration(delta: float) -> void:
 		_leg_right.rotation.x = -sin(_celebrate_time) * 0.25
 	if _head != null:
 		_head.rotation.y = sin(_celebrate_time * 0.8) * 0.18
+
+
+func _update_wrestling(delta: float) -> void:
+	_wrestle_time += delta
+	var grapple: float = sin(_wrestle_time * 14.0)
+	var brace: float = sin(_wrestle_time * 10.0)
+	if _arm_left != null:
+		_arm_left.rotation.x = -1.25 + grapple * 0.34
+		_arm_left.rotation.z = -0.18
+	if _arm_right != null:
+		_arm_right.rotation.x = -1.25 - grapple * 0.34
+		_arm_right.rotation.z = 0.18
+	if _leg_left != null:
+		_leg_left.rotation.x = brace * 0.36
+	if _leg_right != null:
+		_leg_right.rotation.x = -brace * 0.36
+	if _body != null:
+		_body.rotation.x = 0.22
+		_body.rotation.z = sin(_wrestle_time * 12.0) * 0.12
+		_body.position.y = _base_body_y - 0.04 + absf(sin(_wrestle_time * 12.0)) * 0.03
+	if _head != null:
+		_head.position.y = _base_head_y - 0.03
+		_head.rotation.x = 0.12
+		_head.rotation.y = sin(_wrestle_time * 9.0) * 0.16
+
+
+func _update_knockdown(delta: float) -> void:
+	_knockdown_elapsed += delta
+	var t: float = clampf(_knockdown_elapsed / _knockdown_duration, 0.0, 1.0)
+	var eased: float = 1.0 - (1.0 - t) * (1.0 - t)
+	if character_visual_root != null:
+		character_visual_root.rotation.x = lerpf(0.0, -1.42, eased)
+		character_visual_root.position.y = lerpf(0.0, 0.16, eased)
+	if _head != null:
+		_head.rotation.x = lerpf(0.0, -0.32, eased)
+	if _arm_left != null:
+		_arm_left.rotation.x = lerpf(_arm_left.rotation.x, -1.05, eased)
+		_arm_left.rotation.z = lerpf(_arm_left.rotation.z, 0.65, eased)
+	if _arm_right != null:
+		_arm_right.rotation.x = lerpf(_arm_right.rotation.x, -0.92, eased)
+		_arm_right.rotation.z = lerpf(_arm_right.rotation.z, -0.65, eased)
+	if _leg_left != null:
+		_leg_left.rotation.x = lerpf(_leg_left.rotation.x, 0.28, eased)
+	if _leg_right != null:
+		_leg_right.rotation.x = lerpf(_leg_right.rotation.x, -0.18, eased)

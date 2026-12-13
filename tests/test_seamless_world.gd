@@ -201,6 +201,13 @@ static func _test_mitch_dining_encounter(tree: SceneTree, t: TestAssert) -> void
 	await tree.process_frame
 
 	t.eq(w1._mitch_trigger_pending, true, "MitchC5: Encounter scheduled on first visit to carriage_05")
+	# Player at x = -6.0 is outside middle; short _process should not trigger yet
+	w1._process(0.5)
+	t.eq(w1._mitch_trigger_pending, true, "MitchC5: Does not trigger immediately while player is away from middle")
+
+	# Open an inspect modal to verify cutscene collapses open modals
+	w1.hud.show_inspect("Menu", "Test modal", "menu_clue")
+	t.eq(w1.hud.is_inspect_open(), true, "MitchC5: Inspect modal open before encounter")
 
 	var res1: Dictionary = {"done": false, "wrestled": false}
 	w1.mitch_encounter_finished.connect(func(wrestled: bool) -> void:
@@ -214,9 +221,17 @@ static func _test_mitch_dining_encounter(tree: SceneTree, t: TestAssert) -> void
 		guard += 1
 		await tree.process_frame
 
+	t.eq(w1.hud.is_inspect_open(), false, "MitchC5: Open inspect modal collapsed by encounter")
+	t.check(absf(w1.player.position.x) <= 2.5, "MitchC5: Player moved to middle of carriage")
 	t.eq(w1.hud.is_wrestle_qte_active(), true, "MitchC5: Wrestle QTE becomes active")
 	t.eq(w1.hud.is_transition_controls_hidden(), true, "MitchC5: Normal HUD hidden during encounter")
+
+	# Repeatedly tap Wrestle button (3 taps) and verify it stays active until timer expires
 	w1.hud.wrestle_qte_btn.pressed.emit()
+	w1.hud.wrestle_qte_btn.pressed.emit()
+	w1.hud.wrestle_qte_btn.pressed.emit()
+	t.eq(w1.hud.get_wrestle_qte_taps(), 3, "MitchC5: Repeated taps counted (3)")
+	t.eq(w1.hud.is_wrestle_qte_active(), true, "MitchC5: QTE stays active for additional taps until window expires")
 
 	guard = 0
 	while not bool(res1["done"]) and guard < 60:
@@ -224,8 +239,9 @@ static func _test_mitch_dining_encounter(tree: SceneTree, t: TestAssert) -> void
 		await tree.process_frame
 	await tree.process_frame
 
-	t.eq(bool(res1["done"]), true, "MitchC5: Encounter finished after QTE press")
-	t.eq(bool(res1["wrestled"]), true, "MitchC5: QTE press recorded wrestled=true")
+	t.eq(bool(res1["done"]), true, "MitchC5: Encounter finished after QTE taps")
+	t.eq(bool(res1["wrestled"]), true, "MitchC5: QTE taps recorded wrestled=true")
+	t.eq(w1.last_mitch_wrestle_taps, 3, "MitchC5: Recorded 3 wrestle taps")
 	t.eq(SaveManager.get_story_flag("mitch_dining_encounter_done", false), true, "MitchC5: SaveManager flag set")
 	t.eq(bool(w1.puzzle_controller.state.get_flag("mitch_dining_encounter_done", false)), true, "MitchC5: PuzzleState flag set")
 	t.eq(w1.hud.is_wrestle_qte_active(), false, "MitchC5: QTE hidden after press")
@@ -277,9 +293,33 @@ static func _test_mitch_dining_encounter(tree: SceneTree, t: TestAssert) -> void
 
 	t.eq(bool(res2["done"]), true, "MitchC5: Encounter finished on QTE timeout")
 	t.eq(bool(res2["wrestled"]), false, "MitchC5: Timeout recorded wrestled=false")
+	t.eq(w2.last_mitch_wrestle_taps, 0, "MitchC5: Timeout recorded 0 taps")
 	t.eq(w2.hud.is_wrestle_qte_active(), false, "MitchC5: QTE hidden after timeout")
 	t.eq(w2.hud.is_transition_controls_hidden(), false, "MitchC5: HUD controls restored after timeout")
 	t.eq(w2.camera_controller.is_transition_sliding(), false, "MitchC5: Camera lock released after timeout")
 	t.eq(w2.player._input_locked, false, "MitchC5: Player input unlocked after timeout")
 	w2.queue_free()
+	await tree.process_frame
+
+	# --- 4. 1-minute fallback trigger when player never enters middle ---
+	SaveManager.reset_save()
+	GameManager.clear_all_snapshots()
+	GameManager.clear_carriage_history()
+	var w3: GameWorld = world_scene.instantiate() as GameWorld
+	tree.root.add_child(w3)
+	await tree.process_frame
+
+	var res3: Dictionary = {"done": false}
+	w3.mitch_encounter_finished.connect(func(_wrestled: bool) -> void:
+		res3["done"] = true
+	)
+	w3._mitch_trigger_timer = 59.99
+	guard = 0
+	while not bool(res3["done"]) and guard < 90:
+		guard += 1
+		await tree.process_frame
+
+	t.eq(bool(res3["done"]), true, "MitchC5: 1-minute fallback triggered encounter anyway")
+	t.check(absf(w3.player.position.x) <= 2.5, "MitchC5: 1-minute fallback moved player to middle")
+	w3.queue_free()
 	await tree.process_frame
