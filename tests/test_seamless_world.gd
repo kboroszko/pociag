@@ -160,6 +160,9 @@ static func _test_rear_balcony_cutscene(tree: SceneTree, t: TestAssert) -> void:
 			"RearBalcony: get_context_icon returns hand on carriage_01"
 		)
 
+	var orig_rot: Vector3 = w.camera_controller.rotation_degrees
+	var orig_zoom: float = w.camera_controller.get_desired_zoom()
+
 	await w.play_rear_balcony_routine()
 	await tree.process_frame
 
@@ -167,6 +170,8 @@ static func _test_rear_balcony_cutscene(tree: SceneTree, t: TestAssert) -> void:
 	t.eq(w._is_leaving_carriage, false, "RearBalcony: _is_leaving_carriage reset")
 	t.eq(w.hud.is_transition_controls_hidden(), false, "RearBalcony: HUD controls restored")
 	t.eq(w.camera_controller.is_transition_sliding(), false, "RearBalcony: Camera transition lock released")
+	t.check(w.camera_controller.rotation_degrees.distance_to(orig_rot) < 0.05, "RearBalcony: Camera rotation restored")
+	t.check(absf(w.camera_controller.get_desired_zoom() - orig_zoom) < 0.05, "RearBalcony: Camera zoom restored")
 
 	var ent_door_node: Node3D = w._extra_refs.get("entrance_door_node") as Node3D
 	if ent_door_node != null:

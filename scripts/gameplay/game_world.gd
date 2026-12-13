@@ -659,23 +659,28 @@ func play_rear_balcony_routine() -> void:
 		door_tw.tween_interval(0.25)
 		await door_tw.finished
 
+	var saved_zoom: float = camera_controller.get_desired_zoom()
+	var saved_rot: Vector3 = camera_controller.get_default_rotation_deg()
+
 	var out_waypoints: Array[Vector3] = [Vector3(-7.8, 0.0, 0.0), Vector3(-9.2, 0.0, 0.0)]
-	var cam_balcony_pos: Vector3 = Vector3(-4.2, camera_controller.global_position.y, 0.0)
+	var cam_balcony_pos: Vector3 = Vector3(-9.0, 1.05, 0.0)
+	var cam_balcony_rot: Vector3 = Vector3(-13.5, -12.0, 0.0)
+	var cam_balcony_zoom: float = 6.0
 	var out_done: Dictionary = {"walk": false, "cam": false}
-	_run_transition_camera(cam_balcony_pos, 1.15, out_done)
+	_run_transition_camera_tilt(cam_balcony_pos, cam_balcony_rot, cam_balcony_zoom, 1.25, out_done)
 	_run_transition_walk(out_waypoints, 2.8, out_done)
 	while not bool(out_done["walk"]) or not bool(out_done["cam"]):
 		await get_tree().process_frame
 
 	if DisplayServer.get_name() != "headless":
 		var pause_tw: Tween = create_tween()
-		pause_tw.tween_interval(1.2)
+		pause_tw.tween_interval(1.3)
 		await pause_tw.finished
 
 	var in_waypoints: Array[Vector3] = [Vector3(-7.8, 0.0, 0.0), Vector3(-6.2, 0.0, 0.0)]
 	var return_cam_pos: Vector3 = camera_controller.compute_focus_for_point(Vector2(-6.2, 0.0))
 	var in_done: Dictionary = {"walk": false, "cam": false}
-	_run_transition_camera(return_cam_pos, 1.1, in_done)
+	_run_transition_camera_tilt(return_cam_pos, saved_rot, saved_zoom, 1.15, in_done)
 	_run_transition_walk(in_waypoints, 2.8, in_done)
 	while not bool(in_done["walk"]) or not bool(in_done["cam"]):
 		await get_tree().process_frame
@@ -701,6 +706,11 @@ func _run_transition_walk(waypoints: Array[Vector3], speed: float, done_state: D
 
 func _run_transition_camera(target_pos: Vector3, duration: float, done_state: Dictionary) -> void:
 	await camera_controller.slide_to_world_pos(target_pos, duration)
+	done_state["cam"] = true
+
+
+func _run_transition_camera_tilt(target_pos: Vector3, target_rot_deg: Vector3, target_zoom: float, duration: float, done_state: Dictionary) -> void:
+	await camera_controller.slide_and_tilt_to(target_pos, target_rot_deg, target_zoom, duration)
 	done_state["cam"] = true
 
 

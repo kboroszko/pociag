@@ -15,12 +15,14 @@ extends Node3D
 
 var _desired_zoom: float = GameConstants.DEFAULT_CAMERA_ZOOM
 var _base_y: float = 0.85
+var _default_rotation_deg: Vector3 = Vector3(-39.0, -22.0, 0.0)
 var _transition_locked: bool = false
 var _is_transition_sliding: bool = false
 var _slide_tween: Tween
 
 
 func _ready() -> void:
+	_default_rotation_deg = rotation_degrees
 	zoom_size = clampf(
 		float(SaveManager.get_setting("camera_zoom", GameConstants.DEFAULT_CAMERA_ZOOM)),
 		GameConstants.MIN_CAMERA_ZOOM,
@@ -99,6 +101,42 @@ func slide_to_world_pos(target_pos: Vector3, duration: float) -> void:
 	_slide_tween.set_trans(Tween.TRANS_SINE)
 	_slide_tween.set_ease(Tween.EASE_IN_OUT)
 	_slide_tween.tween_property(self, "global_position", target_pos, duration)
+	await _slide_tween.finished
+	_is_transition_sliding = false
+	_slide_tween = null
+
+
+func get_default_rotation_deg() -> Vector3:
+	return _default_rotation_deg
+
+
+func get_desired_zoom() -> float:
+	return _desired_zoom
+
+
+## Smoothly slides position, camera pitch/yaw, and orthographic zoom in parallel.
+func slide_and_tilt_to(target_pos: Vector3, target_rot_deg: Vector3, target_zoom: float, duration: float) -> void:
+	if _slide_tween != null and _slide_tween.is_valid():
+		_slide_tween.kill()
+		_slide_tween = null
+	if duration <= 0.0 or DisplayServer.get_name() == "headless":
+		_is_transition_sliding = false
+		global_position = target_pos
+		rotation_degrees = target_rot_deg
+		_desired_zoom = target_zoom
+		zoom_size = target_zoom
+		if camera != null:
+			camera.size = target_zoom
+		return
+	_is_transition_sliding = true
+	_desired_zoom = target_zoom
+	_slide_tween = create_tween()
+	_slide_tween.set_parallel(true)
+	_slide_tween.set_trans(Tween.TRANS_SINE)
+	_slide_tween.set_ease(Tween.EASE_IN_OUT)
+	_slide_tween.tween_property(self, "global_position", target_pos, duration)
+	_slide_tween.tween_property(self, "rotation_degrees", target_rot_deg, duration)
+	_slide_tween.tween_property(self, "zoom_size", target_zoom, duration)
 	await _slide_tween.finished
 	_is_transition_sliding = false
 	_slide_tween = null

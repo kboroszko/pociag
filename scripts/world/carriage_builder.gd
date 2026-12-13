@@ -537,26 +537,28 @@ static func build_rear_balcony(
 	_add_box_mesh(balcony, "BalconyFrontRail", Vector3(2.38, 0.36, 0.14), Vector3(-9.28, 0.18, 3.16), mat_dark_wood)
 	_add_box_mesh(balcony, "BalconyFrontBrass", Vector3(2.42, 0.06, 0.18), Vector3(-9.28, 0.37, 3.16), mat_brass)
 
-	# 3. Over-Extending Caboose Roof & Support Stanchions (cutaway front edge at z = +1.15 for clear sightline)
-	for pz: float in [-3.12, 1.05]:
-		_add_box_mesh(balcony, "RoofStanchion_%d" % int((pz + 4.0) * 10), Vector3(0.10, 2.86, 0.10), Vector3(-10.42, 1.43, pz), mat_iron)
-		_add_box_mesh(balcony, "RoofStanchionBase_%d" % int((pz + 4.0) * 10), Vector3(0.15, 0.14, 0.15), Vector3(-10.42, 0.98, pz), mat_brass)
-		_add_box_mesh(balcony, "RoofStanchionCap_%d" % int((pz + 4.0) * 10), Vector3(0.15, 0.14, 0.15), Vector3(-10.42, 2.76, pz), mat_brass)
+	# 3. Full-Width Over-Extending Caboose Roof & Support Stanchions
+	for pz: float in [-3.12, 3.12]:
+		var p_tag: int = 0 if pz < 0.0 else 1
+		_add_box_mesh(balcony, "RoofStanchion_%d" % p_tag, Vector3(0.10, 2.86, 0.10), Vector3(-10.42, 1.43, pz), mat_iron)
+		_add_box_mesh(balcony, "RoofStanchionBase_%d" % p_tag, Vector3(0.15, 0.14, 0.15), Vector3(-10.42, 0.98 if pz < 0.0 else 0.42, pz), mat_brass)
+		_add_box_mesh(balcony, "RoofStanchionCap_%d" % p_tag, Vector3(0.15, 0.14, 0.15), Vector3(-10.42, 2.76, pz), mat_brass)
 
-	# Main overhanging roof + brass fascia cornice (aligned with CeilingCornice at y = 2.86)
-	_add_box_mesh(balcony, "BalconyRoofMain", Vector3(2.72, 0.16, 4.65), Vector3(-9.36, 2.94, -1.12), mat_roof)
-	_add_box_mesh(balcony, "BalconyRoofCorniceW", Vector3(0.10, 0.14, 4.72), Vector3(-10.70, 2.86, -1.12), mat_brass)
-	_add_box_mesh(balcony, "BalconyRoofCorniceB", Vector3(2.74, 0.14, 0.10), Vector3(-9.36, 2.86, -3.42), mat_brass)
-	_add_box_mesh(balcony, "BalconyRoofCorniceF", Vector3(2.74, 0.12, 0.10), Vector3(-9.36, 2.86, 1.18), mat_brass)
+	# Full-width overhanging roof + brass fascia cornice (aligned with CeilingCornice at y = 2.86)
+	_add_box_mesh(balcony, "BalconyRoofMain", Vector3(2.72, 0.16, CARRIAGE_WIDTH + 0.30), Vector3(-9.36, 2.94, 0.0), mat_roof)
+	_add_box_mesh(balcony, "BalconyRoofCorniceW", Vector3(0.10, 0.14, CARRIAGE_WIDTH + 0.38), Vector3(-10.70, 2.86, 0.0), mat_brass)
+	_add_box_mesh(balcony, "BalconyRoofCorniceB", Vector3(2.74, 0.14, 0.10), Vector3(-9.36, 2.86, -3.36), mat_brass)
+	_add_box_mesh(balcony, "BalconyRoofCorniceF", Vector3(2.74, 0.14, 0.10), Vector3(-9.36, 2.86, 3.36), mat_brass)
 
 	# Raised caboose clerestory monitor roof
-	_add_box_mesh(balcony, "BalconyClerestory", Vector3(2.52, 0.22, 2.25), Vector3(-9.30, 3.12, -1.12), mat_dark_wood)
-	_add_box_mesh(balcony, "BalconyClerestoryCap", Vector3(2.60, 0.06, 2.38), Vector3(-9.30, 3.24, -1.12), mat_roof)
+	_add_box_mesh(balcony, "BalconyClerestory", Vector3(2.52, 0.22, 3.20), Vector3(-9.30, 3.12, 0.0), mat_dark_wood)
+	_add_box_mesh(balcony, "BalconyClerestoryCap", Vector3(2.60, 0.06, 3.36), Vector3(-9.30, 3.24, 0.0), mat_roof)
 
 	# 4. Caboose Tail Marker Lamps & Warm Overhead Lantern
-	for mz: float in [-3.18, 0.96]:
-		_add_box_mesh(balcony, "TailMarkerBody_%d" % int((mz + 4.0) * 10), Vector3(0.18, 0.26, 0.18), Vector3(-10.66, 2.94, mz), mat_brass)
-		_add_box_mesh(balcony, "TailMarkerLens_%d" % int((mz + 4.0) * 10), Vector3(0.06, 0.14, 0.14), Vector3(-10.75, 2.94, mz), mat_marker_red)
+	for mz: float in [-3.12, 3.12]:
+		var m_tag: int = 0 if mz < 0.0 else 1
+		_add_box_mesh(balcony, "TailMarkerBody_%d" % m_tag, Vector3(0.18, 0.26, 0.18), Vector3(-10.66, 2.94, mz), mat_brass)
+		_add_box_mesh(balcony, "TailMarkerLens_%d" % m_tag, Vector3(0.06, 0.14, 0.14), Vector3(-10.75, 2.94, mz), mat_marker_red)
 
 	_add_box_mesh(balcony, "BalconyLampStem", Vector3(0.08, 0.20, 0.08), Vector3(-9.25, 2.76, -0.35), mat_brass)
 	_add_box_mesh(balcony, "BalconyLampBulb", Vector3(0.18, 0.18, 0.18), Vector3(-9.25, 2.60, -0.35), mat_bulb)
