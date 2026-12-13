@@ -45,6 +45,8 @@ static func get_context_icon(
 		"entrance_door":
 			if GameManager.can_enter_previous_level(level_id):
 				return "hand"
+			if level_id == GameConstants.INITIAL_LEVEL_ID:
+				return "hand"
 			return "inspect"
 		"suitcase_1", "suitcase_2", "suitcase_3", "suitcase_4", "suitcase_c2_1", "suitcase_c2_2", "conductor_trunk":
 			if not bool(obj_state.get("interacted", false)):
@@ -247,10 +249,13 @@ static func handle_interaction(
 			hud.show_inspect("Mechanical Lever", "The brass lever is pulled down, engaging the exit lock linkage.", "lever")
 		return
 
-	# 9. Entrance Door (return to previous visited carriage)
+	# 9. Entrance Door (return to previous visited carriage, or rear balcony on carriage_01)
 	if id == "entrance_door":
 		if GameManager.can_enter_previous_level(level_id):
 			_open_and_enter_previous(io.get_parent() as Node3D, host)
+		elif level_id == GameConstants.INITIAL_LEVEL_ID and host != null and host.has_method("play_rear_balcony_routine"):
+			AudioManager.play_interact()
+			host.call("play_rear_balcony_routine")
 		else:
 			AudioManager.play_ui_click()
 			hud.show_inspect(io.display_name, io.description, io.art_id)

@@ -639,6 +639,61 @@ func _transition_to_carriage(target_id: String, direction: int, is_backward: boo
 	player.set_input_locked(false)
 
 
+## Plays the automated rear caboose balcony cutscene on carriage_01.
+func play_rear_balcony_routine() -> void:
+	if _is_leaving_carriage or _level_def == null:
+		return
+	_is_leaving_carriage = true
+	player.set_in_carriage_transition(true)
+	camera_controller.set_transition_lock(true)
+	if _nearest_interactable != null and is_instance_valid(_nearest_interactable):
+		_nearest_interactable.set_highlighted(false)
+		_nearest_interactable = null
+	hud.hide_inspect()
+	hud.hide_puzzle_modal()
+	hud.set_transition_controls_visible(false)
+
+	_set_door_open(_extra_refs, "entrance_door_node", false)
+	if DisplayServer.get_name() != "headless":
+		var door_tw: Tween = create_tween()
+		door_tw.tween_interval(0.25)
+		await door_tw.finished
+
+	var out_waypoints: Array[Vector3] = [Vector3(-7.8, 0.0, 0.0), Vector3(-9.2, 0.0, 0.0)]
+	var cam_balcony_pos: Vector3 = Vector3(-4.2, camera_controller.global_position.y, 0.0)
+	var out_done: Dictionary = {"walk": false, "cam": false}
+	_run_transition_camera(cam_balcony_pos, 1.15, out_done)
+	_run_transition_walk(out_waypoints, 2.8, out_done)
+	while not bool(out_done["walk"]) or not bool(out_done["cam"]):
+		await get_tree().process_frame
+
+	if DisplayServer.get_name() != "headless":
+		var pause_tw: Tween = create_tween()
+		pause_tw.tween_interval(1.2)
+		await pause_tw.finished
+
+	var in_waypoints: Array[Vector3] = [Vector3(-7.8, 0.0, 0.0), Vector3(-6.2, 0.0, 0.0)]
+	var return_cam_pos: Vector3 = camera_controller.compute_focus_for_point(Vector2(-6.2, 0.0))
+	var in_done: Dictionary = {"walk": false, "cam": false}
+	_run_transition_camera(return_cam_pos, 1.1, in_done)
+	_run_transition_walk(in_waypoints, 2.8, in_done)
+	while not bool(in_done["walk"]) or not bool(in_done["cam"]):
+		await get_tree().process_frame
+
+	_set_door_closed(_extra_refs, "entrance_door_node")
+
+	if DisplayServer.get_name() != "headless":
+		var end_tw: Tween = create_tween()
+		end_tw.tween_interval(0.2)
+		await end_tw.finished
+
+	player.set_in_carriage_transition(false)
+	camera_controller.set_transition_lock(false)
+	player.set_input_locked(false)
+	_is_leaving_carriage = false
+	hud.set_transition_controls_visible(true)
+
+
 func _run_transition_walk(waypoints: Array[Vector3], speed: float, done_state: Dictionary) -> void:
 	await player.walk_along_path(waypoints, speed)
 	done_state["walk"] = true

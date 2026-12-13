@@ -347,10 +347,15 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 	var ent_inter := InteractableObject.new()
 	ent_inter.object_id = "entrance_door"
 	var prev_id: String = GameManager.get_previous_level_id(level_def.level_id)
+	var has_rear_balcony: bool = level_def.level_id == GameConstants.INITIAL_LEVEL_ID
 	if GameManager.can_enter_previous_level(level_def.level_id) and not prev_id.is_empty():
 		var prev_title: String = str(GameConstants.CARRIAGE_TITLES.get(prev_id, prev_id))
 		ent_inter.display_name = "Previous Carriage"
 		ent_inter.description = "Step back into %s." % prev_title
+		ent_inter.default_action_kind = "hand"
+	elif has_rear_balcony:
+		ent_inter.display_name = "Rear Balcony"
+		ent_inter.description = "Step out onto the caboose observation balcony."
 		ent_inter.default_action_kind = "hand"
 	else:
 		ent_inter.display_name = "Entrance Door"
@@ -390,6 +395,8 @@ static func build_carriage(level_def: LevelDefinition, world_root: Node3D) -> Di
 		"entrance_door_node": entrance_door,
 		"exit_door_node": exit_door,
 	}
+	if has_rear_balcony:
+		extra_refs["rear_balcony_node"] = build_rear_balcony(shell)
 
 	# 9. Spawn Carriage-Specific Objects
 	var static_obstacles: Array[Dictionary] = []
@@ -462,6 +469,53 @@ static func build_gangway(parent: Node3D, x_center: float) -> Node3D:
 	gangway.add_child(vest_light)
 
 	return gangway
+
+
+## Builds the exterior rear caboose observation balcony extending left (-X) from x = -8.1.
+static func build_rear_balcony(parent: Node3D) -> Node3D:
+	var balcony := Node3D.new()
+	balcony.name = "RearBalcony"
+	parent.add_child(balcony)
+
+	var mat_iron: StandardMaterial3D = _make_mat(Color(0.12, 0.13, 0.16), 0.58, 0.65)
+	var mat_deck: StandardMaterial3D = _make_mat(Color(0.18, 0.12, 0.09), 0.78)
+	var mat_brass: StandardMaterial3D = _make_mat(Color(0.84, 0.64, 0.24), 0.45, 0.70)
+	var mat_bulb: StandardMaterial3D = _make_mat(Color(1.0, 0.90, 0.65), 0.25, 0.0, Color(1.0, 0.84, 0.52), 1.6)
+
+	# Wooden deck, chassis extension, and brass doorway threshold (x = -8.1 to -10.3)
+	_add_box_mesh(balcony, "BalconyDeck", Vector3(2.25, 0.20, 3.2), Vector3(-9.20, -0.11, 0.0), mat_deck)
+	_add_box_mesh(balcony, "BalconyChassis", Vector3(2.30, 0.28, 3.35), Vector3(-9.22, -0.37, 0.0), mat_iron)
+	_add_box_mesh(balcony, "BalconyThreshold", Vector3(0.14, 0.04, 1.55), Vector3(-8.12, 0.01, 0.0), mat_brass)
+
+	# Back iron railing with brass top rail (z = -1.54)
+	_add_box_mesh(balcony, "BalconyBackMidRail", Vector3(2.20, 0.06, 0.06), Vector3(-9.20, 0.48, -1.54), mat_iron)
+	_add_box_mesh(balcony, "BalconyBackBrassRail", Vector3(2.24, 0.06, 0.08), Vector3(-9.20, 0.96, -1.54), mat_brass)
+	for px: float in [-8.25, -9.20, -10.26]:
+		_add_box_mesh(balcony, "BalconyBackPost_%d" % int(absf(px) * 100), Vector3(0.08, 0.96, 0.08), Vector3(px, 0.48, -1.54), mat_iron)
+
+	# Outer west iron railing with brass top rail (x = -10.26)
+	_add_box_mesh(balcony, "BalconyWestMidRail", Vector3(0.06, 0.06, 3.12), Vector3(-10.26, 0.48, 0.0), mat_iron)
+	_add_box_mesh(balcony, "BalconyWestBrassRail", Vector3(0.08, 0.06, 3.16), Vector3(-10.26, 0.96, 0.0), mat_brass)
+	for pz: float in [-0.78, 0.0, 0.78, 1.54]:
+		_add_box_mesh(balcony, "BalconyWestPost_%d" % int((pz + 2.0) * 100), Vector3(0.08, 0.96, 0.08), Vector3(-10.26, 0.48, pz), mat_iron)
+
+	# Front cutaway low railing so camera retains a clear sightline (z = +1.54)
+	_add_box_mesh(balcony, "BalconyFrontRail", Vector3(2.20, 0.36, 0.08), Vector3(-9.20, 0.18, 1.54), mat_iron)
+	_add_box_mesh(balcony, "BalconyFrontBrass", Vector3(2.24, 0.05, 0.10), Vector3(-9.20, 0.37, 1.54), mat_brass)
+
+	# Warm caboose lantern on the rear wall above the doorway
+	_add_box_mesh(balcony, "BalconyLampBracket", Vector3(0.28, 0.08, 0.12), Vector3(-8.26, 2.38, 0.0), mat_brass)
+	_add_box_mesh(balcony, "BalconyLampBulb", Vector3(0.16, 0.20, 0.16), Vector3(-8.36, 2.24, 0.0), mat_bulb)
+	var balcony_light := OmniLight3D.new()
+	balcony_light.name = "BalconyLight"
+	balcony_light.position = Vector3(-8.80, 2.15, 0.0)
+	balcony_light.light_color = Color(1.0, 0.84, 0.52)
+	balcony_light.light_energy = 0.95
+	balcony_light.omni_range = 4.5
+	balcony_light.shadow_enabled = false
+	balcony.add_child(balcony_light)
+
+	return balcony
 
 
 static func _spawn_glb_fixture(

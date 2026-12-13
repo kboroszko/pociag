@@ -9,6 +9,7 @@ static func run(tree: SceneTree, t: TestAssert) -> void:
 
 	_test_carriage_resolver(t)
 	await _test_seamless_treadmill_and_branching(tree, t)
+	await _test_rear_balcony_cutscene(tree, t)
 
 	var added: int = t.failures.size() - before
 	print("  [%s] SeamlessWorldAndBranching" % ["PASS" if added == 0 else "FAIL"])
@@ -120,5 +121,58 @@ static func _test_seamless_treadmill_and_branching(tree: SceneTree, t: TestAsser
 	t.eq(GameManager.get_visited_next_level_id("carriage_01", w.puzzle_controller.state), "carriage_04", "Seamless: Forward button targets visited C4")
 
 	CarriageResolver.clear_branch_overrides()
+	w.queue_free()
+	await tree.process_frame
+
+
+static func _test_rear_balcony_cutscene(tree: SceneTree, t: TestAssert) -> void:
+	SaveManager.reset_save()
+	GameManager.clear_all_snapshots()
+	GameManager.clear_carriage_history()
+
+	var world_scene: PackedScene = ResourceLoader.load(GameConstants.GAME_WORLD_SCENE) as PackedScene
+	if world_scene == null:
+		return
+
+	GameManager.current_level_id = "carriage_01"
+	GameManager.set_game_state(GameManager.GameState.PLAYING)
+	var w: GameWorld = world_scene.instantiate() as GameWorld
+	tree.root.add_child(w)
+	await tree.process_frame
+
+	w.player.anim_controller.skip_wakeup()
+	w.player.set_input_locked(false)
+
+	var balcony_node: Node3D = w._extra_refs.get("rear_balcony_node") as Node3D
+	t.check(balcony_node != null and is_instance_valid(balcony_node), "RearBalcony: Built on carriage_01")
+	if balcony_node != null:
+		t.check(balcony_node.find_child("BalconyDeck", true, false) != null, "RearBalcony: Has BalconyDeck")
+		t.check(balcony_node.find_child("BalconyLight", true, false) is OmniLight3D, "RearBalcony: Has BalconyLight")
+
+	var ent_io: InteractableObject = w._objects_by_id.get("entrance_door") as InteractableObject
+	t.check(ent_io != null, "RearBalcony: entrance_door interactable exists")
+	if ent_io != null:
+		t.eq(ent_io.default_action_kind, "hand", "RearBalcony: entrance_door default_action_kind is hand")
+		t.eq(ent_io.display_name, "Rear Balcony", "RearBalcony: entrance_door display_name is Rear Balcony")
+		t.eq(
+			CarriageLogic.get_context_icon("carriage_01", ent_io, w.puzzle_controller.state, w._extra_refs),
+			"hand",
+			"RearBalcony: get_context_icon returns hand on carriage_01"
+		)
+
+	await w.play_rear_balcony_routine()
+	await tree.process_frame
+
+	t.check(absf(w.player.position.x - (-6.2)) < 0.05, "RearBalcony: Player returned inside to x = -6.2")
+	t.eq(w._is_leaving_carriage, false, "RearBalcony: _is_leaving_carriage reset")
+	t.eq(w.hud.is_transition_controls_hidden(), false, "RearBalcony: HUD controls restored")
+	t.eq(w.camera_controller.is_transition_sliding(), false, "RearBalcony: Camera transition lock released")
+
+	var ent_door_node: Node3D = w._extra_refs.get("entrance_door_node") as Node3D
+	if ent_door_node != null:
+		var leaf: Node3D = ent_door_node.find_child("DoorLeaf", true, false) as Node3D
+		if leaf != null:
+			t.check(is_zero_approx(leaf.rotation.y), "RearBalcony: Entrance door closed after routine")
+
 	w.queue_free()
 	await tree.process_frame
